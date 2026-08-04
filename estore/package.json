@@ -10,7 +10,8 @@
     "postinstall": "prisma generate",
     "seed:products": "tsx src/db/seed-products.ts",
     "test": "jest",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "email": "cp .env ./node_modules/react-email && email dev --dir src/email --port 3001"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.2",
@@ -19,6 +20,7 @@
     "@paypal/react-paypal-js": "^10.1.2",
     "@prisma/adapter-neon": "^7.8.0",
     "@prisma/client": "^7.8.0",
+    "@react-email/components": "^1.0.12",
     "@stripe/react-stripe-js": "^6.8.0",
     "@stripe/stripe-js": "^9.12.1",
     "@uploadthing/react": "^7.3.3",
@@ -35,8 +37,10 @@
     "radix-ui": "^1.4.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "react-email": "^6.9.1",
     "react-hook-form": "^7.80.0",
     "recharts": "^3.10.1",
+    "resend": "^6.18.1",
     "shadcn": "^4.10.0",
     "slugify": "^1.6.9",
     "sonner": "^2.0.7",
@@ -49,6 +53,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@react-email/ui": "^6.9.1",
     "@tailwindcss/postcss": "^4",
     "@types/jest": "^30.0.0",
     "@types/node": "^20.19.43",

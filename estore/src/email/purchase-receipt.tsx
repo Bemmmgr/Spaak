@@ -1,0 +1,179 @@
+import type { Order } from "@/types";
+import {
+  Body,
+  Column,
+  Container,
+  Head,
+  Heading,
+  Html,
+  Img,
+  Preview,
+  Row,
+  Section,
+  Tailwind,
+  Text,
+} from "@react-email/components";
+
+const previewOrderItems = [
+  {
+    name: "Polo Sporting Stretch Shirt",
+    orderId: "123",
+    productId: "123",
+    slug: "polo-sporting-stretch-shirt",
+    qty: 1,
+    image: "/images/sample-products/p1-1.jpg",
+    price: "59.99",
+  },
+  {
+    name: "Brooks Brothers Long Sleeved Shirt",
+    orderId: "123",
+    productId: "456",
+    slug: "brooks-brothers-long-sleeved-shirt",
+    qty: 1,
+    image: "/images/sample-products/p2-1.jpg",
+    price: "85.99",
+  },
+];
+
+const currencyFormatter = new Intl.NumberFormat("en-US", {
+  currency: "USD",
+  style: "currency",
+  minimumFractionDigits: 2,
+});
+
+const formatCurrency = (amount: number | string | null) => {
+  if (amount === null) return "NaN";
+
+  return currencyFormatter.format(Number(amount));
+};
+
+const serverUrl =
+  process.env.NEXT_PUBLIC_SERVER_URL || process.env.SERVER_URL || "http://localhost:3000";
+
+const getImageUrl = (image: string) => {
+  if (image.startsWith("http")) return image;
+
+  return image.startsWith("/") ? `${serverUrl}${image}` : `${serverUrl}/${image}`;
+};
+
+PurchaseReceiptEmail.PreviewProps = {
+  order: {
+    id: "preview-order-id",
+    userId: "123",
+    user: {
+      name: "John Doe",
+      email: "test@test.com",
+    },
+    paymentMethod: "Stripe",
+    shippingAddress: {
+      fullName: "John Doe",
+      streetAddress: "123 Main st",
+      city: "New York",
+      postalCode: "10001",
+      country: "US",
+    },
+    createdAt: new Date(),
+    totalPrice: "170.58",
+    taxPrice: "14.60",
+    shippingPrice: "10.00",
+    itemsPrice: "145.98",
+    orderItems: previewOrderItems,
+    isDelivered: true,
+    deliveredAt: new Date(),
+    isPaid: true,
+    paidAt: new Date(),
+    paymentResult: {
+      id: "123",
+      status: "succeeded",
+      pricePaid: "100",
+      email_address: "test@test.com",
+    },
+  },
+} satisfies OrderInformationProps;
+
+const dateFormatter = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
+
+type OrderInformationProps = {
+  order: Order;
+};
+
+export default function PurchaseReceiptEmail({ order }: { order: Order }) {
+  return (
+    <Html>
+      <Preview>View order receipt</Preview>
+      <Tailwind>
+        <Head />
+        <Body className="font-sans bg-white">
+          <Container className="max-w-xl">
+            <Heading>Purchase Receipt</Heading>
+            <Section>
+              <Row>
+                <Column>
+                  <Text className="mb-0 mr-4 text-gray-500 whitespace-nowrap text-nowrap">
+                    Order ID
+                  </Text>
+                  <Text className="mt-0 mr-4">{order.id.toString()}</Text>
+                </Column>
+                <Column>
+                  <Text className="mb-0 mr-4 text-gray-500 whitespace-nowrap text-nowrap">
+                    Purchase Date
+                  </Text>
+                  <Text className="mt-0 mr-4">
+                    {dateFormatter.format(order.createdAt)}
+                  </Text>
+                </Column>
+                <Column>
+                  <Text className="mb-0 mr-4 text-gray-500 whitespace-nowrap text-nowrap">
+                    Price Paid
+                  </Text>
+                  <Text className="mt-0 mr-4">
+                    {formatCurrency(order.totalPrice)}
+                  </Text>
+                </Column>
+              </Row>
+            </Section>
+
+            <Section className="border border-solid border-gray-500 rounded-lg p-4 md:p-6 my-4">
+              {order.orderItems.map((item) => (
+                <Row key={item.productId} className="mt-8">
+                  <Column width="96" className="align-top">
+                    <Img
+                      width="80"
+                      height="80"
+                      alt={item.name}
+                      className="rounded"
+                      src={getImageUrl(item.image)}
+                      style={{
+                        display: "block",
+                        objectFit: "cover",
+                      }}
+                    />
+                  </Column>
+                  <Column className="align-top">
+                    {item.name} x {item.qty}
+                  </Column>
+                  <Column align="right" className="align-top">
+                    {formatCurrency(item.price)}
+                  </Column>
+                </Row>
+              ))}
+              {[
+                { name: "Items", price: order.itemsPrice },
+                { name: "Tax", price: order.taxPrice },
+                { name: "Shipping", price: order.shippingPrice },
+                { name: "Total", price: order.totalPrice },
+              ].map(({ name, price }) => (
+                <Row key={name} className="py-1">
+                  <Column align="right">{name}: </Column>
+                  <Column align="right" width={70} className="align-top">
+                    <Text className="m-0">{formatCurrency(price)}</Text>
+                  </Column>
+                </Row>
+              ))}
+            </Section>
+          </Container>
+        </Body>
+      </Tailwind>
+    </Html>
+  );
+}

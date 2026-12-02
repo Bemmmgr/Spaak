@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { formatNumberWithDecimal } from "./utils";
-import { PAYMENT_METHODS } from "./constants";
+import { PAYMENT_METHODS, USER_ROLES } from "./constants";
 
 // scheme for inserting products
 const currency = z
@@ -163,7 +163,7 @@ export const updateProfileSchema = z.object({
 // schema to update users
 export const updateUserSchema = updateProfileSchema.extend({
   id: z.string().min(1, "ID is required"),
-  role: z.string().min(1, "Role is required"),
+  role: z.string().refine((role) => USER_ROLES.includes(role), "Unknown role"),
 });
 
 // review prisma schema, zod & type

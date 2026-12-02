@@ -4,13 +4,17 @@ import MainNav from "./main-nav";
 import { APP_NAME } from "@/lib/constants";
 import Menu from "@/components/shared/header/menu";
 import AdminSearch from "@/components/admin/admin-search";
+import { requireAdmin } from "@/lib/auth-guard";
 
 // user layout & menu
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Redirects non-admins; every admin read and action also checks on its own
+  await requireAdmin();
+
   return (
     <>
       <div className="flex flex-col">

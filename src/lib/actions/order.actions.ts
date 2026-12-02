@@ -1,31 +1,37 @@
 "use server";
 
-import { auth } from "@/auth";
-import { converToPlainObject, formatError } from "../utils";
+import { formatError } from "../utils";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { getMyCart } from "./cart.actions";
-import { getUserById } from "./user.actions";
 import { insertOrderSchema } from "../validators";
 import { prisma } from "@/db/prisma";
-import { CartItem, PaymentResult, ShippingAddress } from "@/types";
+import { CartItem, PaymentResult } from "@/types";
 import { paypal } from "../paypal";
 import { revalidatePath } from "next/cache";
-import { PAGE_SIZE } from "../constants";
-import { Prisma } from "@/generated/prisma/client";
-import { sendPurchaseReceipt } from "@/email";
+import { requireAdminUser, requireUser } from "../auth-guard";
+import { updateOrderToPaid } from "../payments/mark-order-paid";
+
+/** The order, if it belongs to the signed-in user and is still unpaid. */
+async function getOwnUnpaidOrder(orderId: string) {
+  const { id: userId } = await requireUser();
+  const order = await prisma.order.findFirst({ where: { id: orderId, userId } });
+  if (!order) throw new Error("Order not found");
+  if (order.isPaid) throw new Error("Order is already paid");
+  return order;
+}
 
 // create order action
 // create order & create order items
 export async function createOrder() {
   try {
-    const session = await auth();
-    if (!session) throw new Error("User not authenticated");
-
-    const userId = session?.user?.id;
-    if (!userId) throw new Error("User not found");
+    const { id: userId } = await requireUser();
 
     const cart = await getMyCart();
-    const user = await getUserById(userId);
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, address: true, paymentMethod: true },
+    });
+    if (!user) throw new Error("User not found");
 
     if (!cart || cart.items.length === 0) {
       return {
@@ -110,28 +116,10 @@ export async function createOrder() {
   }
 }
 
-// order page & action
-export async function getOrderById(orderId: string) {
-  const data = await prisma.order.findFirst({
-    where: { id: orderId },
-    include: {
-      orderItems: true,
-      user: { select: { name: true, email: true } },
-    },
-  });
-
-  return converToPlainObject(data);
-}
-
 // create new paypal order
 export async function createPayPalOrder(orderId: string) {
   try {
-    // get order from database
-    const order = await prisma.order.findFirst({
-      where: { id: orderId },
-    });
-
-    if (!order) throw new Error("Order not found");
+    const order = await getOwnUnpaidOrder(orderId);
 
     // create paypal order
     const paypalOrder = await paypal.createOrder(Number(order.totalPrice));
@@ -165,12 +153,7 @@ export async function approvePayPalOrder(
   data: { orderID: string },
 ) {
   try {
-    // get order from database
-    const order = await prisma.order.findFirst({
-      where: { id: orderId },
-    });
-
-    if (!order) throw new Error("Order not found");
+    const order = await getOwnUnpaidOrder(orderId);
 
     const captureData = await paypal.capturePayment(data.orderID);
 
@@ -205,210 +188,10 @@ export async function approvePayPalOrder(
   }
 }
 
-// update order to paid
-export async function updateOrderToPaid({
-  orderId,
-  paymentResult,
-}: {
-  orderId: string;
-  paymentResult?: PaymentResult;
-}) {
-  // get order from database
-  const order = await prisma.order.findFirst({
-    where: { id: orderId },
-    include: {
-      orderItems: true,
-    },
-  });
-
-  if (!order) throw new Error("Order not found");
-
-  if (order.isPaid) throw new Error("Order is already paid");
-
-  // transition to update order and account for product stock
-  await prisma.$transaction(async (tx) => {
-    // iterate over products and update stock
-    for (const item of order.orderItems) {
-      await tx.product.update({
-        where: { id: item.productId },
-        data: {
-          stock: {
-            increment: -item.qty,
-          },
-        },
-      });
-    }
-
-    // set the order toPaid
-    await tx.order.update({
-      where: { id: orderId },
-      data: {
-        isPaid: true,
-        paidAt: new Date(),
-        paymentResult,
-      },
-    });
-  });
-
-  // auto reload page / get updated order after transaction
-  const updatedOrder = await prisma.order.findFirst({
-    where: { id: orderId },
-    include: {
-      orderItems: true,
-      user: { select: { name: true, email: true } },
-    },
-  });
-
-  if (!updatedOrder) throw new Error("Order not found");
-
-  // sending emails
-  try {
-    await sendPurchaseReceipt({
-      order: {
-        ...updatedOrder,
-        shippingAddress: updatedOrder.shippingAddress as ShippingAddress,
-        paymentResult: updatedOrder.paymentResult as PaymentResult,
-      },
-    });
-  } catch (error) {
-    console.error("Failed to send purchase receipt email:", error);
-  }
-}
-
-// get user's orders
-export async function getMyOrders({
-  limit = PAGE_SIZE,
-  page,
-}: {
-  limit?: number;
-  page: number;
-}) {
-  const session = await auth();
-  if (!session) throw new Error("User not authenticated");
-
-  const userId = session.user?.id;
-  if (!userId) throw new Error("User not found");
-
-  const data = await prisma.order.findMany({
-    where: { userId },
-    orderBy: { createdAt: "desc" },
-    take: limit,
-    skip: (page - 1) * limit,
-  });
-
-  const dataCount = await prisma.order.count({
-    where: { userId },
-  });
-
-  return {
-    data,
-    totalPages: Math.ceil(dataCount / limit),
-  };
-}
-
-type SalesDataType = {
-  month: string;
-  totalSales: number;
-}[];
-
-// get sales data & order summary
-export async function getOrderSummary() {
-  // get counts for each resource
-  const ordersCount = await prisma.order.count();
-  const productsCount = await prisma.product.count();
-  const usersCount = await prisma.user.count();
-
-  // calculate total sales
-  const totalSales = await prisma.order.aggregate({
-    _sum: { totalPrice: true },
-  });
-
-  // get monthly sales - write sql query
-  /*
-  [
-    { month: "07/26", totalSales: Decimal("500.00") },
-    { month: "08/26", totalSales: Decimal("900.00") },
-  ] */
-  const salesDataRaw = await prisma.$queryRaw<
-    Array<{ month: string; totalSales: Prisma.Decimal }>
-  >`SELECT to_char("createdAt", 'MM/YY') as "month", sum("totalPrice") as "totalSales" FROM "Order" GROUP BY to_char("createdAt", 'MM/YY') ORDER BY min("createdAt")`;
-
-  const salesData: SalesDataType = salesDataRaw.map((entry) => ({
-    month: entry.month,
-    totalSales: Number(entry.totalSales),
-  }));
-
-  // get latest sales
-  const latestSales = await prisma.order.findMany({
-    orderBy: { createdAt: "desc" },
-    include: {
-      user: {
-        select: { name: true },
-      },
-    },
-    take: 6,
-  });
-
-  return {
-    ordersCount,
-    productsCount,
-    usersCount,
-    totalSales,
-    latestSales,
-    salesData,
-  };
-}
-
-// admin orders action - get all orders
-export async function getAllOrders({
-  query = "",
-  limit = PAGE_SIZE,
-  page,
-}: {
-  query?: string;
-  limit?: number;
-  page: number;
-}) {
-  const isUuid =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-      query,
-    );
-
-  const queryFilter: Prisma.OrderWhereInput =
-    query && query !== "all"
-      ? isUuid
-        ? { id: query }
-        : {
-            user: {
-              is: {
-                name: { contains: query, mode: "insensitive" },
-              },
-            },
-          }
-      : {};
-
-  const data = await prisma.order.findMany({
-    where: {
-      ...queryFilter,
-    },
-    orderBy: { createdAt: "desc" },
-    take: limit,
-    skip: (page - 1) * limit,
-    include: { user: { select: { name: true } } },
-  });
-
-  const dataCount = await prisma.order.count({
-    where: {
-      ...queryFilter,
-    },
-  });
-
-  return { data, totalPages: Math.ceil(dataCount / limit) };
-}
-
-// 0100 - Delete an order
+// Delete an order
 export async function deleteOrder(id: string) {
   try {
+    await requireAdminUser();
     await prisma.order.delete({
       where: { id },
     });
@@ -427,6 +210,14 @@ export async function deleteOrder(id: string) {
 // update the order to paid by COD(cash on deilvery)
 export async function updateOrderToPaidCOD(orderId: string) {
   try {
+    await requireAdminUser();
+
+    const order = await prisma.order.findFirst({ where: { id: orderId } });
+    if (!order) throw new Error("Order not found");
+    if (order.paymentMethod !== "CashOnDelivery") {
+      throw new Error("Only cash-on-delivery orders can be marked as paid here");
+    }
+
     await updateOrderToPaid({ orderId });
 
     revalidatePath(`/order/${orderId}`);
@@ -445,6 +236,8 @@ export async function updateOrderToPaidCOD(orderId: string) {
 // update COD order to delivered
 export async function deliverOrder(orderId: string) {
   try {
+    await requireAdminUser();
+
     const order = await prisma.order.findFirst({
       where: {
         id: orderId,

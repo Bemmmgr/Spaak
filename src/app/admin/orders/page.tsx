@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { Metadata } from "next";
-import { deleteOrder, getAllOrders } from "@/lib/actions/order.actions";
+import { deleteOrder } from "@/lib/actions/order.actions";
+import { listOrdersForAdmin } from "@/lib/data/orders";
 import DeleteDialog from "@/components/shared/delete-dialog";
 import { fomatCurrency, formatDateTime, formatId } from "@/lib/utils";
 
@@ -31,7 +32,7 @@ const AdminOrdersPage = async (props: {
   if (session?.user?.role !== "admin")
     throw new Error("User is not authorized");
 
-  const orders = await getAllOrders({
+  const orders = await listOrdersForAdmin({
     query: searchText,
     page: Number(page),
     limit: 2,

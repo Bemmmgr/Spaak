@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { getOrderById } from "@/lib/actions/order.actions";
+import { getOrderForViewer } from "@/lib/data/orders";
 
 const StripePaymentSuccessPage = async (props: {
   params: Promise<{
@@ -14,7 +14,7 @@ const StripePaymentSuccessPage = async (props: {
   const { payment_intent: paymentIntentId } = await props.searchParams;
 
   // fetch order
-  const order = await getOrderById(id);
+  const order = await getOrderForViewer(id);
   if (!order) notFound();
 
   // retrieve payment intent

@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { NextRequest, NextResponse } from "next/server";
-import { updateOrderToPaid } from "@/lib/actions/order.actions";
+import { updateOrderToPaid } from "@/lib/payments/mark-order-paid";
 
 // webhook to mark as paid
 export async function POST(req: NextRequest) {

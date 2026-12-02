@@ -10,6 +10,8 @@ const config: Config = {
   setupFiles: ["<rootDir>/jest.setup.ts"],
   testEnvironment: "node",
   moduleNameMapper: {
+    // Next.js resolves this marker at build time; in tests it is a no-op
+    "^server-only$": "<rootDir>/tests/support/empty.ts",
     "^@/(.*)$": ["<rootDir>/src/$1", "<rootDir>/$1"],
   },
 };

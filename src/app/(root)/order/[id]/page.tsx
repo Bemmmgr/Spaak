@@ -2,7 +2,7 @@ import { auth } from "@/auth";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShippingAddress } from "@/types";
-import { getOrderById } from "@/lib/actions/order.actions";
+import { getOrderForViewer } from "@/lib/data/orders";
 import OrderDetailsTable from "./order-details-table";
 import Stripe from "stripe";
 
@@ -18,7 +18,7 @@ const OrderDetailsPage = async (props: {
 }) => {
   const { id } = await props.params;
 
-  const order = await getOrderById(id);
+  const order = await getOrderForViewer(id);
   if (!order) notFound();
 
   // update order buttons(COD)

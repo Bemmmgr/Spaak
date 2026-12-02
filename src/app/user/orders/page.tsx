@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Metadata } from "next";
-import { getMyOrders } from "@/lib/actions/order.actions";
+import { listMyOrders } from "@/lib/data/orders";
 import { fomatCurrency, formatDateTime, formatId } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ const OrdersPage = async (props: {
   const { page } = await props.searchParams;
   const currentPage = Number(page) || 1;
 
-  const orders = await getMyOrders({
+  const orders = await listMyOrders({
     page: currentPage,
   });
 

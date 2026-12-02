@@ -1,7 +1,8 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { formatId } from "@/lib/utils";
-import { getAllUsers, deleteUser } from "@/lib/actions/user.actions";
+import { deleteUser } from "@/lib/actions/user.actions";
+import { listUsersForAdmin } from "@/lib/data/users";
 import DeleteDialog from "@/components/shared/delete-dialog";
 
 import {
@@ -27,7 +28,7 @@ const AdminUserPage = async (props: {
 }) => {
   const { page = "1", query: searchText } = await props.searchParams;
 
-  const users = await getAllUsers({
+  const users = await listUsersForAdmin({
     page: Number(page),
     query: searchText,
   });

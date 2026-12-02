@@ -1,8 +1,7 @@
-import { auth } from "@/auth";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getMyCart } from "@/lib/actions/cart.actions";
-import { getUserById } from "@/lib/actions/user.actions";
+import { getMyCheckoutDetails } from "@/lib/data/users";
 import { ShippingAddress } from "@/types";
 import CheckoutSteps from "@/components/shared/checkout-steps";
 
@@ -28,12 +27,7 @@ export const metadata: Metadata = {
 
 const PlaceOrderPage = async () => {
   const cart = await getMyCart();
-  const session = await auth();
-  const userId = session?.user?.id;
-
-  if (!userId) throw new Error("User not found");
-
-  const user = await getUserById(userId);
+  const user = await getMyCheckoutDetails();
 
   if (!cart || cart.items.length === 0) redirect("/cart");
   if (!user.address) redirect("/shipping-address");

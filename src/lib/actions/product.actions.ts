@@ -7,6 +7,7 @@ import { insetProductsSchema, updateProductSchema } from "../validators";
 import { converToPlainObject, formatError } from "../utils";
 import { LATEST_PRODUCTS_LIMIT, PAGE_SIZE } from "../constants";
 import { Prisma } from "@/generated/prisma/client";
+import { requireAdminUser } from "../auth-guard";
 
 // load products from database
 // Get latest products
@@ -133,6 +134,7 @@ export async function getAllProducts({
 // delete a product
 export async function deleteProduct(id: string) {
   try {
+    await requireAdminUser();
     const productExist = await prisma.product.findFirst({
       where: { id },
     });
@@ -154,6 +156,7 @@ export async function deleteProduct(id: string) {
 // create a product
 export async function createProduct(data: z.infer<typeof insetProductsSchema>) {
   try {
+    await requireAdminUser();
     const product = insetProductsSchema.parse(data);
     await prisma.product.create({ data: product });
 
@@ -174,8 +177,9 @@ export async function createProduct(data: z.infer<typeof insetProductsSchema>) {
 // update a product
 export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
   try {
+    await requireAdminUser();
     const product = updateProductSchema.parse(data);
-    const productExist = prisma.product.findFirst({
+    const productExist = await prisma.product.findFirst({
       where: { id: product.id },
     });
 

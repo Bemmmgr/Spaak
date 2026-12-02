@@ -4,7 +4,7 @@ import Link from "next/link";
 import Charts from "./charts";
 import { requireAdmin } from "@/lib/auth-guard";
 import type { LucideIcon } from "lucide-react";
-import { getOrderSummary } from "@/lib/actions/order.actions";
+import { getOrderSummary } from "@/lib/data/orders";
 
 import { BadgeDollarSign, Barcode, CreditCard, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

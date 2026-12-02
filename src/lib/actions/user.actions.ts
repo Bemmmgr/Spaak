@@ -1,22 +1,22 @@
 "use server";
 
 import z from "zod";
-import { auth, signIn, signOut } from "@/auth";
+import { signIn, signOut } from "@/auth";
 import {
   shippingAddressSchema,
   signInFormSchema,
   signUpFormSchema,
   paymentMethodSchema,
   updateUserSchema,
+  updateProfileSchema,
 } from "../validators";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { hashSync } from "bcrypt-ts-edge";
 import { prisma } from "@/db/prisma";
 import { formatError } from "../utils";
 import { ShippingAddress } from "@/types";
-import { PAGE_SIZE } from "../constants";
 import { revalidatePath } from "next/cache";
-import { Prisma } from "@/generated/prisma/client";
+import { requireAdminUser, requireUser } from "../auth-guard";
 
 // signIn & signOut actions
 // Sign in user with credentials
@@ -92,29 +92,10 @@ export async function signUpUser(prevState: unknown, formData: FormData) {
   }
 }
 
-// get user by Id
-export async function getUserById(userId: string) {
-  const user = await prisma.user.findFirst({
-    where: { id: userId },
-  });
-
-  if (!user) {
-    throw new Error("User not found");
-  }
-  return user;
-}
-
 // update user address
 export async function updateUserAddress(data: ShippingAddress) {
   try {
-    const session = await auth();
-
-    const currentUser = await prisma.user.findFirst({
-      where: { id: session?.user?.id },
-    });
-    if (!currentUser) {
-      throw new Error("User not found");
-    }
+    const currentUser = await requireUser();
 
     const address = shippingAddressSchema.parse(data);
 
@@ -140,11 +121,7 @@ export async function updateUserPaymentMethod(
   data: z.infer<typeof paymentMethodSchema>,
 ) {
   try {
-    const session = await auth();
-    const currentUser = await prisma.user.findFirst({
-      where: { id: session?.user?.id },
-    });
-    if (!currentUser) throw new Error("User not found");
+    const currentUser = await requireUser();
 
     const paymentMethod = paymentMethodSchema.parse(data);
 
@@ -168,18 +145,14 @@ export async function updateUserPaymentMethod(
 // update user profile
 export async function updateProfile(user: { name: string; email: string }) {
   try {
-    const session = await auth();
-    const currentUser = await prisma.user.findFirst({
-      where: { id: session?.user?.id },
-    });
-
-    if (!currentUser) throw new Error("User not found!");
+    // Without this check an anonymous call used to rename the first user in
+    // the table: findFirst({ where: { id: undefined } }) matches any row.
+    const currentUser = await requireUser();
+    const { name } = updateProfileSchema.parse(user);
 
     await prisma.user.update({
       where: { id: currentUser.id },
-      data: {
-        name: user.name,
-      },
+      data: { name },
     });
 
     return {
@@ -194,51 +167,12 @@ export async function updateProfile(user: { name: string; email: string }) {
   }
 }
 
-// get all users
-export async function getAllUsers({
-  query = "",
-  limit = PAGE_SIZE,
-  page,
-}: {
-  query?: string;
-  limit?: number;
-  page: number;
-}) {
-  const queryFilter: Prisma.UserWhereInput =
-    query && query !== "all"
-      ? {
-          OR: [
-            { name: { contains: query, mode: "insensitive" } },
-            { email: { contains: query, mode: "insensitive" } },
-            { role: { contains: query, mode: "insensitive" } },
-          ],
-        }
-      : {};
-
-  const data = await prisma.user.findMany({
-    where: {
-      ...queryFilter,
-    },
-    orderBy: { createdAt: "desc" },
-    take: limit,
-    skip: (page - 1) * limit,
-  });
-
-  const dataCount = await prisma.user.count({
-    where: {
-      ...queryFilter,
-    },
-  });
-
-  return {
-    data,
-    totalPages: Math.ceil(dataCount / limit),
-  };
-}
-
 // Delete users
 export async function deleteUser(id: string) {
   try {
+    const admin = await requireAdminUser();
+    if (id === admin.id) throw new Error("You cannot delete your own account");
+
     await prisma.user.delete({
       where: { id },
     });
@@ -260,12 +194,15 @@ export async function deleteUser(id: string) {
 // update user action
 export async function updateUser(user: z.infer<typeof updateUserSchema>) {
   try {
+    const admin = await requireAdminUser();
+    const { id, name, role } = updateUserSchema.parse(user);
+    if (id === admin.id && role !== "admin") {
+      throw new Error("You cannot remove your own admin role");
+    }
+
     await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        name: user.name,
-        role: user.role,
-      },
+      where: { id },
+      data: { name, role },
     });
     revalidatePath("/admin/users");
 

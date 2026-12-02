@@ -4,9 +4,6 @@ import { notFound, redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { getOrderById } from "@/lib/actions/order.actions";
 
-// 149 - stripe success page
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
-
 const StripePaymentSuccessPage = async (props: {
   params: Promise<{
     id: string;
@@ -21,6 +18,7 @@ const StripePaymentSuccessPage = async (props: {
   if (!order) notFound();
 
   // retrieve payment intent
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
   const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
 
   // check if intent is valid

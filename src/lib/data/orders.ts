@@ -71,7 +71,9 @@ export async function getOrderSummary() {
   const usersCount = await prisma.user.count();
 
   // calculate total sales
+  // Sales count paid orders only; unpaid orders are not revenue
   const totalSales = await prisma.order.aggregate({
+    where: { isPaid: true },
     _sum: { totalPrice: true },
   });
 
@@ -83,7 +85,7 @@ export async function getOrderSummary() {
   ] */
   const salesDataRaw = await prisma.$queryRaw<
     Array<{ month: string; totalSales: Prisma.Decimal }>
-  >`SELECT to_char("createdAt", 'MM/YY') as "month", sum("totalPrice") as "totalSales" FROM "Order" GROUP BY to_char("createdAt", 'MM/YY') ORDER BY min("createdAt")`;
+  >`SELECT to_char("paidAt", 'MM/YY') as "month", sum("totalPrice") as "totalSales" FROM "Order" WHERE "isPaid" = true GROUP BY to_char("paidAt", 'MM/YY') ORDER BY min("paidAt")`;
 
   const salesData: SalesDataType = salesDataRaw.map((entry) => ({
     month: entry.month,

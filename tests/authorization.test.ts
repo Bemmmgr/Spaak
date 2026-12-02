@@ -186,3 +186,21 @@ describe("validation messages", () => {
     expect(result).toEqual({ success: false, message: "Name must be at least 3 characters" });
   });
 });
+
+describe("sales summary", () => {
+  test("counts paid orders only", async () => {
+    setSession(admin);
+    db.order.count.mockResolvedValue(3);
+    db.product.count.mockResolvedValue(10);
+    db.user.count.mockResolvedValue(4);
+    db.order.aggregate.mockResolvedValue({ _sum: { totalPrice: "100.00" } });
+    db.$queryRaw.mockResolvedValue([]);
+    db.order.findMany.mockResolvedValue([]);
+
+    await getOrderSummary();
+
+    expect(db.order.aggregate).toHaveBeenCalledWith({ where: { isPaid: true }, _sum: { totalPrice: true } });
+    const sql = (db.$queryRaw.mock.calls[0][0] as string[]).join("?");
+    expect(sql).toContain('WHERE "isPaid" = true');
+  });
+});

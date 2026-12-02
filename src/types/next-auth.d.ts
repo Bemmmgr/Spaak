@@ -1,10 +1,19 @@
 import { DefaultSession } from "next-auth";
 
-// 094 - extend session for admin
 declare module "next-auth" {
-  export interface Session {
+  interface Session {
     user: {
       role: string;
     } & DefaultSession["user"];
+  }
+
+  interface User {
+    role?: string;
+  }
+}
+
+declare module "@auth/core/jwt" {
+  interface JWT {
+    role?: string;
   }
 }

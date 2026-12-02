@@ -57,67 +57,33 @@ export const config = {
     }),
   ],
   callbacks: {
-    async session({ session, user, trigger, token }: any) {
-      // set userId from the token
-      session.user.id = token.sub;
-      session.user.role = token.role;
+    // Sessions are JWT-based: the token is the source of id, role and name
+    async session({ session, token }) {
+      session.user.id = token.sub ?? "";
+      session.user.role = token.role ?? "user";
       session.user.name = token.name;
-
-      // if there is an update, set the user name
-      if (trigger === "update") {
-        session.user.name = user.name;
-      }
-
-      // handle session update
-      if (session?.user.name && trigger === "update") {
-        token.name = session.user.name;
-      }
-
       return session;
     },
 
-    async jwt({ token, user, trigger, session }: any) {
-      // assign user fields to the token
+    async jwt({ token, user, trigger, session }) {
       if (user) {
-        // token.id = user.id;
         token.role = user.role;
 
-        // user has no name then use email
-        if (user.name === "NO_NAME") {
-          token.name = user.email!.split("@")[0];
-
-          // update the datebase to reflect tonken name
+        // Accounts created without a name get the part of the email before the @
+        if (user.name === "NO_NAME" && user.email && user.id) {
+          token.name = user.email.split("@")[0];
           await prisma.user.update({
             where: { id: user.id },
             data: { name: token.name },
           });
         }
-
-        /*
-        if (trigger === "signIn" || trigger === "signUp") {
-          const cookiesObject = await cookies();
-          const sessionCartId = cookiesObject.get("sessionCartId")?.value;
-
-          if (sessionCartId) {
-            // delete current user cart
-            const sessionCart = await prisma.cart.findFirst({
-              where: { sessionCartId },
-            });
-
-            if (sessionCart) {
-              await prisma.cart.deleteMany({
-                where: { userId: user.id },
-              });
-
-              await prisma.cart.update({
-                where: { id: sessionCart.id },
-                data: { userId: user.id },
-              });
-            }
-          }
-        }
-          */
       }
+
+      // The profile form calls useSession().update() with the new name
+      if (trigger === "update" && typeof session?.user?.name === "string") {
+        token.name = session.user.name;
+      }
+
       return token;
     },
   },

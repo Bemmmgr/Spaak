@@ -1,61 +1,36 @@
-# frontend-part4-nextjs
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-Next.js, TypeScript, and modern frontend/full-stack integration projects.
+## Getting Started
 
-## Tech Stack
+First, run the development server:
 
-### Core Framework
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
+```
 
-- Next.js 15
-- React 19
-- TypeScript
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-### Backend & Database
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-- PostgreSQL
-- Prisma ORM
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-### Authentication
+## Learn More
 
-- NextAuth.js
+To learn more about Next.js, take a look at the following resources:
 
-### Forms & Validation
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-- React Hook Form
-- Zod
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-### UI
+## Deploy on Vercel
 
-- ShadCN UI
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-### Code Quality
-
-- ESLint
-
-### Testing
-
-- Jest
-
-### Deployment
-
-- Vercel
-
-## Project Focus
-
-This repository is used to collect Next.js-based frontend and full-stack projects.
-
-The main goals are:
-
-- Practice modern Next.js App Router development
-- Build full-stack applications with database integration
-- Strengthen TypeScript-based frontend architecture
-- Practice authentication, form handling, validation, and testing
-- Prepare portfolio-level projects for frontend and full-stack job applications
-
-## Planned Projects
-
-| Project | Stack | Status |
-| --- | --- | --- |
-| 01-nextjs-dashboard | Next.js, TypeScript, ShadCN UI | Planned |
-| 02-nextjs-fullstack-app | Next.js, PostgreSQL, Prisma, NextAuth.js | Planned |
-| 03-ai-agent-frontend | Next.js, TypeScript, LLM API integration | Planned |
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

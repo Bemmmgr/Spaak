@@ -5,7 +5,8 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { getMyCart } from "./cart.actions";
 import { insertOrderSchema } from "../validators";
 import { prisma } from "@/db/prisma";
-import { CartItem, PaymentResult } from "@/types";
+import { PaymentResult } from "@/types";
+import { calcPrice, priceCartItems } from "../pricing";
 import { paypal } from "../paypal";
 import { revalidatePath } from "next/cache";
 import { requireAdminUser, requireUser } from "../auth-guard";
@@ -57,15 +58,19 @@ export async function createOrder() {
       };
     }
 
+    // Price the order from the catalogue, not from the stored cart amounts
+    const products = await prisma.product.findMany({
+      where: { id: { in: cart.items.map((item) => item.productId) } },
+      select: { id: true, name: true, slug: true, images: true, price: true, stock: true },
+    });
+    const items = priceCartItems(cart.items, products);
+
     // create order object
     const order = insertOrderSchema.parse({
       userId: user.id,
       shippingAddress: user.address,
       paymentMethod: user.paymentMethod,
-      itemsPrice: cart.itemsPrice,
-      shippingPrice: cart.shippingPrice,
-      taxPrice: cart.taxPrice,
-      totalPrice: cart.totalPrice,
+      ...calcPrice(items),
     });
 
     // create a transaction to create order and order items in prisma
@@ -74,7 +79,7 @@ export async function createOrder() {
       const insertedOrder = await tx.order.create({ data: order });
 
       //   create orderItems from cart items
-      for (const item of cart.items as CartItem[]) {
+      for (const item of items) {
         await tx.orderItem.create({
           data: {
             orderId: insertedOrder.id,
@@ -165,16 +170,19 @@ export async function approvePayPalOrder(
       throw new Error("Error in paypal payment");
     }
 
-    //update order to paid
+    // What PayPal actually captured, checked against the order total
+    const captured = captureData.purchase_units?.[0]?.payments?.captures?.[0]?.amount;
+    if (!captured) throw new Error("PayPal did not report a captured amount");
+
     await updateOrderToPaid({
       orderId,
       paymentResult: {
         id: captureData.id,
         status: captureData.status,
-        email_address: captureData.payer.email_address,
-        pricePaid:
-          captureData.purchase_units[0]?.payments?.captures[0]?.amount?.value,
+        email_address: captureData.payer?.email_address ?? "",
+        pricePaid: captured.value,
       },
+      payment: { amount: captured.value, currency: captured.currency_code },
     });
 
     revalidatePath(`/order/${orderId}`);

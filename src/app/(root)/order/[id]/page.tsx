@@ -5,6 +5,7 @@ import { ShippingAddress } from "@/types";
 import { getOrderForViewer } from "@/lib/data/orders";
 import OrderDetailsTable from "./order-details-table";
 import Stripe from "stripe";
+import { CURRENCY } from "@/lib/constants";
 
 // order page
 export const metadata: Metadata = {
@@ -41,7 +42,7 @@ const OrderDetailsPage = async (props: {
     // create payment intent
     const paymentIntent = await stripe.paymentIntents.create({
       amount: Math.round(Number(order.totalPrice) * 100),
-      currency: "USD",
+      currency: CURRENCY,
       metadata: { orderId: order.id },
     });
     client_secret = paymentIntent.client_secret;

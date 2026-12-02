@@ -1,4 +1,5 @@
-// generate access token
+import { CURRENCY } from "./constants";
+
 const base = process.env.PAYPAL_API_URL || "https://api-m.sandbox.paypal.com";
 
 export const paypal = {
@@ -18,7 +19,7 @@ export const paypal = {
         purchase_units: [
           {
             amount: {
-              currency_code: "USD",
+              currency_code: CURRENCY,
               value: price.toFixed(2),
             },
           },

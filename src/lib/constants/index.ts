@@ -11,6 +11,8 @@ export const LATEST_PRODUCTS_LIMIT =
 export const CART_COOKIE = "sessionCartId";
 export const CART_MAX_AGE = 60 * 60 * 24 * 30;
 export const TAX_RATE = 0.15;
+/** Currency of all prices and payments (ISO 4217). */
+export const CURRENCY = "USD";
 export const SHIPPING_PRICE = 10;
 export const FREE_SHIPPING_MIN_PRICE = 60;
 

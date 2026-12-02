@@ -6,41 +6,13 @@ import type { CartItem } from "@/types";
 import { auth } from "@/auth";
 import { prisma } from "@/db/prisma";
 import { cartItemSchema, insertCartSchema } from "../validators";
-import { converToPlainObject, formatError, round2 } from "../utils";
+import { converToPlainObject, formatError } from "../utils";
 
-import {
-  CART_COOKIE,
-  CART_MAX_AGE,
-  FREE_SHIPPING_MIN_PRICE,
-  SHIPPING_PRICE,
-  TAX_RATE,
-} from "../constants";
+import { CART_COOKIE, CART_MAX_AGE } from "../constants";
+import { calcPrice } from "../pricing";
 
 type CartRow = NonNullable<Awaited<ReturnType<typeof prisma.cart.findFirst>>>;
 type ParsedCartRow = Omit<CartRow, "items"> & { items: CartItem[] };
-
-// price Calc
-const calcPrice = (items: CartItem[]) => {
-  const itemsPrice = round2(
-    items.reduce((acc, item) => acc + Number(item.price) * item.quantity, 0),
-  );
-  const shippingPrice = round2(
-    itemsPrice === 0
-      ? 0
-      : itemsPrice > FREE_SHIPPING_MIN_PRICE
-        ? 0
-        : SHIPPING_PRICE,
-  );
-  const taxPrice = round2(TAX_RATE * itemsPrice);
-  const totalPrice = round2(itemsPrice + taxPrice + shippingPrice);
-
-  return {
-    itemsPrice: itemsPrice.toFixed(2),
-    shippingPrice: shippingPrice.toFixed(2),
-    taxPrice: taxPrice.toFixed(2),
-    totalPrice: totalPrice.toFixed(2),
-  };
-};
 
 // add to cart actions
 export async function addItemToCart(data: CartItem) {
@@ -64,7 +36,19 @@ export async function addItemToCart(data: CartItem) {
 
     if (!product) throw new Error("Product not found");
 
-    // TODO: Build the cart item from database product data before checkout.
+    if (item.quantity < 1) throw new Error("Quantity must be at least 1");
+
+    // Only the product and quantity come from the browser; name, image and
+    // price are taken from the catalogue so a tampered request cannot set them
+    const line: CartItem = {
+      productId: product.id,
+      name: product.name,
+      slug: product.slug,
+      image: product.images[0] ?? "",
+      price: Number(product.price).toFixed(2),
+      quantity: item.quantity,
+    };
+
     // get Cart, merging an anonymous cart into the user cart when needed
     const cart = await getCurrentCart(sessionCartId, userId);
     const existingItem = cart?.items.find(
@@ -81,11 +65,11 @@ export async function addItemToCart(data: CartItem) {
       ? existingItem
         ? cart.items.map((cartItem) =>
             cartItem.productId === item.productId
-              ? { ...cartItem, quantity: requestedQuantity }
+              ? { ...line, quantity: requestedQuantity }
               : cartItem,
           )
-        : [...cart.items, item]
-      : [item];
+        : [...cart.items, line]
+      : [line];
 
     if (cart) {
       await prisma.cart.update({
@@ -109,7 +93,7 @@ export async function addItemToCart(data: CartItem) {
     }
 
     revalidatePath("/cart");
-    revalidatePath(`/product/${item.slug}`);
+    revalidatePath(`/product/${product.slug}`);
 
     return {
       success: true,

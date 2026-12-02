@@ -42,7 +42,7 @@ export function createPrismaClient() {
           },
         },
       },
-      // 074 - format utility functions
+      // format utility functions
       cart: {
         itemsPrice: {
           needs: { itemsPrice: true },

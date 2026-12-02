@@ -6,7 +6,7 @@ import { getOrderById } from "@/lib/actions/order.actions";
 import OrderDetailsTable from "./order-details-table";
 import Stripe from "stripe";
 
-// 072 - order page
+// order page
 export const metadata: Metadata = {
   title: "Order Details",
 };
@@ -21,10 +21,10 @@ const OrderDetailsPage = async (props: {
   const order = await getOrderById(id);
   if (!order) notFound();
 
-  // 101 - update order buttons(COD)
+  // update order buttons(COD)
   const session = await auth();
 
-  // 147 - order form payment intent
+  // order form payment intent
   let client_secret: string | null = null;
 
   // check if not paid and using stripe

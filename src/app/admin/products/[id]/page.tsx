@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Update Product",
 };
 
-// 115 - Product update form
+// Product update form
 const AdminProductUpdatePage = async (props: {
   params: Promise<{
     id: string;

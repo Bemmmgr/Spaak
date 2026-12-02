@@ -4,7 +4,7 @@ import { APP_DESCRIPTION, APP_NAME, SERVER_URL } from "@/lib/constants";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
 
-// 010 - root layout
+// root layout
 export const metadata: Metadata = {
   title: {
     template: `%s | EStore`,
@@ -25,7 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased">
-        {/* 012 - theme mode toggle */}
+        {/* theme mode toggle */}
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

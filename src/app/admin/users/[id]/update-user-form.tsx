@@ -26,7 +26,7 @@ import { toast } from "sonner";
 import { updateUser } from "@/lib/actions/user.actions";
 import { useRouter } from "next/navigation";
 
-// 120 - update user form
+// update user form
 const UpdateUserForm = ({
   user,
 }: {

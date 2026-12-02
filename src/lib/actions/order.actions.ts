@@ -14,7 +14,7 @@ import { PAGE_SIZE } from "../constants";
 import { Prisma } from "@/generated/prisma/client";
 import { sendPurchaseReceipt } from "@/email";
 
-// 071 - create order action
+// create order action
 // create order & create order items
 export async function createOrder() {
   try {
@@ -110,7 +110,7 @@ export async function createOrder() {
   }
 }
 
-// 072 - order page & action
+// order page & action
 export async function getOrderById(orderId: string) {
   const data = await prisma.order.findFirst({
     where: { id: orderId },
@@ -123,7 +123,7 @@ export async function getOrderById(orderId: string) {
   return converToPlainObject(data);
 }
 
-// 082 - create new paypal order
+// create new paypal order
 export async function createPayPalOrder(orderId: string) {
   try {
     // get order from database
@@ -159,7 +159,7 @@ export async function createPayPalOrder(orderId: string) {
   }
 }
 
-// 083 - approve & update order to paid
+// approve & update order to paid
 export async function approvePayPalOrder(
   orderId: string,
   data: { orderID: string },
@@ -261,7 +261,7 @@ export async function updateOrderToPaid({
 
   if (!updatedOrder) throw new Error("Order not found");
 
-  // 156 - sending emails
+  // sending emails
   try {
     await sendPurchaseReceipt({
       order: {
@@ -275,7 +275,7 @@ export async function updateOrderToPaid({
   }
 }
 
-// 087 - get user's orders
+// get user's orders
 export async function getMyOrders({
   limit = PAGE_SIZE,
   page,
@@ -311,7 +311,7 @@ type SalesDataType = {
   totalSales: number;
 }[];
 
-// 095 - get sales data & order summary
+// get sales data & order summary
 export async function getOrderSummary() {
   // get counts for each resource
   const ordersCount = await prisma.order.count();
@@ -359,7 +359,7 @@ export async function getOrderSummary() {
   };
 }
 
-// 099 - admin orders action - get all orders
+// admin orders action - get all orders
 export async function getAllOrders({
   query = "",
   limit = PAGE_SIZE,
@@ -424,7 +424,7 @@ export async function deleteOrder(id: string) {
   }
 }
 
-//101 - update the order to paid by COD(cash on deilvery)
+// update the order to paid by COD(cash on deilvery)
 export async function updateOrderToPaidCOD(orderId: string) {
   try {
     await updateOrderToPaid({ orderId });

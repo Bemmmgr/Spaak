@@ -13,7 +13,7 @@ import {
 import { auth } from "@/auth";
 import SignUpForm from "./sign-up-form";
 
-// 035 - signIn page
+// signIn page
 export const metadata: Metadata = {
   title: "Sign Up",
 };

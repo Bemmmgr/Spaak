@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   title: "Admin Orders",
 };
 
-// 099 - admin orders page
+// admin orders page
 const AdminOrdersPage = async (props: {
   searchParams: Promise<{ page: string; query: string }>;
 }) => {

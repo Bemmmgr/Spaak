@@ -1,4 +1,4 @@
-// 012 - theme mode toggle
+// theme mode toggle
 "use client";
 import { useEffect, useState } from "react";
 

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Update User",
 };
 
-// 119 - user edit page
+// user edit page
 const AdminUserUpdatePage = async (props: {
   params: Promise<{ id: string }>;
 }) => {

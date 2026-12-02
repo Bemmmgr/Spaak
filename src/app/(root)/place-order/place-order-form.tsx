@@ -20,7 +20,7 @@ const PlaceOrderButton = ({ isPending }: { isPending: boolean }) => {
   );
 };
 
-// 072 - place order form
+// place order form
 const PlaceOrderForm = () => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();

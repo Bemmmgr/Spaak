@@ -105,7 +105,7 @@ const SearchPage = async (props: {
   } = await props.searchParams;
   const activeSort = sortOrders.some((s) => s.value === sort) ? sort : "newest";
 
-  // 131 - construct filter url
+  // construct filter url
   const getFilterUrl = ({
     c,
     p,

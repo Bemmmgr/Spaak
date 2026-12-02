@@ -1,7 +1,7 @@
 import ProductCard from "./product-card";
 import { Product } from "@/types";
 
-// 014 - Sample product & product list
+// Sample product & product list
 const ProductList = ({
   data,
   title,

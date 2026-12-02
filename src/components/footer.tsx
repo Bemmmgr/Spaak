@@ -1,6 +1,6 @@
 import { APP_NAME } from "@/lib/constants";
 
-// 011 - footer component
+// footer component
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 

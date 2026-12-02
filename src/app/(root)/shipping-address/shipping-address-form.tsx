@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Loader } from "lucide-react";
 
-// 059 - Shipping address & form
+// Shipping address & form
 const ShippingAddressForm = ({ address }: { address?: ShippingAddress }) => {
   const router = useRouter();
   const defaultValues = {

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Menu from "@/components/shared/header/menu";
 import MainNav from "./main-nav";
 
-// 086 - user layout & menu
+// user layout & menu
 export default function UserLayout({
   children,
 }: Readonly<{

@@ -20,15 +20,15 @@ const SignInButton = () => {
   );
 };
 
-// 036 - Credentials Sign In form
+// Credentials Sign In form
 const CredentialsSignForm = () => {
-  // 037 - hook up signin form - connect with actions
+  // hook up signin form - connect with actions
   const [data, action] = useActionState(signInwithCredentials, {
     success: false,
     message: "",
   });
 
-  // 038 - call back url redirect
+  // call back url redirect
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/";
 

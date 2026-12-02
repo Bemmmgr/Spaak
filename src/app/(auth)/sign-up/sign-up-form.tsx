@@ -10,7 +10,7 @@ import { useFormStatus } from "react-dom";
 import { signUpUser } from "@/lib/actions/user.actions";
 import { useSearchParams } from "next/navigation";
 
-// 041 - signup page & form
+// signup page & form
 const SignUpButton = () => {
   const { pending } = useFormStatus();
 

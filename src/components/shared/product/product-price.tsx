@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-// 017 - product price
+// product price
 const ProductPrice = ({
   value,
   className,

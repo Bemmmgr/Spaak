@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer } from "recharts";
 
-// 097 - monthly sales chart
+// monthly sales chart
 const Charts = ({
   data: { salesData },
 }: {

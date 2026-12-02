@@ -11,7 +11,7 @@ import {
 import { getAllCategories } from "@/lib/actions/product.actions";
 import Link from "next/link";
 
-// 126 - category drawer
+// category drawer
 const CategoryDrawer = async () => {
   const categories = await getAllCategories();
 

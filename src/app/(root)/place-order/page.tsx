@@ -21,7 +21,7 @@ import {
 import Image from "next/image";
 import PlaceOrderForm from "./place-order-form";
 
-// 070 - place order page
+// place order page
 export const metadata: Metadata = {
   title: "Place Order",
 };

@@ -6,7 +6,7 @@ import { compareSync } from "bcrypt-ts-edge";
 
 import type { NextAuthConfig } from "next-auth";
 
-// 032 - nextAuth setup
+// nextAuth setup
 export const config = {
   pages: {
     signIn: "/sign-in",

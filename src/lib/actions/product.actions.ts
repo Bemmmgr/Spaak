@@ -8,7 +8,7 @@ import { converToPlainObject, formatError } from "../utils";
 import { LATEST_PRODUCTS_LIMIT, PAGE_SIZE } from "../constants";
 import { Prisma } from "@/generated/prisma/client";
 
-// 021 - load products from database
+// load products from database
 // Get latest products
 export async function getLatestProducts() {
   const data = await prisma.product.findMany({
@@ -19,14 +19,14 @@ export async function getLatestProducts() {
   return converToPlainObject(data);
 }
 
-// 025 - get single product by slug
+// get single product by slug
 export async function getProductBySlug(slug: string) {
   return await prisma.product.findFirst({
     where: { slug: slug },
   });
 }
 
-// 115 - get single product by id
+// get single product by id
 export async function getProductById(productId: string) {
   const data = await prisma.product.findFirst({
     where: { id: productId },
@@ -35,7 +35,7 @@ export async function getProductById(productId: string) {
   return converToPlainObject(data);
 }
 
-// 104 - get products for admin action
+// get products for admin action
 export async function getAllProducts({
   query,
   limit = PAGE_SIZE,
@@ -130,7 +130,7 @@ export async function getAllProducts({
   };
 }
 
-// 106 - delete a product
+// delete a product
 export async function deleteProduct(id: string) {
   try {
     const productExist = await prisma.product.findFirst({
@@ -151,7 +151,7 @@ export async function deleteProduct(id: string) {
   }
 }
 
-// 107 - create a product
+// create a product
 export async function createProduct(data: z.infer<typeof insetProductsSchema>) {
   try {
     const product = insetProductsSchema.parse(data);
@@ -171,7 +171,7 @@ export async function createProduct(data: z.infer<typeof insetProductsSchema>) {
   }
 }
 
-// 107 - update a product
+// update a product
 export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
   try {
     const product = updateProductSchema.parse(data);
@@ -200,7 +200,7 @@ export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
   }
 }
 
-// 126 - get all categories
+// get all categories
 export async function getAllCategories() {
   const data = await prisma.product.groupBy({
     by: ["category"],
@@ -210,7 +210,7 @@ export async function getAllCategories() {
   return data;
 }
 
-// 127 - get featured products
+// get featured products
 export async function getFeaturedProducts() {
   const data = await prisma.product.findMany({
     where: { isFeatured: true },

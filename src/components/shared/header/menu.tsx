@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/sheet";
 import UserButton from "./user-button";
 
-// 014 - responsive sheet menu
+// responsive sheet menu
 const Menu = () => {
   return (
     <div className="flex justify-end gap-3">

@@ -5,7 +5,7 @@ import { APP_NAME } from "@/lib/constants";
 import CategoryDrawer from "./category-drawer";
 import Search from "./search";
 
-// 011 - Header & Footer components
+// Header & Footer components
 const Header = () => {
   return (
     <header className="w-full border-b">

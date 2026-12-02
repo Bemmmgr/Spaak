@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import { NextRequest, NextResponse } from "next/server";
 import { updateOrderToPaid } from "@/lib/actions/order.actions";
 
-// 150 - webhook to mark as paid
+// webhook to mark as paid
 export async function POST(req: NextRequest) {
   // build webhook event
   const event = await Stripe.webhooks.constructEvent(

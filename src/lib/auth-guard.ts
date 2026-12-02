@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 
-// 098 - protecting admin routes
+// protecting admin routes
 export async function requireAdmin() {
   const session = await auth();
 

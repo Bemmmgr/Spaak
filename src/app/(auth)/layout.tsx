@@ -1,4 +1,4 @@
-// 035 Auth layout & signIn page
+// Auth layout & signIn page
 export default function AuthLayout({
   children,
 }: Readonly<{

@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/table";
 import DeleteDialog from "@/components/shared/delete-dialog";
 
-// 103 - get products for admin page
+// get products for admin page
 const AdminProductsPage = async (props: {
   searchParams: Promise<{
     page: string;

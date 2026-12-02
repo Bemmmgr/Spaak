@@ -2,7 +2,6 @@ import { z } from "zod";
 import { formatNumberWithDecimal } from "./utils";
 import { PAYMENT_METHODS } from "./constants";
 
-// 023
 // scheme for inserting products
 const currency = z
   .string()
@@ -34,12 +33,12 @@ export const insetProductsSchema = z.object({
   price: currency,
 });
 
-// 107 - schema for updating products
+// schema for updating products
 export const updateProductSchema = insetProductsSchema.extend({
   id: z.string().min(1, "Id is required"),
 });
 
-// 033 - sign in & sign out
+// sign in & sign out
 // zod schema for signing users in
 export const signInFormSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -61,7 +60,7 @@ export const signUpFormSchema = z
     path: ["confirmPassword"],
   });
 
-// 045 - zod cart schema
+// zod cart schema
 export const cartItemSchema = z.object({
   productId: z.string().min(1, "Product is required"),
   name: z.string().min(1, "Name is required"),
@@ -81,7 +80,7 @@ export const insertCartSchema = z.object({
   userId: z.string().optional().nullable(),
 });
 
-// 058 - schema for shipping address
+// schema for shipping address
 export const shippingAddressSchema = z.object({
   fullName: z
     .string()
@@ -112,7 +111,7 @@ export const shippingAddressSchema = z.object({
   lng: optionalCoordinate(-180, 180, "Longitude"),
 });
 
-// 058 - payment method zod schema
+// payment method zod schema
 // 检查 data.type 是否在 PAYMENT_METHODS 数组里
 // 如果 .refine() 校验失败，错误应该挂到 type 这个字段
 export const paymentMethodSchema = z
@@ -124,7 +123,7 @@ export const paymentMethodSchema = z
     message: "Invaild payment method",
   });
 
-// 059 - zod schema for inserting order
+// zod schema for inserting order
 export const insertOrderSchema = z.object({
   userId: z.string().min(1, "User is required"),
   itemsPrice: currency,
@@ -147,7 +146,7 @@ export const insertOrderItemSchema = z.object({
   quantity: z.number(),
 });
 
-// 082 - payment result schema
+// payment result schema
 export const paymentresultSchema = z.object({
   id: z.string(),
   status: z.string(),
@@ -155,19 +154,19 @@ export const paymentresultSchema = z.object({
   pricePaid: z.string(),
 });
 
-// 090 - schema for update profile
+// schema for update profile
 export const updateProfileSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
   email: z.string().min(3, "Email must be at least 3 characters"),
 });
 
-// 119 - schema to update users
+// schema to update users
 export const updateUserSchema = updateProfileSchema.extend({
   id: z.string().min(1, "ID is required"),
   role: z.string().min(1, "Role is required"),
 });
 
-// 137 - review prisma schema, zod & type
+// review prisma schema, zod & type
 // schema to insert reviews
 export const insertReviewSchema = z.object({
   title: z.string().min(3, "Title must be atleast 3 characters"),

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Select Payment Method",
 };
 
-// 066 - payment method page
+// payment method page
 const PaymentMethodPage = async () => {
   const session = await auth();
   const userId = session?.user?.id;

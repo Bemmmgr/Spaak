@@ -7,7 +7,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/db/prisma";
 import { revalidatePath } from "next/cache";
 
-// 140 - create & update Review action
+// create & update Review action
 export async function createUpdateReview(
   data: z.infer<typeof insertReviewSchema>,
 ) {
@@ -82,7 +82,7 @@ export async function createUpdateReview(
   }
 }
 
-// 142 - get all reviews for a product
+// get all reviews for a product
 export async function getReviews({ productId }: { productId: string }) {
   const data = await prisma.review.findMany({
     where: { productId: productId },

@@ -5,7 +5,7 @@ import ProductPrice from "./product-price";
 import { Product } from "@/types";
 import Rating from "./rating";
 
-// 016 - product card component
+// product card component
 const ProductCard = ({ product }: { product: Product }) => {
   return (
     <Card>

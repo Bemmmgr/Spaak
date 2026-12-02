@@ -19,7 +19,7 @@ import {
 type CartRow = NonNullable<Awaited<ReturnType<typeof prisma.cart.findFirst>>>;
 type ParsedCartRow = Omit<CartRow, "items"> & { items: CartItem[] };
 
-// 049 - price Calc
+// price Calc
 const calcPrice = (items: CartItem[]) => {
   const itemsPrice = round2(
     items.reduce((acc, item) => acc + Number(item.price) * item.quantity, 0),
@@ -42,7 +42,7 @@ const calcPrice = (items: CartItem[]) => {
   };
 };
 
-// 046 - add to cart actions
+// add to cart actions
 export async function addItemToCart(data: CartItem) {
   try {
     // parse and validate item
@@ -249,7 +249,7 @@ function mergeCartItems(currentItems: CartItem[], incomingItems: CartItem[]) {
   return mergedItems;
 }
 
-// 051 - remove cart action
+// remove cart action
 export async function removeItemFromCart(productId: string) {
   try {
     const { sessionCartId, userId } = await getCartContext();

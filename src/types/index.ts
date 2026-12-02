@@ -10,7 +10,7 @@ import {
   insertReviewSchema,
 } from "@/lib/validators";
 
-// 023 - zod calidation & type inference
+// zod calidation & type inference
 export type Product = z.infer<typeof insetProductsSchema> & {
   id: string;
   rating: string;
@@ -18,12 +18,12 @@ export type Product = z.infer<typeof insetProductsSchema> & {
   createdAt: Date;
 };
 
-// 045 - infer types of cart
+// infer types of cart
 export type Cart = z.infer<typeof insertCartSchema>;
 export type CartItem = z.infer<typeof cartItemSchema>;
 export type ShippingAddress = z.infer<typeof shippingAddressSchema>;
 
-// 059 - infer types of order & orderItems
+// infer types of order & orderItems
 export type OrderItem = Omit<
   z.infer<typeof insertOrderItemSchema>,
   "quantity"
@@ -47,10 +47,9 @@ export type Order = z.infer<typeof insertOrderSchema> & {
   paymentResult: PaymentResult;
 };
 
-// 082
 export type PaymentResult = z.infer<typeof paymentresultSchema>;
 
-// 137 - review type
+// review type
 export type Review = z.infer<typeof insertReviewSchema> & {
   id: string;
   createdAt: Date;

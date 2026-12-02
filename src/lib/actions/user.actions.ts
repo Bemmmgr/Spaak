@@ -18,7 +18,7 @@ import { PAGE_SIZE } from "../constants";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 
-// 034 - signIn & signOut actions
+// signIn & signOut actions
 // Sign in user with credentials
 export async function signInwithCredentials(
   prevState: unknown,
@@ -92,7 +92,7 @@ export async function signUpUser(prevState: unknown, formData: FormData) {
   }
 }
 
-// 058 - get user by Id
+// get user by Id
 export async function getUserById(userId: string) {
   const user = await prisma.user.findFirst({
     where: { id: userId },
@@ -104,7 +104,7 @@ export async function getUserById(userId: string) {
   return user;
 }
 
-// 060 - update user address
+// update user address
 export async function updateUserAddress(data: ShippingAddress) {
   try {
     const session = await auth();
@@ -135,7 +135,7 @@ export async function updateUserAddress(data: ShippingAddress) {
   }
 }
 
-// 065 - payment method action - update user's payment method
+// payment method action - update user's payment method
 export async function updateUserPaymentMethod(
   data: z.infer<typeof paymentMethodSchema>,
 ) {
@@ -165,7 +165,7 @@ export async function updateUserPaymentMethod(
   }
 }
 
-// 090 - update user profile
+// update user profile
 export async function updateProfile(user: { name: string; email: string }) {
   try {
     const session = await auth();
@@ -194,7 +194,7 @@ export async function updateProfile(user: { name: string; email: string }) {
   }
 }
 
-// 117 - get all users
+// get all users
 export async function getAllUsers({
   query = "",
   limit = PAGE_SIZE,
@@ -236,7 +236,7 @@ export async function getAllUsers({
   };
 }
 
-// 118 - Delete users
+// Delete users
 export async function deleteUser(id: string) {
   try {
     await prisma.user.delete({
@@ -257,7 +257,7 @@ export async function deleteUser(id: string) {
   }
 }
 
-// 121 - update user action
+// update user action
 export async function updateUser(user: z.infer<typeof updateUserSchema>) {
   try {
     await prisma.user.update({

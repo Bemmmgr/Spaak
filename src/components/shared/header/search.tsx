@@ -10,7 +10,7 @@ import {
 import { getAllCategories } from "@/lib/actions/product.actions";
 import { SearchIcon } from "lucide-react";
 
-// 128 - search component
+// search component
 const Search = async () => {
   const categories = await getAllCategories();
 

@@ -4,7 +4,7 @@ import { formUrlQuery } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useRouter, useSearchParams } from "next/navigation";
 
-// 089 - orders pagination
+// orders pagination
 type PaginationProps = {
   page: number | string;
   totalPages: number;

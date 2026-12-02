@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import Pagination from "@/components/shared/pagination";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-// 117 - get & display users
+// get & display users
 export const metadata: Metadata = {
   title: "Admin Users",
 };

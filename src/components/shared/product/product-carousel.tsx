@@ -12,7 +12,6 @@ import AutoPlay from "embla-carousel-autoplay";
 import Link from "next/link";
 import Image from "next/image";
 
-// 127 -
 const ProductCarousel = ({ data }: { data: Product[] }) => {
   return (
     <Carousel

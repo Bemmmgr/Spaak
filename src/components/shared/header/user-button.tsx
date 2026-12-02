@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { UserIcon } from "lucide-react";
 
-// 039 - user button & signout
+// user button & signout
 const UserButton = async () => {
   const session = await auth();
 
@@ -68,7 +68,7 @@ const UserButton = async () => {
             </Link>
           </DropdownMenuItem>
 
-          {/* 094 - admin item */}
+          {/* admin item */}
           {session?.user?.role === "admin" && (
             <DropdownMenuItem>
               <Link href="/admin/overview" className="w-full">

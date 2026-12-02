@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import ProductForm from "@/components/admin/product-form";
 
-// 108 - create product page & form
+// create product page & form
 export const metadata: Metadata = {
   title: "Create Product",
 };

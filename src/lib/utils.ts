@@ -18,7 +18,7 @@ export function formatNumberWithDecimal(num: number): string {
   return decimal ? `${int}.${decimal.padEnd(2, "0")}` : `${int}.00`;
 }
 
-// 042 - sign up error handling
+// sign up error handling
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function formatError(error: any) {
   if (error.name === "ZodError") {
@@ -40,7 +40,7 @@ export function formatError(error: any) {
   }
 }
 
-// 049 - round number to 2 decimal places
+// round number to 2 decimal places
 export function round2(value: number | string) {
   if (typeof value === "number") {
     return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -51,7 +51,7 @@ export function round2(value: number | string) {
   }
 }
 
-// 057 - currency fomatter
+// currency fomatter
 const CURRENCY_FOMATTER = new Intl.NumberFormat("en-US", {
   currency: "USD",
   style: "currency",
@@ -75,7 +75,7 @@ export function formatNumber(number: number) {
   return NUMBER_FORMATTER.format(number);
 }
 
-// 073 - order utility funcs
+// order utility funcs
 // shorten UUID
 export function formatId(id: string) {
   return `..${id.substring(id.length - 6)}`;

@@ -7,7 +7,7 @@ import { getMyCart } from "@/lib/actions/cart.actions";
 import { getUserById } from "@/lib/actions/user.actions";
 import CheckoutSteps from "@/components/shared/checkout-steps";
 
-// 058 - shipping address page
+// shipping address page
 export const metadata: Metadata = {
   title: "Shipping Address",
 };

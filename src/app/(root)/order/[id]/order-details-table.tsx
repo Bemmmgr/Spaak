@@ -95,7 +95,7 @@ const MarkAsDeliveredButton = ({ orderId }: { orderId: string }) => {
   );
 };
 
-// 075 - order details table
+// order details table
 const OrderDetailsTable = ({
   order,
   paypalClientId,
@@ -260,7 +260,7 @@ const OrderDetailsTable = ({
                 </div>
               </div>
 
-              {/* 084 - paypal payment */}
+              {/* paypal payment */}
               {!isPaid && paymentMethod === "PayPal" && (
                 <div>
                   <PayPalScriptProvider

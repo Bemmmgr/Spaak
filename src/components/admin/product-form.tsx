@@ -69,7 +69,7 @@ const ProductForm = ({
   const isFeatured = useWatch({ control: form.control, name: "isFeatured" });
   const banner = useWatch({ control: form.control, name: "banner" });
 
-  // 110 - create product form submission
+  // create product form submission
   const onSubmit = async (values: ProductFormOutput) => {
     if (type === "Create") {
       const response = await createProduct(values);

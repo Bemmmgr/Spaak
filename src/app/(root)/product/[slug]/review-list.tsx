@@ -16,7 +16,7 @@ import { Calendar, User } from "lucide-react";
 import { formatDateTime } from "@/lib/utils";
 import Rating from "@/components/shared/product/rating";
 
-// 138 - review list component
+// review list component
 const ReviewList = ({
   userId,
   productId,

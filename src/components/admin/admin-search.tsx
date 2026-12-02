@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { Input } from "../ui/input";
 
-// 122 - admin search form
+// admin search form
 const AdminSearch = () => {
   // 获取当前页面路径，pathname 不包含 query string。
   const pathname = usePathname();

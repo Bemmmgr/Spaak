@@ -14,7 +14,7 @@ import { ArrowRight, Loader } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { updateUserPaymentMethod } from "@/lib/actions/user.actions";
 
-// 065 - payment method form
+// payment method form
 const PaymentMethodForm = ({
   preferredPaymentMethod,
 }: {

@@ -81,7 +81,7 @@ const StripeForm = ({ priceInCents, orderId }: StripeFormProps) => {
   );
 };
 
-// 148 - stripe payment component
+// stripe payment component
 const StripePayment = ({
   priceInCents,
   orderId,

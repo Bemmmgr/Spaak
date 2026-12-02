@@ -7,7 +7,7 @@ datasource db {
   provider = "postgresql"
 }
 
-// 020 - prisma models & migration
+// prisma models & migration
 model Product {
   id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name        String
@@ -27,7 +27,7 @@ model Product {
   reviews     Review[]
 }
 
-// 030 - prisma user-related models
+// prisma user-related models
 model User {
   id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name          String    @default("NO_NAME")
@@ -86,7 +86,7 @@ model VerificationToken {
   @@id([identifier, token])
 }
 
-// 045 - prisma cart model
+// prisma cart model
 model Cart {
   id            String   @id @default(dbgenerated("gen_random_uuid()"))
   userId        String?  @db.Uuid
@@ -100,7 +100,7 @@ model Cart {
   user          User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-// 068 - order & orderItem pisma schema
+// order & orderItem prisma schema
 model Order {
   id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId          String      @db.Uuid
@@ -134,7 +134,7 @@ model OrderItem {
   @@id([orderId, productId], map: "orderitems_orderId_productId_pk")
 }
 
-// 137 - prisma schema for reviews
+// prisma schema for reviews
 model Review {
   id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId             String   @db.Uuid

@@ -11,7 +11,7 @@ import ProductPrice from "@/components/shared/product/product-price";
 import ProductImages from "@/components/shared/product/product-image";
 import Rating from "@/components/shared/product/rating";
 
-// 025 - Product details page
+// Product details page
 const ProductDetailPage = async (props: {
   params: Promise<{ slug: string }>;
 }) => {
@@ -20,7 +20,6 @@ const ProductDetailPage = async (props: {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  // 138 -
   const session = await auth();
   const userId = session?.user?.id;
 
@@ -95,7 +94,6 @@ const ProductDetailPage = async (props: {
         </div>
       </section>
 
-      {/* 138 */}
       <section className="mt-10">
         <h2 className="h2-bold">Custom Reviews</h2>
         <ReviewList

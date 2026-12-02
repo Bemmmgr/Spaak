@@ -17,8 +17,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { updateProfile } from "@/lib/actions/user.actions";
 
-// 091 - update profile form
-// 092 - profile form submission
+// update profile form
+// profile form submission
 const ProfileForm = () => {
   const { data: session, update } = useSession();
 

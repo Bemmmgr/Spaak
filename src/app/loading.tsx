@@ -1,7 +1,7 @@
 import Image from "next/image";
 import loader from "@/assets/loader.gif";
 
-// 013 - loading & not found pages
+// loading & not found pages
 const LoadingPage = () => {
   return (
     <div

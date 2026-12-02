@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button } from "./ui/button";
 
-// 129 - search page: view all products button
+// search page: view all products button
 const ViewAllProductsButton = () => {
   return (
     <div className="flex justify-center items-center my-8">

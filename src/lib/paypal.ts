@@ -1,8 +1,8 @@
-// 078 - generate access token
+// generate access token
 const base = process.env.PAYPAL_API_URL || "https://api-m.sandbox.paypal.com";
 
 export const paypal = {
-  // 080 - create order & capture payment request
+  // create order & capture payment request
   createOrder: async function createOrder(price: number) {
     const accessToken = await generateAccessToken();
     const url = `${base}/v2/checkout/orders`;

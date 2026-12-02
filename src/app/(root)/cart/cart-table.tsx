@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight, Loader, Minus, Plus } from "lucide-react";
 
-// 055 - cart page: table
+// cart page: table
 const CartTable = ({ cart }: { cart?: Cart }) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -36,7 +36,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
       ) : (
         <div className="grid md:grid-cols-4 md:gap-5">
           <div className="overflow-x-auto md:col-span-3">
-            {/* 056 - shadcn ui table */}
+            {/* shadcn ui table */}
             <Table>
               <TableHeader>
                 <TableRow>
@@ -130,7 +130,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
             </Table>
           </div>
 
-          {/* 057 - subtotal card */}
+          {/* subtotal card */}
           <Card>
             <CardContent className="p-4 gap-4">
               <div className="pb-3 text-xl">

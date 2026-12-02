@@ -22,11 +22,9 @@ export function formatNumberWithDecimal(num: number): string {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function formatError(error: any) {
   if (error.name === "ZodError") {
-    const fieldErrors = Object.keys(error.errors).map(
-      (field) => error.errors[field].message,
-    );
-
-    return fieldErrors.join(". ");
+    // Zod 4 lists problems in `issues` (the old `errors` property is gone,
+    // which made this branch throw instead of returning a message)
+    return (error.issues as { message: string }[]).map((issue) => issue.message).join(". ");
   } else if (
     error.name === "PrismaClientKnownRequestError" &&
     error.code === "P2002"

@@ -2,7 +2,7 @@
 
 import z from "zod";
 import { Product } from "@/types";
-import { ControllerRenderProps, useForm, useWatch } from "react-hook-form";
+import { ControllerRenderProps, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { productDefaultValues } from "@/lib/constants";
@@ -25,45 +25,68 @@ import { Card, CardContent } from "../ui/card";
 import { Textarea } from "../ui/textarea";
 import { Checkbox } from "../ui/checkbox";
 import { toast } from "sonner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { optionName } from "@/lib/catalog";
+import { Trash2 } from "lucide-react";
+
+export type ProductFormCategory = {
+  id: string;
+  label: string;
+  option1Label: string | null;
+  option2Label: string | null;
+};
+
+/** The stored product as form values. */
+function toFormValues(product: Product) {
+  return {
+    name: product.name,
+    slug: product.slug,
+    categoryId: product.categoryId,
+    brand: product.brand,
+    description: product.description,
+    images: product.images,
+    isFeatured: product.isFeatured,
+    banner: product.banner,
+    price: product.price,
+    variants: product.variants.map(({ id, sku, option1, option2, price, stock }) => ({ id, sku, option1, option2, price, stock })),
+    specs: product.specs,
+  };
+}
 
 const ProductForm = ({
   type,
   product,
   productId,
+  categories,
 }: {
   type: "Create" | "Update";
   product?: Product;
   productId?: string;
+  categories: ProductFormCategory[];
 }) => {
   const router = useRouter();
 
-  /*
-    z.input<typeof schema> 是“进入 Zod 校验前的数据类型”；
-    z.output<typeof schema> 是“经过 Zod 校验/转换后的数据类型”；
-    z.infer<typeof schema> 基本等于 z.output<typeof schema>
-    表单原始输入值的类型。
-    创建商品 schema 校验成功之后的数据类型。
-    更新商品 schema 校验成功之后的数据类型。
-  */
+  // Form values before validation, and after (coerced numbers, defaults)
   type ProductFormInput = z.input<typeof insetProductsSchema>;
   type ProductFormOutput = z.output<typeof insetProductsSchema>;
   type ProductUpdateOutput = z.output<typeof updateProductSchema>;
 
-  /*
-  const form = useForm<z.infer<typeof insetProductsSchema>>({
-    resolver:
-      type === "Update"
-        ? zodResolver(updateProductSchema)
-        : zodResolver(insetProductsSchema),
-    defaultValues:
-      product && type === "Update" ? product : productDefaultValues,
-  });
-  */
   const form = useForm<ProductFormInput, undefined, ProductFormOutput>({
     resolver: zodResolver(insetProductsSchema),
     defaultValues:
-      product && type === "Update" ? product : productDefaultValues,
+      product && type === "Update" ? toFormValues(product) : productDefaultValues,
   });
+
+  const variantFields = useFieldArray({ control: form.control, name: "variants" });
+  const specFields = useFieldArray({ control: form.control, name: "specs" });
+  const categoryId = useWatch({ control: form.control, name: "categoryId" });
+  const category = categories.find((c) => c.id === categoryId);
 
   const images = useWatch({ control: form.control, name: "images" }) || [];
   const isFeatured = useWatch({ control: form.control, name: "isFeatured" });
@@ -106,26 +129,6 @@ const ProductForm = ({
   };
 
   return (
-    /*
-    FormField
-    负责把 category 字段接入 React Hook Form
-
-    control={form.control}
-        说明这个字段属于哪个 form
-
-    name="category"
-        说明这个字段对应 values.category
-
-    render={({ field }) => ...}
-        说明这个字段 UI 怎么渲染
-
-    Input {...field}
-        把输入框和 React Hook Form 绑定起来
-
-    FormMessage
-        自动显示 category 的校验错误
-    */
-
     <Form {...form}>
       <form
         method="POST"
@@ -179,20 +182,27 @@ const ProductForm = ({
         </div>
 
         <div className="flex flex-col md:flex-row gap-5">
-          {/* category */}
+          {/* category: decides what the variant options mean */}
           <FormField
             control={form.control}
-            name="category"
-            render={({
-              field,
-            }: {
-              field: ControllerRenderProps<ProductFormInput, "category">;
-            }) => (
+            name="categoryId"
+            render={({ field }) => (
               <FormItem className="w-full">
                 <FormLabel>Category</FormLabel>
-                <FormControl>
-                  <Input placeholder="Enter category" {...field} />
-                </FormControl>
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <FormControl>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Choose a category" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {categories.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}
@@ -230,39 +240,181 @@ const ProductForm = ({
               <FormItem className="w-full">
                 <FormLabel>Price</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter product price" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          {/* stock */}
-          <FormField
-            control={form.control}
-            name="stock"
-            render={({
-              field,
-            }: {
-              field: ControllerRenderProps<ProductFormInput, "stock">;
-            }) => (
-              <FormItem className="w-full">
-                <FormLabel>Stock</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    placeholder="Enter stock"
-                    value={field.value as number}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    name={field.name}
-                    ref={field.ref}
-                  />
+                  <Input placeholder="Price for variants without their own" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
         </div>
+
+        {/* variants */}
+        <Card className="py-0">
+          <CardContent className="space-y-3 p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-medium">Variants</p>
+                <p className="text-sm text-muted-foreground">
+                  {category
+                    ? [category.option1Label, category.option2Label].filter(Boolean).map(optionName).join(" and ") ||
+                      "This category has no options: one variant per product"
+                    : "Choose a category first"}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!category?.option1Label}
+                onClick={() => variantFields.append({ sku: "", option1: "", option2: "", price: null, stock: 0 })}
+              >
+                Add variant
+              </Button>
+            </div>
+            {variantFields.fields.map((variant, index) => (
+              <div key={variant.id} className="grid grid-cols-2 gap-3 md:grid-cols-[1fr_1fr_1fr_120px_100px_auto] md:items-end">
+                <FormField
+                  control={form.control}
+                  name={`variants.${index}.sku`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>SKU</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                {(["option1", "option2"] as const).map((slot) => {
+                  const label = slot === "option1" ? category?.option1Label : category?.option2Label;
+                  return label ? (
+                    <FormField
+                      key={slot}
+                      control={form.control}
+                      name={`variants.${index}.${slot}`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{optionName(label)}</FormLabel>
+                          <FormControl>
+                            <Input {...field} value={field.value ?? ""} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  ) : (
+                    <div key={slot} className="hidden md:block" />
+                  );
+                })}
+                <FormField
+                  control={form.control}
+                  name={`variants.${index}.price`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Price</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Product price"
+                          value={(field.value as string | null) ?? ""}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          name={field.name}
+                          ref={field.ref}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name={`variants.${index}.stock`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Stock</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          value={field.value as number}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          name={field.name}
+                          ref={field.ref}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Remove variant ${index + 1}`}
+                  disabled={variantFields.fields.length === 1}
+                  onClick={() => variantFields.remove(index)}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
+            ))}
+            {form.formState.errors.variants?.root?.message && (
+              <p className="text-sm text-destructive">{form.formState.errors.variants.root.message}</p>
+            )}
+            {form.formState.errors.variants?.message && (
+              <p className="text-sm text-destructive">{form.formState.errors.variants.message}</p>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* specs */}
+        <Card className="py-0">
+          <CardContent className="space-y-3 p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-medium">Specifications</p>
+                <p className="text-sm text-muted-foreground">Used for filters, e.g. valve: Presta</p>
+              </div>
+              <Button type="button" variant="outline" size="sm" onClick={() => specFields.append({ key: "", value: "" })}>
+                Add spec
+              </Button>
+            </div>
+            {specFields.fields.map((spec, index) => (
+              <div key={spec.id} className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
+                <FormField
+                  control={form.control}
+                  name={`specs.${index}.key`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name={`specs.${index}.value`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Value</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button type="button" variant="ghost" size="icon" aria-label={`Remove spec ${index + 1}`} onClick={() => specFields.remove(index)}>
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
 
         <div className="upload-field flex flex-col md:flex-row gap-5">
           {/* images */}

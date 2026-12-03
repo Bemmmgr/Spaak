@@ -7,12 +7,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getAllCategories } from "@/lib/actions/product.actions";
+import { listCategories } from "@/lib/data/catalog";
 import { SearchIcon } from "lucide-react";
 
 // search component
 const Search = async () => {
-  const categories = await getAllCategories();
+  const categories = await listCategories();
 
   return (
     <form action="/search" method="GET">
@@ -31,8 +31,8 @@ const Search = async () => {
               All
             </SelectItem>
             {categories.map((x) => (
-              <SelectItem key={x.category} value={x.category}>
-                {x.category}
+              <SelectItem key={x.slug} value={x.slug}>
+                {x.name}
               </SelectItem>
             ))}
           </SelectContent>

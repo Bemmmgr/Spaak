@@ -17,29 +17,56 @@ export function calcPrice(items: Pick<CartItem, "price" | "quantity">[]) {
   };
 }
 
-type CatalogProduct = { id: string; name: string; slug: string; images: string[]; price: string | number; stock: number };
+/** A variant as read from the catalogue, with the product it belongs to. */
+export type CatalogVariant = {
+  id: string;
+  productId: string;
+  sku: string;
+  option1: string;
+  option2: string;
+  price: string | number | { toString(): string } | null;
+  stock: number;
+  product: { name: string; slug: string; images: string[]; price: string | number | { toString(): string } };
+};
+
+/** "28 x 1.50 / Black", or "" for a product without options. */
+export function variantLabel(variant: { option1: string; option2: string }) {
+  return [variant.option1, variant.option2].filter(Boolean).join(" / ");
+}
+
+/** The variant's own price, or the product price when it has none. */
+export function unitPrice(variant: Pick<CatalogVariant, "price" | "product">) {
+  return Number(variant.price ?? variant.product.price).toFixed(2);
+}
+
+/** Builds a cart line from the catalogue: only the variant and quantity come from the caller. */
+export function cartLine(variant: CatalogVariant, quantity: number): CartItem {
+  return {
+    productId: variant.productId,
+    variantId: variant.id,
+    name: variant.product.name,
+    variant: variantLabel(variant),
+    slug: variant.product.slug,
+    image: variant.product.images[0] ?? "",
+    price: unitPrice(variant),
+    quantity,
+  };
+}
 
 /**
- * Rebuilds cart lines from the catalogue: name, image and price come from the
- * product, only the product and quantity from the cart. Throws when a product
- * is gone or does not have enough stock.
+ * Rebuilds cart lines from the catalogue. Throws when a variant is gone or
+ * does not have enough stock.
  */
-export function priceCartItems(items: Pick<CartItem, "productId" | "name" | "quantity">[], products: CatalogProduct[]): CartItem[] {
-  const byId = new Map(products.map((product) => [product.id, product]));
+export function priceCartItems(items: Pick<CartItem, "variantId" | "name" | "quantity">[], variants: CatalogVariant[]): CartItem[] {
+  const byId = new Map(variants.map((variant) => [variant.id, variant]));
   return items.map((item) => {
-    const product = byId.get(item.productId);
-    if (!product) throw new Error(`${item.name} is no longer available`);
-    if (product.stock < item.quantity) {
-      throw new Error(product.stock > 0 ? `Only ${product.stock} of ${product.name} left in stock` : `${product.name} is out of stock`);
+    const variant = byId.get(item.variantId);
+    if (!variant) throw new Error(`${item.name} is no longer available`);
+    const label = [variant.product.name, variantLabel(variant)].filter(Boolean).join(", ");
+    if (variant.stock < item.quantity) {
+      throw new Error(variant.stock > 0 ? `Only ${variant.stock} of ${label} left in stock` : `${label} is out of stock`);
     }
-    return {
-      productId: product.id,
-      name: product.name,
-      slug: product.slug,
-      image: product.images[0] ?? "",
-      price: Number(product.price).toFixed(2),
-      quantity: item.quantity,
-    };
+    return cartLine(variant, item.quantity);
   });
 }
 

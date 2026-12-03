@@ -42,7 +42,14 @@ export function createPrismaClient() {
           },
         },
       },
-      // format utility functions
+      productVariant: {
+        price: {
+          needs: { price: true },
+          compute(variant) {
+            return variant.price === null ? null : variant.price.toString();
+          },
+        },
+      },
       cart: {
         itemsPrice: {
           needs: { itemsPrice: true },

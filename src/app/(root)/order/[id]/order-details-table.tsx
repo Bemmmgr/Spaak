@@ -210,7 +210,7 @@ const OrderDetailsTable = ({
 
                 <TableBody>
                   {orderItems.map((item) => (
-                    <TableRow key={`${item.orderId}-${item.productId}`}>
+                    <TableRow key={`${item.orderId}-${item.variantId}`}>
                       <TableCell>
                         <Link
                           href={`/product/${item.slug}`}
@@ -223,7 +223,10 @@ const OrderDetailsTable = ({
                             height={64}
                             className="rounded object-cover"
                           />
-                          <span className="whitespace-normal">{item.name}</span>
+                          <span className="whitespace-normal">
+                            {item.name}
+                            {item.variant && <span className="block text-xs text-muted-foreground">{item.variant}</span>}
+                          </span>
                         </Link>
                       </TableCell>
                       <TableCell className="text-center">{item.qty}</TableCell>

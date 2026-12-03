@@ -1,8 +1,5 @@
 import ProductList from "@/components/shared/product/product-list";
-import {
-  getLatestProducts,
-  getFeaturedProducts,
-} from "@/lib/actions/product.actions";
+import { getLatestProducts, getFeaturedProducts } from "@/lib/data/catalog";
 import ProductCarousel from "@/components/shared/product/product-carousel";
 import ViewAllProductsButton from "@/components/view-all-products-button";
 

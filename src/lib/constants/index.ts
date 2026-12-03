@@ -48,16 +48,15 @@ export const PAGE_SIZE = Number(process.env.PAGE_SIZE) || 8;
 export const productDefaultValues = {
   name: "",
   slug: "",
-  category: "",
+  categoryId: "",
   images: [],
   brand: "",
   description: "",
   price: "0",
-  stock: 0,
-  rating: "0",
-  numReviews: "0",
   isFeatured: false,
   banner: null,
+  variants: [{ sku: "", option1: "", option2: "", price: null, stock: 0 }],
+  specs: [],
 };
 
 export const USER_ROLES = process.env.USER_ROLES

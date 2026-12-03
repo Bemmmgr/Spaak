@@ -2,12 +2,12 @@ import { auth } from "@/auth";
 import ReviewList from "./review-list";
 import { notFound } from "next/navigation";
 import { getMyCart } from "@/lib/actions/cart.actions";
-import { getProductBySlug } from "@/lib/actions/product.actions";
+import { getProductBySlug } from "@/lib/data/catalog";
 
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import AddToCart from "@/components/shared/product/add-to-cart";
+import VariantPicker from "@/components/shared/product/variant-picker";
 import ProductPrice from "@/components/shared/product/product-price";
+import { optionName, priceRange } from "@/lib/catalog";
 import ProductImages from "@/components/shared/product/product-image";
 import Rating from "@/components/shared/product/rating";
 
@@ -36,14 +36,15 @@ const ProductDetailPage = async (props: {
           <div className="col-span-2 p-5">
             <div className="flex flex-col gap-6">
               <p>
-                {product.brand} {product.category}
+                {product.brand} · {product.category.name}
               </p>
               <h1 className="h3-bold">{product.name}</h1>
               <Rating value={Number(product.rating)} />
               <p>{product.numReviews} reviews </p>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                {priceRange(product).min !== priceRange(product).max && <span>From</span>}
                 <ProductPrice
-                  value={Number(product.price)}
+                  value={priceRange(product).min}
                   className="w-24 rounded-full bg-green-100 text-green-700 px-5 py-2"
                 />
               </div>
@@ -52,42 +53,31 @@ const ProductDetailPage = async (props: {
               <p className="font-semibold">Description</p>
               <p>{product.description}</p>
             </div>
+            {product.specs.length > 0 && (
+              <div className="mt-6">
+                <p className="font-semibold">Specifications</p>
+                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+                  {Object.entries(
+                    product.specs.reduce<Record<string, string[]>>((acc, spec) => {
+                      (acc[spec.key] ??= []).push(spec.value);
+                      return acc;
+                    }, {}),
+                  ).map(([key, values]) => (
+                    <div key={key} className="contents">
+                      <dt className="text-muted-foreground">{optionName(key)}</dt>
+                      <dd>{values.join(", ")}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
           </div>
 
           {/* Action column */}
           <div>
             <Card>
               <CardContent className="p-4">
-                <div className="mb-2 flex justify-between">
-                  <div>Price</div>
-                  <div>
-                    <ProductPrice value={Number(product.price)} />
-                  </div>
-                </div>
-
-                <div className="mb-2 flex justify-between">
-                  <div>Status</div>
-                  {product.stock > 0 ? (
-                    <Badge variant="outline">In Stock</Badge>
-                  ) : (
-                    <Badge variant="destructive">Out Of Stock</Badge>
-                  )}
-                </div>
-                {product.stock > 0 && (
-                  <div className="flex-center">
-                    <AddToCart
-                      cart={cart}
-                      item={{
-                        productId: product.id,
-                        name: product.name,
-                        slug: product.slug,
-                        price: product.price,
-                        quantity: 1,
-                        image: product.images[0],
-                      }}
-                    />
-                  </div>
-                )}
+                <VariantPicker product={product} cart={cart} />
               </CardContent>
             </Card>
           </div>

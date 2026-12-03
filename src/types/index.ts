@@ -10,12 +10,49 @@ import {
   insertReviewSchema,
 } from "@/lib/validators";
 
-// zod calidation & type inference
-export type Product = z.infer<typeof insetProductsSchema> & {
+// What the admin product form sends
+export type ProductInput = z.infer<typeof insetProductsSchema>;
+
+export type ProductVariant = {
   id: string;
+  sku: string;
+  option1: string;
+  option2: string;
+  /** null: the product price applies */
+  price: string | null;
+  stock: number;
+  position: number;
+};
+
+export type ProductSpec = { key: string; value: string };
+
+export type CategoryRef = {
+  id: string;
+  slug: string;
+  name: string;
+  parentId: string | null;
+  option1Label: string | null;
+  option2Label: string | null;
+};
+
+// A product as the catalogue reads it
+export type Product = {
+  id: string;
+  name: string;
+  slug: string;
+  categoryId: string;
+  brand: string;
+  description: string;
+  images: string[];
+  price: string;
   rating: string;
   numReviews: number;
+  isFeatured: boolean;
+  banner: string | null;
   createdAt: Date;
+  category: CategoryRef;
+  variants: ProductVariant[];
+  specs: ProductSpec[];
 };
 
 // infer types of cart

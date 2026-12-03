@@ -61,16 +61,16 @@ export async function updateOrderToPaid({
     if (count === 0) return false;
 
     for (const item of order.orderItems) {
-      const { count: taken } = await tx.product.updateMany({
-        where: { id: item.productId, stock: { gte: item.qty } },
+      const { count: taken } = await tx.productVariant.updateMany({
+        where: { id: item.variantId, stock: { gte: item.qty } },
         data: { stock: { decrement: item.qty } },
       });
       if (taken === 0) {
         // The payment is already captured, so the order stays paid. Stock is
         // held at zero rather than going negative; reserving stock before
         // payment is part of the order lifecycle work.
-        await tx.product.updateMany({ where: { id: item.productId }, data: { stock: 0 } });
-        console.error(`Order ${orderId} was paid with too little stock for product ${item.productId}`);
+        await tx.productVariant.updateMany({ where: { id: item.variantId }, data: { stock: 0 } });
+        console.error(`Order ${orderId} was paid with too little stock for variant ${item.sku}`);
       }
     }
     return true;

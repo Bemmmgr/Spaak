@@ -27,14 +27,25 @@ import { PaymentMismatchError, updateOrderToPaid } from "@/lib/payments/mark-ord
 import { POST as stripeWebhook } from "@/app/api/webhooks/stripe/route";
 import { NextRequest } from "next/server";
 
-const light = { id: "p1", name: "Rear light", slug: "rear-light", images: ["/light.jpg"], price: "19.95", stock: 5 };
+const lightProduct = { name: "Rear light", slug: "rear-light", images: ["/light.jpg"], price: "19.95" };
+const light = { id: "v1", productId: "p1", sku: "AXA-RL", option1: "", option2: "", price: null, stock: 5, product: lightProduct };
+const tyre = {
+  id: "v2",
+  productId: "p2",
+  sku: "SCH-MP-47",
+  option1: "47-622",
+  option2: "Black",
+  price: "42.95",
+  stock: 1,
+  product: { name: "Marathon Plus", slug: "marathon-plus", images: [], price: "39.95" },
+};
 const order = {
   id: "o1",
   userId: "user-1",
   totalPrice: "32.94",
   isPaid: false,
   paymentResult: { id: "PAYPAL-1", status: "CREATED", email_address: "", pricePaid: "0" },
-  orderItems: [{ productId: "p1", qty: 2 }],
+  orderItems: [{ productId: "p1", variantId: "v1", sku: "AXA-RL", qty: 2 }],
 };
 
 beforeEach(() => {
@@ -59,13 +70,30 @@ describe("pricing", () => {
   });
 
   test("cart lines are rebuilt from the catalogue, whatever the cart says", () => {
-    const [line] = priceCartItems([{ productId: "p1", name: "Rear light", quantity: 2 }], [light]);
-    expect(line).toEqual({ productId: "p1", name: "Rear light", slug: "rear-light", image: "/light.jpg", price: "19.95", quantity: 2 });
+    const [line] = priceCartItems([{ variantId: "v1", name: "Rear light", quantity: 2 }], [light]);
+    expect(line).toEqual({
+      productId: "p1",
+      variantId: "v1",
+      name: "Rear light",
+      variant: "",
+      slug: "rear-light",
+      image: "/light.jpg",
+      price: "19.95",
+      quantity: 2,
+    });
+  });
+
+  test("a variant with its own price overrides the product price and is labelled by its options", () => {
+    const [line] = priceCartItems([{ variantId: "v2", name: "Marathon Plus", quantity: 1 }], [tyre]);
+    expect(line).toMatchObject({ variant: "47-622 / Black", price: "42.95" });
   });
 
   test("missing products and short stock stop the order", () => {
-    expect(() => priceCartItems([{ productId: "gone", name: "Old bell", quantity: 1 }], [light])).toThrow("Old bell is no longer available");
-    expect(() => priceCartItems([{ productId: "p1", name: "Rear light", quantity: 6 }], [light])).toThrow("Only 5 of Rear light left in stock");
+    expect(() => priceCartItems([{ variantId: "gone", name: "Old bell", quantity: 1 }], [light])).toThrow("Old bell is no longer available");
+    expect(() => priceCartItems([{ variantId: "v1", name: "Rear light", quantity: 6 }], [light])).toThrow("Only 5 of Rear light left in stock");
+    expect(() => priceCartItems([{ variantId: "v2", name: "Marathon Plus", quantity: 2 }], [tyre])).toThrow(
+      "Only 1 of Marathon Plus, 47-622 / Black left in stock",
+    );
   });
 
   test("payment amounts are compared to the cent", () => {
@@ -76,11 +104,12 @@ describe("pricing", () => {
 
 describe("the browser cannot set prices", () => {
   test("adding to cart stores the catalogue price, not the one sent", async () => {
-    db.product.findFirst.mockResolvedValue(light);
+    db.productVariant.findUnique.mockResolvedValue(light);
     db.cart.findFirst.mockResolvedValue(null);
     db.cart.create.mockResolvedValue({});
 
-    const result = await addItemToCart({ productId: "p1", name: "x", slug: "x", image: "x", price: "0.01", quantity: 1 });
+    // A tampered request may carry a price; only the variant and quantity are read
+    const result = await addItemToCart({ variantId: "v1", quantity: 1, price: "0.01" } as Parameters<typeof addItemToCart>[0]);
 
     expect(result.success).toBe(true);
     const created = (db.cart.create.mock.calls[0][0] as { data: { items: { price: string }[]; itemsPrice: string } }).data;
@@ -93,11 +122,11 @@ describe("the browser cannot set prices", () => {
     db.cart.findFirst.mockImplementation(async (args: unknown) => {
       const where = (args as { where: { userId?: string | null } }).where;
       return where.userId === "user-1"
-        ? { id: "c1", userId: "user-1", items: [{ productId: "p1", name: "Rear light", slug: "rear-light", image: "/x.jpg", price: "0.01", quantity: 2 }], itemsPrice: "0.02", shippingPrice: "0", taxPrice: "0", totalPrice: "0.02" }
+        ? { id: "c1", userId: "user-1", items: [{ productId: "p1", variantId: "v1", name: "Rear light", variant: "", slug: "rear-light", image: "/x.jpg", price: "0.01", quantity: 2 }], itemsPrice: "0.02", shippingPrice: "0", taxPrice: "0", totalPrice: "0.02" }
         : null;
     });
     db.user.findUnique.mockResolvedValue({ id: "user-1", address: { fullName: "Anna Jansen", streetAddress: "Kade 1", city: "Leiden", postalCode: "2311AA", country: "NL" }, paymentMethod: "Stripe" });
-    db.product.findMany.mockResolvedValue([light]);
+    db.productVariant.findMany.mockResolvedValue([light]);
     db.order.create.mockResolvedValue({ id: "o9" });
 
     const result = await createOrder();
@@ -106,7 +135,7 @@ describe("the browser cannot set prices", () => {
     const data = (db.order.create.mock.calls[0][0] as { data: { itemsPrice: string; totalPrice: string } }).data;
     expect(data.itemsPrice).toBe("39.90");
     expect(data.totalPrice).toBe("55.89");
-    expect(db.orderItem.create).toHaveBeenCalledWith({ data: expect.objectContaining({ price: "19.95", qty: 2 }) });
+    expect(db.orderItem.create).toHaveBeenCalledWith({ data: expect.objectContaining({ variantId: "v1", sku: "AXA-RL", price: "19.95", qty: 2 }) });
   });
 });
 
@@ -114,13 +143,13 @@ describe("marking an order paid", () => {
   beforeEach(() => {
     db.order.findFirst.mockResolvedValue(order);
     db.order.updateMany.mockResolvedValue({ count: 1 });
-    db.product.updateMany.mockResolvedValue({ count: 1 });
+    db.productVariant.updateMany.mockResolvedValue({ count: 1 });
   });
 
   test("a matching payment marks the order paid, takes stock and sends one receipt", async () => {
     await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32.94", currency: "usd" } })).resolves.toBe("paid");
     expect(db.order.updateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "o1", isPaid: false } }));
-    expect(db.product.updateMany).toHaveBeenCalledWith({ where: { id: "p1", stock: { gte: 2 } }, data: { stock: { decrement: 2 } } });
+    expect(db.productVariant.updateMany).toHaveBeenCalledWith({ where: { id: "v1", stock: { gte: 2 } }, data: { stock: { decrement: 2 } } });
     expect(sendPurchaseReceipt).toHaveBeenCalledTimes(1);
   });
 
@@ -128,20 +157,20 @@ describe("marking an order paid", () => {
     await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32", currency: "USD" } })).rejects.toBeInstanceOf(PaymentMismatchError);
     await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32.94", currency: "EUR" } })).rejects.toThrow("Payment currency EUR does not match USD");
     expect(db.order.updateMany).not.toHaveBeenCalled();
-    expect(db.product.updateMany).not.toHaveBeenCalled();
+    expect(db.productVariant.updateMany).not.toHaveBeenCalled();
   });
 
   test("a repeated confirmation changes nothing and sends no second receipt", async () => {
     db.order.updateMany.mockResolvedValue({ count: 0 });
     await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32.94", currency: "USD" } })).resolves.toBe("already-paid");
-    expect(db.product.updateMany).not.toHaveBeenCalled();
+    expect(db.productVariant.updateMany).not.toHaveBeenCalled();
     expect(sendPurchaseReceipt).not.toHaveBeenCalled();
   });
 
   test("stock never goes below zero", async () => {
-    db.product.updateMany.mockResolvedValueOnce({ count: 0 }).mockResolvedValueOnce({ count: 1 });
+    db.productVariant.updateMany.mockResolvedValueOnce({ count: 0 }).mockResolvedValueOnce({ count: 1 });
     await expect(updateOrderToPaid({ orderId: "o1" })).resolves.toBe("paid");
-    expect(db.product.updateMany).toHaveBeenLastCalledWith({ where: { id: "p1" }, data: { stock: 0 } });
+    expect(db.productVariant.updateMany).toHaveBeenLastCalledWith({ where: { id: "v1" }, data: { stock: 0 } });
   });
 });
 
@@ -175,7 +204,7 @@ describe("Stripe webhook", () => {
     process.env.STRIPE_WEBHOOK_SECRET = "whsec_test";
     db.order.findFirst.mockResolvedValue(order);
     db.order.updateMany.mockResolvedValue({ count: 1 });
-    db.product.updateMany.mockResolvedValue({ count: 1 });
+    db.productVariant.updateMany.mockResolvedValue({ count: 1 });
   });
 
   test("rejects a request whose signature does not verify", async () => {

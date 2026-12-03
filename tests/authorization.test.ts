@@ -26,14 +26,15 @@ const admin = { id: "admin-1", role: "admin" };
 const product = {
   name: "Rear light",
   slug: "rear-light",
-  category: "Lights",
-  brand: "Spaak",
+  categoryId: "rear-lights",
+  brand: "AXA",
   description: "A light",
-  stock: 5,
   images: ["/a.jpg"],
   isFeatured: false,
   banner: null,
   price: "19.95",
+  variants: [{ sku: "AXA-RL", option1: "", option2: "", price: "", stock: 5 }],
+  specs: [],
 };
 
 beforeEach(() => {
@@ -127,6 +128,18 @@ describe("admin user management", () => {
       message: "Product not found",
     });
     expect(db.product.update).not.toHaveBeenCalled();
+  });
+
+  test("a product whose variants break its category's option rules is refused", async () => {
+    db.category.findUnique.mockResolvedValue({ option1Label: "size", option2Label: null, _count: { children: 0 } });
+    await expect(createProduct(product as never)).resolves.toMatchObject({ success: false, message: "Every variant needs a size" });
+    expect(db.product.create).not.toHaveBeenCalled();
+  });
+
+  test("products go into a subcategory, not a top-level category", async () => {
+    db.category.findUnique.mockResolvedValue({ option1Label: null, option2Label: null, _count: { children: 3 } });
+    await expect(createProduct(product as never)).resolves.toMatchObject({ success: false, message: "Choose a subcategory" });
+    expect(db.product.create).not.toHaveBeenCalled();
   });
 
   test("only cash-on-delivery orders can be marked paid by hand", async () => {

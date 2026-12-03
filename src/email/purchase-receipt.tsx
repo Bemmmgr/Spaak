@@ -16,19 +16,25 @@ import {
 
 const previewOrderItems = [
   {
-    name: "Polo Sporting Stretch Shirt",
+    name: "AXA Blueline 30 Steady front light",
     orderId: "123",
     productId: "123",
-    slug: "polo-sporting-stretch-shirt",
+    variantId: "v-123",
+    variant: "",
+    sku: "AXA-BL30-STEADY",
+    slug: "axa-blueline-30-steady",
     qty: 1,
     image: "/images/sample-products/p1-1.jpg",
     price: "59.99",
   },
   {
-    name: "Brooks Brothers Long Sleeved Shirt",
+    name: "Schwalbe Marathon Plus",
     orderId: "123",
     productId: "456",
-    slug: "brooks-brothers-long-sleeved-shirt",
+    variantId: "v-456",
+    variant: "40-622 / Black-Reflex",
+    sku: "SCH-MPLUS-40622-BR",
+    slug: "schwalbe-marathon-plus",
     qty: 1,
     image: "/images/sample-products/p2-1.jpg",
     price: "85.99",
@@ -135,7 +141,7 @@ export default function PurchaseReceiptEmail({ order }: { order: Order }) {
 
             <Section className="border border-solid border-gray-500 rounded-lg p-4 md:p-6 my-4">
               {order.orderItems.map((item) => (
-                <Row key={item.productId} className="mt-8">
+                <Row key={item.variantId} className="mt-8">
                   <Column width="96" className="align-top">
                     <Img
                       width="80"
@@ -150,7 +156,8 @@ export default function PurchaseReceiptEmail({ order }: { order: Order }) {
                     />
                   </Column>
                   <Column className="align-top">
-                    {item.name} x {item.qty}
+                    {item.name}
+                    {item.variant ? ` (${item.variant})` : ""} x {item.qty}
                   </Column>
                   <Column align="right" className="align-top">
                     {formatCurrency(item.price)}

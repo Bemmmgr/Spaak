@@ -48,7 +48,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 
               <TableBody>
                 {cart.items.map((item) => (
-                  <TableRow key={item.slug}>
+                  <TableRow key={item.variantId}>
                     <TableCell>
                       <Link
                         href={`/product/${item.slug}`}
@@ -60,7 +60,10 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                           width={50}
                           height={50}
                         />
-                        <span className="px-2">{item.name}</span>
+                        <span className="px-2">
+                          {item.name}
+                          {item.variant && <span className="block text-xs text-muted-foreground">{item.variant}</span>}
+                        </span>
                       </Link>
                     </TableCell>
 
@@ -72,7 +75,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                         onClick={() =>
                           startTransition(async () => {
                             const response = await removeItemFromCart(
-                              item.productId,
+                              item.variantId,
                             );
 
                             if (!response.success) {
@@ -101,7 +104,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                         type="button"
                         onClick={() =>
                           startTransition(async () => {
-                            const response = await addItemToCart(item);
+                            const response = await addItemToCart({ variantId: item.variantId, quantity: 1 });
 
                             if (!response.success) {
                               toast.error(

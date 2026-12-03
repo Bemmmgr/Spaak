@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import ProductPrice from "./product-price";
 import { Product } from "@/types";
 import Rating from "./rating";
+import { priceRange, totalStock } from "@/lib/catalog";
 
 // product card component
 const ProductCard = ({ product }: { product: Product }) => {
@@ -28,8 +29,11 @@ const ProductCard = ({ product }: { product: Product }) => {
         </Link>
         <div className="flex-between gap-4">
           <Rating value={Number(product.rating)} />
-          {product.stock > 0 ? (
-            <ProductPrice value={Number(product.price)} />
+          {totalStock(product) > 0 ? (
+            <div className="flex items-baseline gap-1">
+              {priceRange(product).min !== priceRange(product).max && <span className="text-xs">From</span>}
+              <ProductPrice value={priceRange(product).min} />
+            </div>
           ) : (
             <p className="text-destructive">Out of stock</p>
           )}

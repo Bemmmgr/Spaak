@@ -9,7 +9,14 @@ const eslintConfig = defineConfig([
   {
     rules: {
       "@typescript-eslint/no-explicit-any": "warn",
+      // A leading underscore marks a value that is dropped on purpose
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
     },
+  },
+  {
+    // Test doubles accept any arguments
+    files: ["tests/**"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
   },
   globalIgnores([
     // Default ignores of eslint-config-next:

@@ -81,7 +81,7 @@ const PlaceOrderPage = async () => {
 
                 <TableBody>
                   {cart.items.map((item) => (
-                    <TableRow key={item.slug}>
+                    <TableRow key={item.variantId}>
                       <TableCell>
                         <Link
                           href={`/product/${item.slug}`}
@@ -94,7 +94,10 @@ const PlaceOrderPage = async () => {
                             height={64}
                             className="rounded object-cover"
                           />
-                          <span>{item.name}</span>
+                          <span>
+                            {item.name}
+                            {item.variant && <span className="block text-xs text-muted-foreground">{item.variant}</span>}
+                          </span>
                         </Link>
                       </TableCell>
 

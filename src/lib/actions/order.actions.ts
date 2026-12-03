@@ -59,11 +59,11 @@ export async function createOrder() {
     }
 
     // Price the order from the catalogue, not from the stored cart amounts
-    const products = await prisma.product.findMany({
-      where: { id: { in: cart.items.map((item) => item.productId) } },
-      select: { id: true, name: true, slug: true, images: true, price: true, stock: true },
+    const variants = await prisma.productVariant.findMany({
+      where: { id: { in: cart.items.map((item) => item.variantId) } },
+      include: { product: { select: { name: true, slug: true, images: true, price: true } } },
     });
-    const items = priceCartItems(cart.items, products);
+    const items = priceCartItems(cart.items, variants);
 
     // create order object
     const order = insertOrderSchema.parse({
@@ -84,6 +84,9 @@ export async function createOrder() {
           data: {
             orderId: insertedOrder.id,
             productId: item.productId,
+            variantId: item.variantId,
+            variant: item.variant,
+            sku: variants.find((v) => v.id === item.variantId)?.sku ?? "",
             qty: item.quantity,
             price: item.price,
             name: item.name,

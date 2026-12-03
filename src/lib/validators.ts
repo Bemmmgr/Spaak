@@ -20,17 +20,42 @@ const optionalCoordinate = (min: number, max: number, label: string) =>
       .optional(),
   );
 
+// A sellable version of a product. option1/option2 mean what the product's
+// category says they mean (for example size and colour); "" when unused.
+export const variantInputSchema = z.object({
+  id: z.string().optional(),
+  sku: z.string().trim().min(3, "SKU must be at least 3 characters"),
+  option1: z.string().trim().default(""),
+  option2: z.string().trim().default(""),
+  // Empty means "use the product price"
+  price: z.preprocess((value) => (value === "" || value == null ? null : value), currency.nullable()),
+  stock: z.coerce.number().int("Stock must be a whole number").min(0, "Stock cannot be negative"),
+});
+
+export const specInputSchema = z.object({
+  key: z.string().trim().min(1, "Spec name is required"),
+  value: z.string().trim().min(1, "Spec value is required"),
+});
+
 export const insetProductsSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
   slug: z.string().min(3, "Slug must be at least 3 characters"),
-  category: z.string().min(3, "Category must be at least 3 characters"),
-  brand: z.string().min(3, "Brand must be at least 3 characters"),
+  categoryId: z.string().min(1, "Category is required"),
+  brand: z.string().min(2, "Brand must be at least 2 characters"),
   description: z.string().min(3, "Description must be at least 3 characters"),
-  stock: z.coerce.number(),
   images: z.array(z.string()).min(1, "Product must have at least one image"),
   isFeatured: z.boolean(),
   banner: z.string().nullable(),
   price: currency,
+  variants: z
+    .array(variantInputSchema)
+    .min(1, "Add at least one variant")
+    .refine(
+      (variants) => new Set(variants.map((v) => `${v.option1}\u0000${v.option2}`)).size === variants.length,
+      "Two variants have the same options",
+    )
+    .refine((variants) => new Set(variants.map((v) => v.sku)).size === variants.length, "SKUs must be unique"),
+  specs: z.array(specInputSchema).default([]),
 });
 
 // schema for updating products
@@ -63,7 +88,10 @@ export const signUpFormSchema = z
 // zod cart schema
 export const cartItemSchema = z.object({
   productId: z.string().min(1, "Product is required"),
+  variantId: z.string().min(1, "Variant is required"),
   name: z.string().min(1, "Name is required"),
+  // Chosen options for display, e.g. "28 x 1.50 / Black"
+  variant: z.string().default(""),
   slug: z.string().min(1, "Slug is required"),
   quantity: z.number().int().nonnegative("Quantity must be a positive number"),
   image: z.string().min(1, "Image is required"),
@@ -111,9 +139,7 @@ export const shippingAddressSchema = z.object({
   lng: optionalCoordinate(-180, 180, "Longitude"),
 });
 
-// payment method zod schema
-// 检查 data.type 是否在 PAYMENT_METHODS 数组里
-// 如果 .refine() 校验失败，错误应该挂到 type 这个字段
+// payment method: must be one of PAYMENT_METHODS; the error is attached to "type"
 export const paymentMethodSchema = z
   .object({
     type: z.string().min(1, "Payment method is required"),
@@ -139,6 +165,9 @@ export const insertOrderSchema = z.object({
 // zod schema for inserting an order item
 export const insertOrderItemSchema = z.object({
   productId: z.string(),
+  variantId: z.string(),
+  variant: z.string(),
+  sku: z.string(),
   slug: z.string(),
   image: z.string(),
   name: z.string(),

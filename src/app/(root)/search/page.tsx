@@ -1,10 +1,7 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import {
-  getAllCategories,
-  getAllProducts,
-} from "@/lib/actions/product.actions";
+import { listCategories, searchProducts } from "@/lib/data/catalog";
 import ProductCard from "@/components/shared/product/product-card";
 import { StarIcon } from "lucide-react";
 
@@ -130,7 +127,7 @@ const SearchPage = async (props: {
     return `/search?${new URLSearchParams(params).toString()}`;
   };
 
-  const products = await getAllProducts({
+  const products = await searchProducts({
     query: q,
     category,
     price,
@@ -139,32 +136,15 @@ const SearchPage = async (props: {
     page: Number(page),
   });
 
-  const categories = await getAllCategories();
   const priceOptions = Array.from(
     new Map(prices.map((p) => [p.value, p])).values(),
   );
-  const priceOptionText = new Set(
-    priceOptions.flatMap((p) => [p.name, p.value]),
-  );
-  const categoryOptions = Array.from(
-    categories
-      .reduce((map, item) => {
-        const categoryName = item.category.trim();
-
-        if (!categoryName || priceOptionText.has(categoryName)) return map;
-
-        const key = categoryName.toLowerCase();
-        const existing = map.get(key);
-
-        map.set(key, {
-          category: existing?.category ?? categoryName,
-          _count: (existing?._count ?? 0) + Number(item._count),
-        });
-
-        return map;
-      }, new Map<string, { category: string; _count: number }>())
-      .values(),
-  );
+  const categories = await listCategories();
+  // Top-level categories followed by their subcategories
+  const categoryOptions = categories.flatMap((parent) => [
+    { slug: parent.slug, name: parent.name, count: parent.count, depth: 0 },
+    ...parent.children.map((child) => ({ slug: child.slug, name: child.name, count: child.count, depth: 1 })),
+  ]);
   const ratingOptions = Array.from(new Set(ratings)).sort((a, b) => b - a);
   const filterLinkClass = (isActive: boolean) =>
     cn(
@@ -194,7 +174,9 @@ const SearchPage = async (props: {
   );
   const activeFilters = [
     isFilterSet(q) ? { label: "Search", value: q } : null,
-    isFilterSet(category) ? { label: "Department", value: category } : null,
+    isFilterSet(category)
+      ? { label: "Department", value: categoryOptions.find((x) => x.slug === category)?.name ?? category }
+      : null,
     isFilterSet(price)
       ? {
           label: "Price",
@@ -228,15 +210,15 @@ const SearchPage = async (props: {
               </Link>
             </li>
             {categoryOptions.map((x) => {
-              const isActive = category === x.category;
+              const isActive = category === x.slug;
 
               return (
-                <li key={`category-${x.category}`}>
+                <li key={`category-${x.slug}`}>
                   <Link
-                    className={filterLinkClass(isActive)}
-                    href={getFilterUrl({ c: x.category, pg: "1" })}
+                    className={cn(filterLinkClass(isActive), x.depth === 1 && "pl-6")}
+                    href={getFilterUrl({ c: x.slug, pg: "1" })}
                   >
-                    <span>{x.category}</span>
+                    <span>{x.name}</span>
                     <span
                       className={cn(
                         "ml-3 rounded-sm px-1.5 py-0.5 text-xs",
@@ -245,7 +227,7 @@ const SearchPage = async (props: {
                           : "bg-muted text-muted-foreground",
                       )}
                     >
-                      {x._count}
+                      {x.count}
                     </span>
                   </Link>
                 </li>

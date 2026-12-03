@@ -9,18 +9,31 @@ import { cartItemSchema, insertCartSchema } from "../validators";
 import { converToPlainObject, formatError } from "../utils";
 
 import { CART_COOKIE, CART_MAX_AGE } from "../constants";
-import { calcPrice } from "../pricing";
+import { calcPrice, cartLine } from "../pricing";
+import { z } from "zod";
 
 type CartRow = NonNullable<Awaited<ReturnType<typeof prisma.cart.findFirst>>>;
 type ParsedCartRow = Omit<CartRow, "items"> & { items: CartItem[] };
 
-// add to cart actions
-export async function addItemToCart(data: CartItem) {
-  try {
-    // parse and validate item
-    const item = cartItemSchema.parse(data);
+const addItemSchema = z.object({
+  variantId: z.string().min(1, "Choose an option"),
+  quantity: z.number().int().min(1, "Quantity must be at least 1"),
+});
 
-    // check for cart cookie and current user
+/** The variant with the product fields a cart line needs. */
+function findVariant(variantId: string) {
+  return prisma.productVariant.findUnique({
+    where: { id: variantId },
+    include: { product: { select: { name: true, slug: true, images: true, price: true } } },
+  });
+}
+
+// add to cart: only the variant and quantity come from the browser; name,
+// image and price are taken from the catalogue
+export async function addItemToCart(data: { variantId: string; quantity: number }) {
+  try {
+    const item = addItemSchema.parse({ variantId: data.variantId, quantity: data.quantity });
+
     const { sessionCartId, userId } = await getCartContext({
       createCartCookie: true,
     });
@@ -29,44 +42,26 @@ export async function addItemToCart(data: CartItem) {
       throw new Error("Cart session not found");
     }
 
-    // find product in database
-    const product = await prisma.product.findFirst({
-      where: { id: item.productId },
-    });
-
-    if (!product) throw new Error("Product not found");
-
-    if (item.quantity < 1) throw new Error("Quantity must be at least 1");
-
-    // Only the product and quantity come from the browser; name, image and
-    // price are taken from the catalogue so a tampered request cannot set them
-    const line: CartItem = {
-      productId: product.id,
-      name: product.name,
-      slug: product.slug,
-      image: product.images[0] ?? "",
-      price: Number(product.price).toFixed(2),
-      quantity: item.quantity,
-    };
+    const variant = await findVariant(item.variantId);
+    if (!variant) throw new Error("Product not found");
 
     // get Cart, merging an anonymous cart into the user cart when needed
     const cart = await getCurrentCart(sessionCartId, userId);
     const existingItem = cart?.items.find(
-      (cartItem) => cartItem.productId === item.productId,
+      (cartItem) => cartItem.variantId === item.variantId,
     );
 
     const requestedQuantity = (existingItem?.quantity || 0) + item.quantity;
 
-    if (product.stock < requestedQuantity) {
+    if (variant.stock < requestedQuantity) {
       throw new Error("Not enough stock");
     }
 
+    const line = cartLine(variant, requestedQuantity);
     const items = cart
       ? existingItem
         ? cart.items.map((cartItem) =>
-            cartItem.productId === item.productId
-              ? { ...line, quantity: requestedQuantity }
-              : cartItem,
+            cartItem.variantId === item.variantId ? line : cartItem,
           )
         : [...cart.items, line]
       : [line];
@@ -93,11 +88,11 @@ export async function addItemToCart(data: CartItem) {
     }
 
     revalidatePath("/cart");
-    revalidatePath(`/product/${product.slug}`);
+    revalidatePath(`/product/${variant.product.slug}`);
 
     return {
       success: true,
-      message: `${product.name} ${existingItem ? "updated in" : "added to"} cart`,
+      message: `${variant.product.name} ${existingItem ? "updated in" : "added to"} cart`,
     };
   } catch (error) {
     return {
@@ -220,7 +215,7 @@ function mergeCartItems(currentItems: CartItem[], incomingItems: CartItem[]) {
 
   for (const incomingItem of incomingItems) {
     const existingItem = mergedItems.find(
-      (item) => item.productId === incomingItem.productId,
+      (item) => item.variantId === incomingItem.variantId,
     );
 
     if (existingItem) {
@@ -234,7 +229,7 @@ function mergeCartItems(currentItems: CartItem[], incomingItems: CartItem[]) {
 }
 
 // remove cart action
-export async function removeItemFromCart(productId: string) {
+export async function removeItemFromCart(variantId: string) {
   try {
     const { sessionCartId, userId } = await getCartContext();
 
@@ -244,14 +239,14 @@ export async function removeItemFromCart(productId: string) {
     if (!cart) throw new Error("Cart not found");
 
     // check for item
-    const item = cart.items.find((x) => x.productId === productId);
+    const item = cart.items.find((x) => x.variantId === variantId);
     if (!item) throw new Error("Item not found in cart");
 
     const items =
       item.quantity === 1
-        ? cart.items.filter((x) => x.productId !== productId)
+        ? cart.items.filter((x) => x.variantId !== variantId)
         : cart.items.map((x) =>
-            x.productId === productId ? { ...x, quantity: x.quantity - 1 } : x,
+            x.variantId === variantId ? { ...x, quantity: x.quantity - 1 } : x,
           );
 
     if (items.length === 0) {

@@ -2,21 +2,21 @@
 
 import { toast } from "sonner";
 import { useTransition } from "react";
-import { Cart, CartItem } from "@/types";
+import { Cart } from "@/types";
 import { Plus, Minus, Loader } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { addItemToCart, removeItemFromCart } from "@/lib/actions/cart.actions";
 
-// Add to cart component
-const AddToCart = ({ cart, item }: { cart?: Cart; item: CartItem }) => {
+// Add to cart component: works on one variant of a product
+const AddToCart = ({ cart, variantId }: { cart?: Cart; variantId: string }) => {
   const router = useRouter();
 
   const [isPending, startTransition] = useTransition();
 
   const handleAddToCart = async () => {
     startTransition(async () => {
-      const response = await addItemToCart(item);
+      const response = await addItemToCart({ variantId, quantity: 1 });
 
       if (!response.success) {
         toast.error(response.message || "Failed to add item to cart");
@@ -35,7 +35,7 @@ const AddToCart = ({ cart, item }: { cart?: Cart; item: CartItem }) => {
 
   const handleRemoveFromCart = async () => {
     startTransition(async () => {
-      const response = await removeItemFromCart(item.productId);
+      const response = await removeItemFromCart(variantId);
 
       if (!response.success) {
         toast.error(response.message || "Failed to remove item from cart");
@@ -46,9 +46,7 @@ const AddToCart = ({ cart, item }: { cart?: Cart; item: CartItem }) => {
     });
   };
 
-  // check if item is in cart - 052
-  const existItem =
-    cart && cart.items.find((x) => x.productId === item.productId);
+  const existItem = cart && cart.items.find((x) => x.variantId === variantId);
 
   return existItem ? (
     <div>

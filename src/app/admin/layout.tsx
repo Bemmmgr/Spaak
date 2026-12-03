@@ -6,6 +6,9 @@ import Menu from "@/components/shared/header/menu";
 import AdminSearch from "@/components/admin/admin-search";
 import { requireAdmin } from "@/lib/auth-guard";
 
+// Admin pages read the session and the database on every request
+export const dynamic = "force-dynamic";
+
 // user layout & menu
 export default async function AdminLayout({
   children,

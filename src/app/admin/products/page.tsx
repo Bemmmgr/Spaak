@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { formatId, fomatCurrency } from "@/lib/utils";
-import { getAllProducts, deleteProduct } from "@/lib/actions/product.actions";
+import { deleteProduct } from "@/lib/actions/product.actions";
+import { searchProducts } from "@/lib/data/catalog";
+import { totalStock } from "@/lib/catalog";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +33,7 @@ const AdminProductsPage = async (props: {
   const searchText = searchParams.query || "";
   const category = searchParams.category || "";
 
-  const products = await getAllProducts({
+  const products = await searchProducts({
     query: searchText,
     page,
     category,
@@ -129,15 +131,15 @@ const AdminProductsPage = async (props: {
                       {fomatCurrency(product.price)}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline">{product.category}</Badge>
+                      <Badge variant="outline">{product.category.name}</Badge>
                     </TableCell>
                     <TableCell className="text-center">
                       <Badge
                         variant={
-                          product.stock > 0 ? "secondary" : "destructive"
+                          totalStock(product) > 0 ? "secondary" : "destructive"
                         }
                       >
-                        {product.stock}
+                        {totalStock(product)}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-center font-medium">

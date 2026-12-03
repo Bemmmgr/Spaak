@@ -15,7 +15,7 @@ const subcategories = new Map(categories.flatMap((parent) => (parent.children ??
 describe("catalogue data", () => {
   test("every product has an English and a Dutch description", () => {
     const missing = products.filter((p) => !p.description.en || !p.description.nl).map((p) => p.slug);
-    expect(missing.filter((slug) => !["schwalbe-marathon-plus", "schwalbe-inner-tube-28", "abus-steel-o-chain-4804k"].includes(slug))).toEqual([]);
+    expect(missing).toEqual([]);
   });
 
   test("slugs and SKUs are unique", () => {

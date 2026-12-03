@@ -1,21 +1,86 @@
 import "dotenv/config";
+import { hashSync } from "bcrypt-ts-edge";
 import { createPrismaClient } from "./prisma";
-import sampleData from "./sample-data";
+import { categories } from "./catalog/categories";
+import { products } from "./catalog/products";
 
-// seed sample data - 开发库初始化工作
+// Replaces the development database with the catalogue in src/db/catalog.
 const prisma = createPrismaClient();
 
+const users = [
+  { name: "Steven", email: "admin@example.com", password: hashSync("123456", 10), role: "admin" },
+  { name: "Max", email: "user@example.com", password: hashSync("123456", 10), role: "user" },
+];
+
 async function main() {
+  // Children before parents: order lines, then orders, carts and reviews, then the catalogue
+  await prisma.orderItem.deleteMany();
+  await prisma.order.deleteMany();
+  await prisma.cart.deleteMany();
+  await prisma.review.deleteMany();
+  await prisma.productSpec.deleteMany();
+  await prisma.productVariant.deleteMany();
   await prisma.product.deleteMany();
+  await prisma.category.deleteMany({ where: { parentId: { not: null } } });
+  await prisma.category.deleteMany();
   await prisma.account.deleteMany();
   await prisma.session.deleteMany();
   await prisma.verificationToken.deleteMany();
   await prisma.user.deleteMany();
 
-  await prisma.product.createMany({ data: sampleData.products });
-  await prisma.user.createMany({ data: sampleData.users });
+  const categoryIds = new Map<string, string>();
+  for (const [position, parent] of categories.entries()) {
+    const created = await prisma.category.create({ data: { slug: parent.slug, name: parent.name, position } });
+    for (const [childPosition, child] of (parent.children ?? []).entries()) {
+      const sub = await prisma.category.create({
+        data: {
+          slug: child.slug,
+          name: child.name,
+          position: childPosition,
+          parentId: created.id,
+          option1Label: child.option1Label ?? null,
+          option2Label: child.option2Label ?? null,
+        },
+      });
+      categoryIds.set(child.slug, sub.id);
+    }
+  }
 
-  console.log("Database seeded successfully!");
+  for (const product of products) {
+    const categoryId = categoryIds.get(product.category);
+    if (!categoryId) throw new Error(`Unknown category ${product.category} for ${product.slug}`);
+    await prisma.product.create({
+      data: {
+        slug: product.slug,
+        name: product.name,
+        brand: product.brand,
+        categoryId,
+        price: product.price,
+        description: product.description,
+        images: product.images,
+        isFeatured: product.isFeatured ?? false,
+        variants: {
+          create: product.variants.map((variant, position) => ({
+            sku: variant.sku,
+            option1: variant.option1 ?? "",
+            option2: variant.option2 ?? "",
+            price: variant.price ?? null,
+            stock: variant.stock,
+            position,
+          })),
+        },
+        specs: {
+          create: Object.entries(product.specs ?? {}).flatMap(([key, value]) =>
+            (Array.isArray(value) ? value : [value]).map((v) => ({ key, value: v })),
+          ),
+        },
+      },
+    });
+  }
+
+  await prisma.user.createMany({ data: users });
+
+  console.log(`Seeded ${categoryIds.size} categories, ${products.length} products and ${users.length} users.`);
 }
 
 main()

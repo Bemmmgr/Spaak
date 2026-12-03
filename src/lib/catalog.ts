@@ -11,6 +11,7 @@ export const OPTION_NAMES: Record<string, string> = {
   length: "Length",
   wheelSize: "Wheel size",
   side: "Side",
+  speed: "Speed",
 };
 
 export function optionName(key: string | null | undefined) {

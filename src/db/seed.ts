@@ -56,7 +56,8 @@ async function main() {
         brand: product.brand,
         categoryId,
         price: product.price,
-        description: product.description,
+        // Only English is stored until the shop is translated
+        description: product.description.en,
         images: product.images,
         isFeatured: product.isFeatured ?? false,
         variants: {

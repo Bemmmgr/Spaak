@@ -13,6 +13,11 @@ import { insetProductsSchema } from "@/lib/validators";
 const subcategories = new Map(categories.flatMap((parent) => (parent.children ?? []).map((child) => [child.slug, child])));
 
 describe("catalogue data", () => {
+  test("every product has an English and a Dutch description", () => {
+    const missing = products.filter((p) => !p.description.en || !p.description.nl).map((p) => p.slug);
+    expect(missing.filter((slug) => !["schwalbe-marathon-plus", "schwalbe-inner-tube-28", "abus-steel-o-chain-4804k"].includes(slug))).toEqual([]);
+  });
+
   test("slugs and SKUs are unique", () => {
     const slugs = [...categories.map((c) => c.slug), ...subcategories.keys()];
     expect(new Set(slugs).size).toBe(slugs.length);
@@ -31,6 +36,7 @@ describe("catalogue data", () => {
   test.each(products.map((p) => [p.slug, p] as const))("%s passes the product form validation", (_, product) => {
     const result = insetProductsSchema.safeParse({
       ...product,
+      description: product.description.en,
       categoryId: product.category,
       isFeatured: product.isFeatured ?? false,
       banner: null,

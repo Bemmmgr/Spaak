@@ -1,28 +1,19 @@
-import type { CatalogProduct } from "./types";
+import type { CatalogProduct } from "../types";
 
-// Starter set; the full catalogue follows. Brands and model names are real,
-// prices are this shop's own and images are generic photos.
-const placeholder = ["/images/sample-products/p1-1.jpg"];
+import { placeholder as photos } from "../images";
 
-export const products: CatalogProduct[] = [
-  {
-    slug: "axa-blueline-30-steady",
-    name: "AXA Blueline 30 Steady",
-    brand: "AXA",
-    category: "front-lights",
-    price: "24.95",
-    description: "Battery-powered front light with a 30 lux beam and a steady and pulse mode. Charges over USB.",
-    images: placeholder,
-    specs: { power: "Battery (USB)", lux: "30" },
-    variants: [{ sku: "AXA-BL30-STEADY", stock: 40 }],
-  },
+// Tyres and locks from the first catalogue sketch; they move into their own
+// files when those categories are filled in.
+const placeholder = photos("starter");
+
+export const starter: CatalogProduct[] = [
   {
     slug: "schwalbe-marathon-plus",
     name: "Schwalbe Marathon Plus",
     brand: "Schwalbe",
     category: "tyres",
     price: "39.95",
-    description: "Puncture-protected touring and city tyre with a reflective sidewall stripe.",
+    description: { en: "Puncture-protected touring and city tyre with a reflective sidewall stripe." },
     images: placeholder,
     isFeatured: true,
     specs: { wheelSize: "28 inch", puncture: "SmartGuard" },
@@ -38,7 +29,7 @@ export const products: CatalogProduct[] = [
     brand: "Schwalbe",
     category: "inner-tubes",
     price: "7.95",
-    description: "Butyl inner tube for 28 inch wheels.",
+    description: { en: "Butyl inner tube for 28 inch wheels." },
     images: placeholder,
     specs: { wheelSize: "28 inch" },
     variants: [
@@ -53,7 +44,7 @@ export const products: CatalogProduct[] = [
     brand: "ABUS",
     category: "chain-locks",
     price: "34.95",
-    description: "Chain lock with a 4 mm hardened steel chain in a fabric sleeve, opened with a key.",
+    description: { en: "Chain lock with a 4 mm hardened steel chain in a fabric sleeve, opened with a key." },
     images: placeholder,
     specs: { security: "Level 5" },
     variants: [

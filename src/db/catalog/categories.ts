@@ -4,6 +4,17 @@ import type { CatalogCategory } from "./types";
 // subcategory without options sells one variant per product.
 export const categories: CatalogCategory[] = [
   {
+    slug: "parts",
+    name: "Parts",
+    children: [
+      { slug: "saddles", name: "Saddles" },
+      { slug: "grips", name: "Grips", option1Label: "colour" },
+      { slug: "pedals", name: "Pedals" },
+      { slug: "chains", name: "Chains", option1Label: "speed" },
+      { slug: "brake-pads", name: "Brake pads" },
+    ],
+  },
+  {
     slug: "lights",
     name: "Lights",
     children: [

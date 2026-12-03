@@ -1,6 +1,6 @@
 // Shapes of the catalogue data that the seed script writes.
 
-export type OptionKey = "size" | "colour" | "valve" | "length" | "wheelSize" | "side";
+export type OptionKey = "size" | "colour" | "valve" | "length" | "wheelSize" | "side" | "speed";
 
 export type CatalogCategory = {
   slug: string;
@@ -24,7 +24,8 @@ export type CatalogProduct = {
   category: string;
   /** Base price in euros, two decimals */
   price: string;
-  description: string;
+  /** English is the fallback when a translation is missing */
+  description: { en: string; nl?: string };
   images: string[];
   isFeatured?: boolean;
   /** Facts for filtering; a list means several values (e.g. fits several valves) */

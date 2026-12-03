@@ -80,7 +80,7 @@ async function main() {
 
   await prisma.user.createMany({ data: users });
 
-  console.log(`Seeded ${categoryIds.size} categories, ${products.length} products and ${users.length} users.`);
+  console.log(`Seeded ${categories.length} categories with ${categoryIds.size} subcategories, ${products.length} products and ${users.length} users.`);
 }
 
 main()

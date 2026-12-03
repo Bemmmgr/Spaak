@@ -47,7 +47,7 @@ export const categories: CatalogCategory[] = [
     children: [
       { slug: "panniers", name: "Panniers", option1Label: "colour" },
       { slug: "baskets", name: "Baskets", option1Label: "colour" },
-      { slug: "rear-racks", name: "Rear racks", option1Label: "wheelSize" },
+      { slug: "carriers", name: "Carriers", option1Label: "wheelSize" },
     ],
   },
   {

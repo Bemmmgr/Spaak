@@ -1,4 +1,5 @@
 import type { CatalogProduct } from "../types";
+import { bagsBaskets } from "./bags-baskets";
 import { lights } from "./lights";
 import { locks } from "./locks";
 import { parts } from "./parts";
@@ -6,4 +7,4 @@ import { tyresTubes } from "./tyres-tubes";
 
 // Brands and model names are real; prices are this shop's own and images are
 // generic photos. The shop is a demo and not affiliated with any brand.
-export const products: CatalogProduct[] = [...parts, ...lights, ...locks, ...tyresTubes];
+export const products: CatalogProduct[] = [...parts, ...lights, ...locks, ...tyresTubes, ...bagsBaskets];

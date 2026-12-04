@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import ProductCard from "./product-card";
 import { Product } from "@/types";
 
@@ -11,6 +12,7 @@ const ProductList = ({
   title?: string;
   limit?: number;
 }) => {
+  const t = useTranslations("Home");
   const limitedData = limit ? data.slice(0, limit) : data;
   return (
     <div className="my-10">
@@ -22,7 +24,7 @@ const ProductList = ({
           ))}
         </div>
       ) : (
-        <div>No Products found!</div>
+        <div>{t("empty")}</div>
       )}
     </div>
   );

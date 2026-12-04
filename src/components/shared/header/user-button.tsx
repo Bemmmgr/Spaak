@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 // The admin area is not translated, so it is linked without a language
 import NextLink from "next/link";
@@ -16,13 +17,14 @@ import { UserIcon } from "lucide-react";
 // user button & signout
 const UserButton = async () => {
   const session = await auth();
+  const t = await getTranslations("Header");
 
   if (!session)
     return (
       <Button asChild>
         <Link href="/sign-in">
           <UserIcon />
-          Sign In
+          {t("signIn")}
         </Link>
       </Button>
     );
@@ -39,7 +41,7 @@ const UserButton = async () => {
           <Button
             variant="ghost"
             size="icon"
-            aria-label="User menu"
+            aria-label={t("userMenu")}
             className="ml-2 size-8 shrink-0 rounded-full bg-gray-200 text-sm font-medium"
           >
             {firstInitial}
@@ -61,12 +63,12 @@ const UserButton = async () => {
 
           <DropdownMenuItem>
             <Link href="/user/profile" className="w-full">
-              User Profile
+              {t("profile")}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem>
             <Link href="/user/orders" className="w-full">
-              Order History
+              {t("orders")}
             </Link>
           </DropdownMenuItem>
 
@@ -74,7 +76,7 @@ const UserButton = async () => {
           {session?.user?.role === "admin" && (
             <DropdownMenuItem>
               <NextLink href="/admin/overview" className="w-full">
-                Admin
+                {t("admin")}
               </NextLink>
             </DropdownMenuItem>
           )}
@@ -85,7 +87,7 @@ const UserButton = async () => {
                 className="w-full py-4 px-2 h-4 justify-start"
                 variant="ghost"
               >
-                Sign Out
+                {t("signOut")}
               </Button>
             </form>
           </DropdownMenuItem>

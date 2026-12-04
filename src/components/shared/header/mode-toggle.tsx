@@ -1,5 +1,7 @@
 // theme mode toggle
 "use client";
+
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,7 @@ import { useTheme } from "next-themes";
 import { SunIcon, MoonIcon, SunMoon } from "lucide-react";
 
 const ModeToggle = () => {
+  const t = useTranslations("Header");
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
 
@@ -48,7 +51,7 @@ const ModeToggle = () => {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent>
-        <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("appearance")}</DropdownMenuLabel>
 
         <DropdownMenuSeparator />
 
@@ -56,21 +59,21 @@ const ModeToggle = () => {
           checked={theme === "system"}
           onClick={() => setTheme("system")}
         >
-          System
+          {t("system")}
         </DropdownMenuCheckboxItem>
 
         <DropdownMenuCheckboxItem
           checked={theme === "dark"}
           onClick={() => setTheme("dark")}
         >
-          Dark
+          {t("dark")}
         </DropdownMenuCheckboxItem>
 
         <DropdownMenuCheckboxItem
           checked={theme === "light"}
           onClick={() => setTheme("light")}
         >
-          Light
+          {t("light")}
         </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>

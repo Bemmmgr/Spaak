@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -8,6 +9,7 @@ import { priceRange, totalStock } from "@/lib/catalog";
 
 // product card component
 const ProductCard = ({ product }: { product: Product }) => {
+  const t = useTranslations("Product");
   return (
     <Card>
       <CardHeader className="p-0 items-center">
@@ -31,11 +33,11 @@ const ProductCard = ({ product }: { product: Product }) => {
           <Rating value={Number(product.rating)} />
           {totalStock(product) > 0 ? (
             <div className="flex items-baseline gap-1">
-              {priceRange(product).min !== priceRange(product).max && <span className="text-xs">From</span>}
+              {priceRange(product).min !== priceRange(product).max && <span className="text-xs">{t("from")}</span>}
               <ProductPrice value={priceRange(product).min} />
             </div>
           ) : (
-            <p className="text-destructive">Out of stock</p>
+            <p className="text-destructive">{t("outOfStock")}</p>
           )}
         </div>
       </CardContent>

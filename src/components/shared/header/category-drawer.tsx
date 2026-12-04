@@ -9,22 +9,26 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { listCategories } from "@/lib/data/catalog";
+import { getLocale, getTranslations } from "next-intl/server";
+import { categoryName } from "@/lib/i18n/catalog-terms";
 import { Link } from "@/i18n/navigation";
 
 // category drawer
 const CategoryDrawer = async () => {
   const categories = await listCategories();
+  const locale = await getLocale();
+  const t = await getTranslations("Header");
 
   return (
     <Drawer direction="left">
       <DrawerTrigger asChild>
-        <Button variant="outline">
+        <Button variant="outline" aria-label={t("categories")}>
           <MenuIcon />
         </Button>
       </DrawerTrigger>
       <DrawerContent className="h-full max-w-sm">
         <DrawerHeader>
-          <DrawerTitle>Select a category</DrawerTitle>
+          <DrawerTitle>{t("chooseCategory")}</DrawerTitle>
           <div className="space-y-1">
             {categories
               .flatMap((parent) => [
@@ -35,7 +39,7 @@ const CategoryDrawer = async () => {
                 <Button variant="ghost" className={x.top ? "w-full justify-start font-medium" : "w-full justify-start pl-8"} key={x.href} asChild>
                   <DrawerClose asChild>
                     <Link href={x.href}>
-                      {x.name} ({x.count})
+                      {categoryName(x.slug, x.name, locale)} ({x.count})
                     </Link>
                   </DrawerClose>
                 </Button>

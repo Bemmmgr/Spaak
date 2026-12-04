@@ -1,6 +1,8 @@
 import { Link } from "@/i18n/navigation";
 import { CheckIcon, XIcon } from "lucide-react";
-import { cn, formatCurrency } from "@/lib/utils";
+import { useLocale, useTranslations } from "next-intl";
+import { cn, formatCurrency, type SiteLocale } from "@/lib/utils";
+import { attributeName, attributeValue } from "@/lib/i18n/catalog-terms";
 import ProductCard from "@/components/shared/product/product-card";
 import {
   PRICE_BUCKETS,
@@ -27,28 +29,42 @@ type Props = {
   categoryNames?: Record<string, string>;
 };
 
-const SORT_LABELS: Record<Sort, string> = {
-  relevance: "Relevance",
-  newest: "Newest",
-  "price-asc": "Price: low to high",
-  "price-desc": "Price: high to low",
-};
-
-function priceLabel(value: string) {
-  const bucket = PRICE_BUCKETS.find((b) => b.value === value);
-  if (!bucket) return value;
-  if (bucket.min === 0) return `Under ${formatCurrency(bucket.max)}`;
-  if (bucket.max === Infinity) return `${formatCurrency(bucket.min)} and up`;
-  return `${formatCurrency(bucket.min)} – ${formatCurrency(bucket.max)}`;
-}
+/** Filters with a fixed meaning; any other key is a spec or variant option */
+const FIXED_FACETS = ["category", "brand", "price", "stock"] as const;
 
 const CatalogView = ({ basePath, filters, result, subcategories, categoryNames = {} }: Props) => {
+  const t = useTranslations("Catalog");
+  const locale = useLocale() as SiteLocale;
   const href = (next: Filters) => `${basePath}${filtersToQuery(next)}`;
-  const valueLabel = (facet: Facet, value: string) =>
-    facet.key === "price" ? priceLabel(value) : facet.key === "stock" ? "In stock only" : facet.key === "category" ? (categoryNames[value] ?? value) : value;
+  // Whole euros read better in filter labels: "€ 25" rather than "€ 25,00"
+  const money = (amount: number) => formatCurrency(amount, locale).replace(/[.,]00$/, "");
+
+  const priceLabel = (value: string) => {
+    const bucket = PRICE_BUCKETS.find((b) => b.value === value);
+    if (!bucket) return value;
+    if (bucket.min === 0) return t("priceUnder", { max: money(bucket.max) });
+    if (bucket.max === Infinity) return t("priceOver", { min: money(bucket.min) });
+    return t("priceBetween", { min: money(bucket.min), max: money(bucket.max) });
+  };
+  const facetLabel = (facet: Facet) =>
+    (FIXED_FACETS as readonly string[]).includes(facet.key) ? t(`facet.${facet.key as (typeof FIXED_FACETS)[number]}`) : attributeName(facet.key, locale);
+  const valueLabel = (facet: Facet, value: string) => {
+    switch (facet.key) {
+      case "price":
+        return priceLabel(value);
+      case "stock":
+        return t("inStockOnly");
+      case "category":
+        return categoryNames[value] ?? value;
+      case "brand":
+        return value;
+      default:
+        return attributeValue(value, locale);
+    }
+  };
 
   const active = result.facets.flatMap((facet) =>
-    facet.values.filter((v) => v.selected).map((v) => ({ key: facet.key, label: facet.label, value: v.value, text: valueLabel(facet, v.value) })),
+    facet.values.filter((v) => v.selected).map((v) => ({ key: facet.key, label: facetLabel(facet), value: v.value, text: valueLabel(facet, v.value) })),
   );
   const sorts: Sort[] = filters.q ? ["relevance", "newest", "price-asc", "price-desc"] : ["newest", "price-asc", "price-desc"];
 
@@ -61,7 +77,7 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
             <ul className="space-y-1">
               <li>
                 <Link href={subcategories.allHref} className={cn("block rounded px-2 py-1 hover:bg-muted", subcategories.allActive && "bg-muted font-medium")}>
-                  All
+                  {t("all")}
                 </Link>
               </li>
               {subcategories.links.map((link) => (
@@ -83,7 +99,7 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
         {result.facets.map((facet) =>
           facet.values.length === 0 ? null : (
             <details key={facet.key} open className="border-t pt-4 first:border-t-0 first:pt-0">
-              <summary className="cursor-pointer font-semibold">{facet.label}</summary>
+              <summary className="cursor-pointer font-semibold">{facetLabel(facet)}</summary>
               <ul className="mt-2 space-y-1">
                 {facet.values.map((v) => {
                   const content = (
@@ -128,13 +144,13 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
         )}
       </aside>
 
-      <section className="space-y-4" aria-label="Products">
+      <section className="space-y-4" aria-label={t("productsRegion")}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground" aria-live="polite">
-            {result.total} {result.total === 1 ? "product" : "products"}
+            {t("products", { count: result.total })}
           </p>
           <div className="flex flex-wrap items-center gap-1 text-sm">
-            <span className="mr-1 text-muted-foreground">Sort by</span>
+            <span className="mr-1 text-muted-foreground">{t("sortBy")}</span>
             {sorts.map((sort) => (
               <Link
                 key={sort}
@@ -144,7 +160,7 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
                 aria-current={filters.sort === sort ? "true" : undefined}
                 className={cn("rounded-md px-3 py-1.5 hover:bg-muted", filters.sort === sort && "bg-primary text-primary-foreground hover:bg-primary/90")}
               >
-                {SORT_LABELS[sort]}
+                {t(`sort.${sort}`)}
               </Link>
             ))}
           </div>
@@ -161,12 +177,12 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
                 className="flex items-center gap-1 rounded-full border px-3 py-1 hover:bg-muted"
               >
                 <span className="text-muted-foreground">{a.label}:</span> {a.text}
-                <XIcon className="size-3.5" aria-label="Remove filter" />
+                <XIcon className="size-3.5" aria-label={t("removeFilter")} />
               </Link>
             ))}
             {hasFilters(filters) && (
               <Link href={href(clearFilters(filters))} scroll={false} className="font-medium text-primary hover:underline">
-                Clear all
+                {t("clearAll")}
               </Link>
             )}
           </div>
@@ -174,12 +190,12 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
 
         {result.items.length === 0 ? (
           <div className="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground">
-            No products match these filters.
+            {t("noMatch")}
             {hasFilters(filters) && (
               <>
                 {" "}
                 <Link href={href(clearFilters(filters))} className="text-primary hover:underline">
-                  Clear all filters
+                  {t("clearAllFilters")}
                 </Link>
               </>
             )}
@@ -193,10 +209,10 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
         )}
 
         {result.pageCount > 1 && (
-          <nav aria-label="Pages" className="flex flex-wrap items-center justify-center gap-1 pt-4 text-sm">
+          <nav aria-label={t("pages")} className="flex flex-wrap items-center justify-center gap-1 pt-4 text-sm">
             {result.page > 1 && (
               <Link href={href({ ...filters, page: result.page - 1 })} className="rounded-md px-3 py-1.5 hover:bg-muted">
-                Previous
+                {t("previous")}
               </Link>
             )}
             {Array.from({ length: result.pageCount }, (_, i) => i + 1).map((page) => (
@@ -211,7 +227,7 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
             ))}
             {result.page < result.pageCount && (
               <Link href={href({ ...filters, page: result.page + 1 })} className="rounded-md px-3 py-1.5 hover:bg-muted">
-                Next
+                {t("next")}
               </Link>
             )}
           </nav>

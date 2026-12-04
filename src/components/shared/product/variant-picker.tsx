@@ -6,7 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import AddToCart from "./add-to-cart";
 import ProductPrice from "./product-price";
-import { optionName, variantPrice } from "@/lib/catalog";
+import { variantPrice } from "@/lib/catalog";
+import { useLocale, useTranslations } from "next-intl";
+import { attributeName, attributeValue } from "@/lib/i18n/catalog-terms";
 
 type Slot = "option1" | "option2";
 
@@ -17,6 +19,8 @@ function valuesOf(product: Product, slot: Slot) {
 
 // Choose size, colour or whatever the category's options are, then add that variant to the cart
 const VariantPicker = ({ product, cart }: { product: Product; cart?: Cart }) => {
+  const t = useTranslations("Product");
+  const locale = useLocale();
   const firstAvailable = product.variants.find((v) => v.stock > 0) ?? product.variants[0];
   const [selected, setSelected] = useState({ option1: firstAvailable?.option1 ?? "", option2: firstAvailable?.option2 ?? "" });
 
@@ -44,7 +48,7 @@ const VariantPicker = ({ product, cart }: { product: Product; cart?: Cart }) => 
     <div className="space-y-4">
       {slots.map(([slot, label]) => (
         <fieldset key={slot} className="space-y-2">
-          <legend className="text-sm font-medium">{optionName(label)}</legend>
+          <legend className="text-sm font-medium">{attributeName(label ?? "", locale)}</legend>
           <div className="flex flex-wrap gap-2">
             {valuesOf(product, slot).map((value) => {
               const other: Slot = slot === "option1" ? "option2" : "option1";
@@ -60,7 +64,7 @@ const VariantPicker = ({ product, cart }: { product: Product; cart?: Cart }) => 
                   className={soldOut ? "line-through opacity-60" : undefined}
                   onClick={() => choose(slot, value)}
                 >
-                  {value}
+                  {attributeValue(value, locale)}
                 </Button>
               );
             })}
@@ -69,16 +73,16 @@ const VariantPicker = ({ product, cart }: { product: Product; cart?: Cart }) => 
       ))}
 
       <div className="flex justify-between">
-        <div>Price</div>
+        <div>{t("price")}</div>
         <ProductPrice value={variant ? variantPrice(product, variant) : Number(product.price)} />
       </div>
 
       <div className="flex justify-between">
-        <div>Status</div>
+        <div>{t("status")}</div>
         {variant && variant.stock > 0 ? (
-          <Badge variant="outline">{variant.stock <= 5 ? `Only ${variant.stock} left` : "In Stock"}</Badge>
+          <Badge variant="outline">{variant.stock <= 5 ? t("onlyLeft", { count: variant.stock }) : t("inStock")}</Badge>
         ) : (
-          <Badge variant="destructive">Out Of Stock</Badge>
+          <Badge variant="destructive">{t("outOfStock")}</Badge>
         )}
       </div>
 

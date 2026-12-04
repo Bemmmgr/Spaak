@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { toast } from "sonner";
 import { useTransition } from "react";
 import { Cart } from "@/types";
@@ -11,6 +13,7 @@ import { addItemToCart, removeItemFromCart } from "@/lib/actions/cart.actions";
 // Add to cart component: works on one variant of a product
 const AddToCart = ({ cart, variantId }: { cart?: Cart; variantId: string }) => {
   const router = useRouter();
+  const t = useTranslations("Product");
 
   const [isPending, startTransition] = useTransition();
 
@@ -19,14 +22,14 @@ const AddToCart = ({ cart, variantId }: { cart?: Cart; variantId: string }) => {
       const response = await addItemToCart({ variantId, quantity: 1 });
 
       if (!response.success) {
-        toast.error(response.message || "Failed to add item to cart");
+        toast.error(response.message || t("addFailed"));
         return;
       }
 
       // success
       toast.success(response.message, {
         action: {
-          label: "Go To Cart",
+          label: t("goToCart"),
           onClick: () => router.push("/cart"),
         },
       });
@@ -38,7 +41,7 @@ const AddToCart = ({ cart, variantId }: { cart?: Cart; variantId: string }) => {
       const response = await removeItemFromCart(variantId);
 
       if (!response.success) {
-        toast.error(response.message || "Failed to remove item from cart");
+        toast.error(response.message || t("removeFailed"));
         return;
       }
 
@@ -50,7 +53,7 @@ const AddToCart = ({ cart, variantId }: { cart?: Cart; variantId: string }) => {
 
   return existItem ? (
     <div>
-      <Button type="button" variant="outline" onClick={handleRemoveFromCart}>
+      <Button type="button" variant="outline" onClick={handleRemoveFromCart} aria-label={t("decrease")}>
         {isPending ? (
           <Loader className="h-4 w-4 animate-spin" />
         ) : (
@@ -60,7 +63,7 @@ const AddToCart = ({ cart, variantId }: { cart?: Cart; variantId: string }) => {
 
       <span className="px-2">{existItem?.quantity}</span>
 
-      <Button type="button" variant="outline" onClick={handleAddToCart}>
+      <Button type="button" variant="outline" onClick={handleAddToCart} aria-label={t("increase")}>
         {isPending ? (
           <Loader className="h-4 w-4 animate-spin" />
         ) : (
@@ -75,7 +78,7 @@ const AddToCart = ({ cart, variantId }: { cart?: Cart; variantId: string }) => {
       ) : (
         <Plus className="h-4 w-4" />
       )}
-      Add To Cart
+      {t("addToCart")}
     </Button>
   );
 };

@@ -69,3 +69,17 @@ describe("option rules", () => {
     ]);
   });
 });
+
+describe("Dutch catalogue names", () => {
+  test("every category and every spec or option key has a Dutch name", async () => {
+    const { categoryName, attributeName } = await import("@/lib/i18n/catalog-terms");
+    const slugs = categories.flatMap((c) => [c, ...(c.children ?? [])]);
+    expect(slugs.filter((c) => categoryName(c.slug, c.name, "nl") === c.name).map((c) => c.slug)).toEqual([]);
+    const keys = new Set([
+      ...[...subcategories.values()].flatMap((c) => [c.option1Label, c.option2Label]).filter((k): k is NonNullable<typeof k> => Boolean(k)),
+      ...products.flatMap((p) => Object.keys(p.specs ?? {})),
+    ]);
+    // "Type" is the same word in Dutch
+    expect([...keys].filter((k) => k !== "type" && attributeName(k, "nl") === attributeName(k, "en"))).toEqual([]);
+  });
+});

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 // import
 
 import { Button } from "@/components/ui/button";
@@ -14,14 +15,15 @@ import {
 import UserButton from "./user-button";
 
 // responsive sheet menu
-const Menu = () => {
+const Menu = async () => {
+  const t = await getTranslations("Header");
   return (
     <div className="flex justify-end gap-3">
       <nav className="hidden md:flex w-full max-w-xs gap-1">
         <ModeToggle />
         <Button asChild variant="ghost">
           <Link href="/cart">
-            <ShoppingCart /> Cart
+            <ShoppingCart /> {t("cart")}
           </Link>
         </Button>
 
@@ -34,11 +36,11 @@ const Menu = () => {
             <EllipsisVertical />
           </SheetTrigger>
           <SheetContent className="flex flex-col items-start">
-            <SheetTitle>Menu</SheetTitle>
+            <SheetTitle>{t("menu")}</SheetTitle>
             <ModeToggle />
             <Button asChild variant="ghost">
               <Link href="/cart">
-                <ShoppingCart /> Cart
+                <ShoppingCart /> {t("cart")}
               </Link>
             </Button>
 

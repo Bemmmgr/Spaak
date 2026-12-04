@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -11,12 +11,13 @@ const NAMES = { nl: "Nederlands", en: "English" } as const;
 // Switches language on the same page, keeping filters and search text
 const LanguageSwitcher = () => {
   const current = useLocale();
+  const t = useTranslations("Header");
   const pathname = usePathname();
   const query = useSearchParams().toString();
   const href = query ? `${pathname}?${query}` : pathname;
 
   return (
-    <nav aria-label="Language" className="flex items-center gap-1 text-sm">
+    <nav aria-label={t("language")} className="flex items-center gap-1 text-sm">
       {routing.locales.map((locale) => (
         <Link
           key={locale}

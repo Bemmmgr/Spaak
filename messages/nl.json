@@ -1,1 +1,89 @@
-{}
+{
+  "Meta": {
+    "description": "Fietsonderdelen en accessoires voor de stadsfiets. Een demowinkel: er worden geen echte bestellingen geplaatst."
+  },
+  "Header": {
+    "categories": "Categorieën",
+    "chooseCategory": "Kies een categorie",
+    "allCategories": "Alles",
+    "searchPlaceholder": "Zoeken…",
+    "search": "Zoeken",
+    "cart": "Winkelwagen",
+    "menu": "Menu",
+    "signIn": "Inloggen",
+    "profile": "Profiel",
+    "orders": "Mijn bestellingen",
+    "signOut": "Uitloggen",
+    "admin": "Beheer",
+    "userMenu": "Accountmenu",
+    "appearance": "Weergave",
+    "system": "Systeem",
+    "dark": "Donker",
+    "light": "Licht",
+    "language": "Taal",
+    "logo": "Naar de homepage van {app}"
+  },
+  "Footer": {
+    "demo": "{app} is een demowinkel. Er worden geen echte bestellingen geplaatst en de winkel is niet verbonden aan de getoonde merken.",
+    "photos": "Productnamen horen bij hun merken; de foto's zijn algemeen."
+  },
+  "Home": {
+    "title": "Home",
+    "newest": "Nieuw binnen",
+    "viewAll": "Alle producten bekijken",
+    "empty": "Geen producten gevonden"
+  },
+  "Catalog": {
+    "home": "Home",
+    "breadcrumb": "Kruimelpad",
+    "allProducts": "Alle producten",
+    "searchCrumb": "Zoeken: {q}",
+    "resultsFor": "Resultaten voor “{q}”",
+    "notFound": "Categorie niet gevonden",
+    "all": "Alles",
+    "products": "{count, plural, one {# product} other {# producten}}",
+    "productsRegion": "Producten",
+    "sortBy": "Sorteren op",
+    "sort": {
+      "relevance": "Relevantie",
+      "newest": "Nieuwste",
+      "price-asc": "Prijs: laag naar hoog",
+      "price-desc": "Prijs: hoog naar laag"
+    },
+    "facet": {
+      "category": "Categorie",
+      "brand": "Merk",
+      "price": "Prijs",
+      "stock": "Beschikbaarheid"
+    },
+    "inStockOnly": "Alleen op voorraad",
+    "priceUnder": "Tot {max}",
+    "priceBetween": "{min} – {max}",
+    "priceOver": "Vanaf {min}",
+    "removeFilter": "Filter verwijderen",
+    "clearAll": "Alles wissen",
+    "noMatch": "Geen producten gevonden met deze filters.",
+    "clearAllFilters": "Alle filters wissen",
+    "pages": "Pagina's",
+    "previous": "Vorige",
+    "next": "Volgende"
+  },
+  "Product": {
+    "from": "Vanaf",
+    "reviews": "{count, plural, =0 {Nog geen beoordelingen} one {# beoordeling} other {# beoordelingen}}",
+    "description": "Omschrijving",
+    "specifications": "Specificaties",
+    "price": "Prijs",
+    "status": "Beschikbaarheid",
+    "inStock": "Op voorraad",
+    "onlyLeft": "Nog {count} op voorraad",
+    "outOfStock": "Uitverkocht",
+    "addToCart": "In winkelwagen",
+    "addFailed": "Toevoegen aan je winkelwagen is niet gelukt",
+    "removeFailed": "Verwijderen uit je winkelwagen is niet gelukt",
+    "goToCart": "Naar winkelwagen",
+    "increase": "Eén meer",
+    "decrease": "Eén minder",
+    "reviewsTitle": "Beoordelingen"
+  }
+}

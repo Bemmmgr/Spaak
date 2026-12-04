@@ -1,6 +1,8 @@
 "use client"
 
 import { useMemo } from "react"
+import { useTranslations } from "next-intl"
+import { translateMessage } from "@/lib/i18n/messages"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
@@ -181,6 +183,7 @@ function FieldError({
 }: React.ComponentProps<"div"> & {
   errors?: Array<{ message?: string } | undefined>
 }) {
+  const t = useTranslations("Validation")
   const content = useMemo(() => {
     if (children) {
       return children
@@ -195,18 +198,18 @@ function FieldError({
     ]
 
     if (uniqueErrors?.length == 1) {
-      return uniqueErrors[0]?.message
+      return uniqueErrors[0]?.message && translateMessage(uniqueErrors[0].message, t)
     }
 
     return (
       <ul className="ml-4 flex list-disc flex-col gap-1">
         {uniqueErrors.map(
           (error, index) =>
-            error?.message && <li key={index}>{error.message}</li>
+            error?.message && <li key={index}>{translateMessage(error.message, t)}</li>
         )}
       </ul>
     )
-  }, [children, errors])
+  }, [children, errors, t])
 
   if (!content) {
     return null

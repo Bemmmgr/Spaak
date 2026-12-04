@@ -12,6 +12,8 @@ const config: Config = {
   moduleNameMapper: {
     // Next.js resolves this marker at build time; in tests it is a no-op
     "^server-only$": "<rootDir>/tests/support/empty.ts",
+    // English messages instead of the request-scoped next-intl runtime
+    "^next-intl/server$": "<rootDir>/tests/support/next-intl-server.ts",
     "^@/(.*)$": ["<rootDir>/src/$1", "<rootDir>/$1"],
   },
 };

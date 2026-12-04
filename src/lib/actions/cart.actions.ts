@@ -1,5 +1,8 @@
 "use server";
 
+import { shopperMessages } from "@/lib/i18n/action-messages";
+import { ShopperError } from "@/lib/i18n/messages";
+
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import type { CartItem } from "@/types";
@@ -31,6 +34,7 @@ function findVariant(variantId: string) {
 // add to cart: only the variant and quantity come from the browser; name,
 // image and price are taken from the catalogue
 export async function addItemToCart(data: { variantId: string; quantity: number }) {
+  const m = await shopperMessages();
   try {
     const item = addItemSchema.parse({ variantId: data.variantId, quantity: data.quantity });
 
@@ -39,11 +43,11 @@ export async function addItemToCart(data: { variantId: string; quantity: number 
     });
 
     if (!sessionCartId) {
-      throw new Error("Cart session not found");
+      throw new ShopperError("cartUnavailable", "Cart session not found");
     }
 
     const variant = await findVariant(item.variantId);
-    if (!variant) throw new Error("Product not found");
+    if (!variant) throw new ShopperError("productNotFound", "Product not found");
 
     // get Cart, merging an anonymous cart into the user cart when needed
     const cart = await getCurrentCart(sessionCartId, userId);
@@ -54,7 +58,7 @@ export async function addItemToCart(data: { variantId: string; quantity: number 
     const requestedQuantity = (existingItem?.quantity || 0) + item.quantity;
 
     if (variant.stock < requestedQuantity) {
-      throw new Error("Not enough stock");
+      throw new ShopperError("notEnoughStock", "Not enough stock");
     }
 
     const line = cartLine(variant, requestedQuantity);
@@ -92,12 +96,12 @@ export async function addItemToCart(data: { variantId: string; quantity: number 
 
     return {
       success: true,
-      message: `${variant.product.name} ${existingItem ? "updated in" : "added to"} cart`,
+      message: m.t(existingItem ? "cartUpdated" : "cartAdded", { name: variant.product.name }),
     };
   } catch (error) {
     return {
       success: false,
-      message: await formatError(error),
+      message: m.error(error),
     };
   }
 }
@@ -231,17 +235,18 @@ function mergeCartItems(currentItems: CartItem[], incomingItems: CartItem[]) {
 
 // remove cart action
 export async function removeItemFromCart(variantId: string) {
+  const m = await shopperMessages();
   try {
     const { sessionCartId, userId } = await getCartContext();
 
-    if (!sessionCartId) throw new Error("Cart session not found");
+    if (!sessionCartId) throw new ShopperError("cartUnavailable", "Cart session not found");
 
     const cart = await getCurrentCart(sessionCartId, userId);
-    if (!cart) throw new Error("Cart not found");
+    if (!cart) throw new ShopperError("cartUnavailable", "Cart not found");
 
     // check for item
     const item = cart.items.find((x) => x.variantId === variantId);
-    if (!item) throw new Error("Item not found in cart");
+    if (!item) throw new ShopperError("itemNotInCart", "Item not found in cart");
 
     const items =
       item.quantity === 1
@@ -268,9 +273,9 @@ export async function removeItemFromCart(variantId: string) {
 
     return {
       success: true,
-      message: `${item.name} removed from cart`,
+      message: m.t("cartRemoved", { name: item.name }),
     };
   } catch (error) {
-    return { success: false, message: await formatError(error) };
+    return { success: false, message: m.error(error) };
   }
 }

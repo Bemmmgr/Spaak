@@ -66,22 +66,20 @@ export const updateProductSchema = insetProductsSchema.extend({
 // sign in & sign out
 // zod schema for signing users in
 export const signInFormSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  email: z.string().email("Validation.emailInvalid"),
+  password: z.string().min(6, "Validation.passwordMin"),
 });
 
 // zod schema for signing up a user - 040
 export const signUpFormSchema = z
   .object({
-    name: z.string().min(3, "Name must be at least 3 characters"),
-    email: z.string().email("Invalid email address"),
-    password: z.string().min(6, "Password must be at least 6 characters"),
-    confirmPassword: z
-      .string()
-      .min(6, "Confirm password must be at least 6 characters"),
+    name: z.string().min(3, "Validation.nameMin"),
+    email: z.string().email("Validation.emailInvalid"),
+    password: z.string().min(6, "Validation.passwordMin"),
+    confirmPassword: z.string().min(6, "Validation.passwordMin"),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords dont't match",
+    message: "Validation.passwordsDiffer",
     path: ["confirmPassword"],
   });
 
@@ -113,28 +111,28 @@ export const shippingAddressSchema = z.object({
   fullName: z
     .string()
     .trim()
-    .min(3, "Name must be at least 3 characters")
-    .max(50, "Name must be at most 50 characters"),
+    .min(3, "Validation.nameMin")
+    .max(50, "Validation.nameMax"),
   streetAddress: z
     .string()
     .trim()
-    .min(3, "Address must be at least 3 characters")
-    .max(100, "Address must be at most 100 characters"),
+    .min(3, "Validation.streetMin")
+    .max(100, "Validation.streetMax"),
   city: z
     .string()
     .trim()
-    .min(2, "City must be at least 2 characters")
-    .max(50, "City must be at most 50 characters"),
+    .min(2, "Validation.cityMin")
+    .max(50, "Validation.cityMax"),
   postalCode: z
     .string()
     .trim()
-    .min(3, "Postal code must be at least 3 characters")
-    .max(20, "Postal code must be at most 20 characters"),
+    .min(3, "Validation.postalCodeMin")
+    .max(20, "Validation.postalCodeMax"),
   country: z
     .string()
     .trim()
-    .min(2, "Country must be at least 2 characters")
-    .max(60, "Country must be at most 60 characters"),
+    .min(2, "Validation.countryMin")
+    .max(60, "Validation.countryMax"),
   lat: optionalCoordinate(-90, 90, "Latitude"),
   lng: optionalCoordinate(-180, 180, "Longitude"),
 });
@@ -142,11 +140,11 @@ export const shippingAddressSchema = z.object({
 // payment method: must be one of PAYMENT_METHODS; the error is attached to "type"
 export const paymentMethodSchema = z
   .object({
-    type: z.string().min(1, "Payment method is required"),
+    type: z.string().min(1, "Validation.paymentMethodRequired"),
   })
   .refine((data) => PAYMENT_METHODS.includes(data.type), {
     path: ["type"],
-    message: "Invaild payment method",
+    message: "Validation.paymentMethodInvalid",
   });
 
 // zod schema for inserting order
@@ -185,8 +183,8 @@ export const paymentresultSchema = z.object({
 
 // schema for update profile
 export const updateProfileSchema = z.object({
-  name: z.string().min(3, "Name must be at least 3 characters"),
-  email: z.string().min(3, "Email must be at least 3 characters"),
+  name: z.string().min(3, "Validation.nameMin"),
+  email: z.string().email("Validation.emailInvalid"),
 });
 
 // schema to update users
@@ -198,13 +196,13 @@ export const updateUserSchema = updateProfileSchema.extend({
 // review prisma schema, zod & type
 // schema to insert reviews
 export const insertReviewSchema = z.object({
-  title: z.string().min(3, "Title must be atleast 3 characters"),
-  description: z.string().min(3, "Description must be atleast 3 characters"),
+  title: z.string().min(3, "Validation.reviewTitleMin"),
+  description: z.string().min(3, "Validation.reviewTextMin"),
   productId: z.string().min(1, "Product is required"),
   userId: z.string().min(1, "User is required"),
   rating: z.coerce
     .number()
     .int()
-    .min(1, "Rating must be at least 1")
-    .max(5, "Rating must be at most 5"),
+    .min(1, "Validation.ratingRange")
+    .max(5, "Validation.ratingRange"),
 });

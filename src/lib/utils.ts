@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { CURRENCY } from "./constants";
+import { translateMessage } from "./i18n/messages";
 import { twMerge } from "tailwind-merge";
 import qs from "query-string";
 
@@ -21,11 +22,11 @@ export function formatNumberWithDecimal(num: number): string {
 
 // sign up error handling
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function formatError(error: any) {
+export function formatError(error: any, translate: (message: string) => string = (message) => translateMessage(message)) {
   if (error.name === "ZodError") {
     // Zod 4 lists problems in `issues` (the old `errors` property is gone,
     // which made this branch throw instead of returning a message)
-    return (error.issues as { message: string }[]).map((issue) => issue.message).join(". ");
+    return (error.issues as { message: string }[]).map((issue) => translate(issue.message)).join(". ");
   } else if (
     error.name === "PrismaClientKnownRequestError" &&
     error.code === "P2002"

@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
+import { translateMessage } from "@/lib/i18n/messages";
 import { Slot } from "radix-ui";
 import {
   Controller,
@@ -147,7 +149,8 @@ const FormMessage = React.forwardRef<
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
   const { error, formMessageId } = useFormField();
-  const body = error ? String(error?.message) : children;
+  const t = useTranslations("Validation");
+  const body = error ? translateMessage(String(error?.message), t) : children;
 
   if (!body) {
     return null;

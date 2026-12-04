@@ -1,6 +1,7 @@
 import type { CartItem } from "@/types";
 import { FREE_SHIPPING_MIN_PRICE, SHIPPING_PRICE, TAX_RATE } from "./constants";
 import { round2 } from "./utils";
+import { ShopperError } from "./i18n/messages";
 
 /** Order totals for a list of items, as two-decimal strings. */
 export function calcPrice(items: Pick<CartItem, "price" | "quantity">[]) {
@@ -61,10 +62,12 @@ export function priceCartItems(items: Pick<CartItem, "variantId" | "name" | "qua
   const byId = new Map(variants.map((variant) => [variant.id, variant]));
   return items.map((item) => {
     const variant = byId.get(item.variantId);
-    if (!variant) throw new Error(`${item.name} is no longer available`);
+    if (!variant) throw new ShopperError("noLongerAvailable", `${item.name} is no longer available`, { name: item.name });
     const label = [variant.product.name, variantLabel(variant)].filter(Boolean).join(", ");
     if (variant.stock < item.quantity) {
-      throw new Error(variant.stock > 0 ? `Only ${variant.stock} of ${label} left in stock` : `${label} is out of stock`);
+      throw variant.stock > 0
+        ? new ShopperError("onlyLeftInStock", `Only ${variant.stock} of ${label} left in stock`, { count: variant.stock, name: label })
+        : new ShopperError("soldOut", `${label} is out of stock`, { name: label });
     }
     return cartLine(variant, item.quantity);
   });

@@ -1,5 +1,8 @@
 "use server";
 
+import { shopperMessages } from "@/lib/i18n/action-messages";
+import { ShopperError } from "@/lib/i18n/messages";
+
 import z from "zod";
 import { insertReviewSchema } from "../validators";
 import { formatError } from "../utils";
@@ -11,9 +14,10 @@ import { revalidatePath } from "next/cache";
 export async function createUpdateReview(
   data: z.infer<typeof insertReviewSchema>,
 ) {
+  const m = await shopperMessages();
   try {
     const session = await auth();
-    if (!session) throw new Error("User is not authenticated");
+    if (!session) throw new ShopperError("signInRequired", "User is not authenticated");
 
     //validate and store review
     const review = insertReviewSchema.parse({
@@ -26,7 +30,7 @@ export async function createUpdateReview(
       where: { id: review.productId },
     });
 
-    if (!product) throw new Error("Product not found");
+    if (!product) throw new ShopperError("productNotFound", "Product not found");
 
     // check if user already reviewed
     const reviewExist = await prisma.review.findFirst({
@@ -75,10 +79,10 @@ export async function createUpdateReview(
 
     return {
       success: true,
-      message: "Review updated successfully",
+      message: m.t("reviewSaved"),
     };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: m.error(error) };
   }
 }
 

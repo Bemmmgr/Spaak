@@ -1,5 +1,8 @@
 "use server";
 
+import { shopperMessages } from "@/lib/i18n/action-messages";
+import { ShopperError } from "@/lib/i18n/messages";
+
 import z from "zod";
 import { signIn, signOut } from "@/auth";
 import {
@@ -24,6 +27,7 @@ export async function signInwithCredentials(
   prevState: unknown,
   formdata: FormData,
 ) {
+  const m = await shopperMessages();
   try {
     const user = signInFormSchema.parse({
       email: formdata.get("email"),
@@ -37,13 +41,13 @@ export async function signInwithCredentials(
       redirectTo: callbackUrl || "/",
     });
 
-    return { success: true, message: "Signed in successfully" };
+    return { success: true, message: m.t("signedIn") };
   } catch (error) {
     if (isRedirectError(error)) {
       throw error;
     }
 
-    return { success: false, message: "Invaild email or password" };
+    return { success: false, message: m.t("invalidCredentials") };
   }
 }
 
@@ -54,6 +58,7 @@ export async function signOutUser() {
 
 // sign up user action - 040
 export async function signUpUser(prevState: unknown, formData: FormData) {
+  const m = await shopperMessages();
   try {
     const user = signUpFormSchema.parse({
       name: formData.get("name"),
@@ -82,18 +87,19 @@ export async function signUpUser(prevState: unknown, formData: FormData) {
       redirectTo: callbackUrl || "/",
     });
 
-    return { success: true, message: "User registered successfully" };
+    return { success: true, message: m.t("registered") };
   } catch (error) {
     if (isRedirectError(error)) {
       throw error;
     }
 
-    return { success: false, message: await formatError(error) };
+    return { success: false, message: m.error(error) };
   }
 }
 
 // update user address
 export async function updateUserAddress(data: ShippingAddress) {
+  const m = await shopperMessages();
   try {
     const currentUser = await requireUser();
 
@@ -106,12 +112,12 @@ export async function updateUserAddress(data: ShippingAddress) {
 
     return {
       success: true,
-      message: "User address updated successfully",
+      message: m.t("addressSaved"),
     };
   } catch (error) {
     return {
       success: false,
-      message: await formatError(error),
+      message: m.error(error),
     };
   }
 }
@@ -120,6 +126,7 @@ export async function updateUserAddress(data: ShippingAddress) {
 export async function updateUserPaymentMethod(
   data: z.infer<typeof paymentMethodSchema>,
 ) {
+  const m = await shopperMessages();
   try {
     const currentUser = await requireUser();
 
@@ -132,18 +139,19 @@ export async function updateUserPaymentMethod(
 
     return {
       success: true,
-      message: "User updated successfully",
+      message: m.t("paymentMethodSaved"),
     };
   } catch (error) {
     return {
       success: false,
-      message: await formatError(error),
+      message: m.error(error),
     };
   }
 }
 
 // update user profile
 export async function updateProfile(user: { name: string; email: string }) {
+  const m = await shopperMessages();
   try {
     // Without this check an anonymous call used to rename the first user in
     // the table: findFirst({ where: { id: undefined } }) matches any row.
@@ -157,12 +165,12 @@ export async function updateProfile(user: { name: string; email: string }) {
 
     return {
       success: true,
-      message: "User updated successfully",
+      message: m.t("profileUpdated"),
     };
   } catch (error) {
     return {
       success: false,
-      message: await formatError(error),
+      message: m.error(error),
     };
   }
 }

@@ -18,6 +18,7 @@ const tyres: CatalogProduct[] = [
     },
     images,
     isFeatured: true,
+    banner: "/images/banners/city-riders.jpg",
     specs: { wheelSize: "28 inch", puncture: "SmartGuard" },
     variants: [
       { sku: "SCH-MPLUS-37622-BR", option1: "37-622", option2: "Black-Reflex", stock: 25 },

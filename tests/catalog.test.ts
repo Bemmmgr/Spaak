@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, test } from "@jest/globals";
 
 // validators pull in utils, which imports an ESM-only package
@@ -15,6 +17,12 @@ const subcategories = new Map(categories.flatMap((parent) => (parent.children ??
 describe("catalogue data", () => {
   test("every product has an English and a Dutch description", () => {
     const missing = products.filter((p) => !p.description.en || !p.description.nl).map((p) => p.slug);
+    expect(missing).toEqual([]);
+  });
+
+  test("every image and banner a product points to exists in public/", () => {
+    const files = new Set(products.flatMap((p) => [...p.images, ...(p.banner ? [p.banner] : [])]));
+    const missing = [...files].filter((file) => !existsSync(path.join(process.cwd(), "public", file)));
     expect(missing).toEqual([]);
   });
 

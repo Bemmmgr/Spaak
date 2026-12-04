@@ -16,15 +16,15 @@ import {
 
 const previewOrderItems = [
   {
-    name: "AXA Blueline 30 Steady front light",
+    name: "AXA Greenline 50",
     orderId: "123",
     productId: "123",
     variantId: "v-123",
     variant: "",
-    sku: "AXA-BL30-STEADY",
-    slug: "axa-blueline-30-steady",
+    sku: "AXA-GL50",
+    slug: "axa-greenline-50",
     qty: 1,
-    image: "/images/sample-products/p1-1.jpg",
+    image: "/images/categories/lights.jpg",
     price: "59.99",
   },
   {
@@ -36,7 +36,7 @@ const previewOrderItems = [
     sku: "SCH-MPLUS-40622-BR",
     slug: "schwalbe-marathon-plus",
     qty: 1,
-    image: "/images/sample-products/p2-1.jpg",
+    image: "/images/categories/tyres-tubes.jpg",
     price: "85.99",
   },
 ];

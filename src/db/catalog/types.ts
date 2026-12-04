@@ -28,6 +28,8 @@ export type CatalogProduct = {
   description: { en: string; nl?: string };
   images: string[];
   isFeatured?: boolean;
+  /** Wide 1920×562 image for the home page carousel; only products with one are shown there */
+  banner?: string;
   /** Facts for filtering; a list means several values (e.g. fits several valves) */
   specs?: Record<string, string | string[]>;
   variants: { sku: string; option1?: string; option2?: string; price?: string; stock: number }[];

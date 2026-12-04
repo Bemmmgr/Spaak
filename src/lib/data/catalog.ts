@@ -37,7 +37,8 @@ export async function getLatestProducts() {
 
 export async function getFeaturedProducts() {
   const rows = await prisma.product.findMany({
-    where: { isFeatured: true },
+    // The carousel shows the banner image, so a featured product without one is skipped
+    where: { isFeatured: true, banner: { not: null } },
     orderBy: { createdAt: "desc" },
     take: 4,
     include: PRODUCT_INCLUDE,

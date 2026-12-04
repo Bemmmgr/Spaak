@@ -60,6 +60,7 @@ async function main() {
         description: product.description.en,
         images: product.images,
         isFeatured: product.isFeatured ?? false,
+        banner: product.banner ?? null,
         variants: {
           create: product.variants.map((variant, position) => ({
             sku: variant.sku,

@@ -19,7 +19,7 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { formatCurrency, formatDateTime, formatId, type SiteLocale } from "@/lib/utils";
+import { formatCurrency, formatDateTime, type SiteLocale } from "@/lib/utils";
 import { CURRENCY } from "@/lib/constants";
 
 import {
@@ -30,7 +30,6 @@ import {
 import {
   createPayPalOrder,
   approvePayPalOrder,
-  updateOrderToPaidCOD,
   deliverOrder,
 } from "@/lib/actions/order.actions";
 import { toast } from "sonner";
@@ -44,34 +43,6 @@ const PrintLoadingState = () => {
   if (isRejected) return t("paypalLoadFailed");
 
   return null;
-};
-
-const MarkAsPaidButton = ({ orderId }: { orderId: string }) => {
-  const router = useRouter();
-  const t = useTranslations("Order");
-  const [isPending, startTransition] = useTransition();
-
-  return (
-    <Button
-      type="button"
-      disabled={isPending}
-      onClick={() =>
-        startTransition(async () => {
-          const response = await updateOrderToPaidCOD(orderId);
-
-          if (!response.success) {
-            toast.error(response.message);
-            return;
-          }
-
-          toast.success(response.message);
-          router.refresh();
-        })
-      }
-    >
-      {isPending ? t("processing") : t("markPaid")}
-    </Button>
-  );
 };
 
 const MarkAsDeliveredButton = ({ orderId }: { orderId: string }) => {
@@ -165,7 +136,7 @@ const OrderDetailsTable = ({
 
   return (
     <>
-      <h1 className="py-4 text-2xl">{t("heading", { id: formatId(id) })}</h1>
+      <h1 className="py-4 text-2xl">{t("heading", { id: order.orderNumber })}</h1>
 
       <div className="grid gap-5 md:grid-cols-3">
         <div className="space-y-4 md:col-span-2">
@@ -261,16 +232,16 @@ const OrderDetailsTable = ({
                   <span>{money(itemsPrice)}</span>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <span>{tc("taxPrice")}</span>
-                  <span>{money(taxPrice)}</span>
-                </div>
-                <div className="flex justify-between gap-4">
                   <span>{tc("shippingPrice")}</span>
-                  <span>{money(shippingPrice)}</span>
+                  <span>{Number(shippingPrice) === 0 ? tc("free") : money(shippingPrice)}</span>
                 </div>
                 <div className="flex justify-between gap-4 font-medium">
                   <span>{tc("totalPrice")}</span>
                   <span>{money(totalPrice)}</span>
+                </div>
+                <div className="flex justify-between gap-4 text-muted-foreground">
+                  <span>{tc("taxPrice")}</span>
+                  <span>{money(taxPrice)}</span>
                 </div>
               </div>
 
@@ -305,11 +276,6 @@ const OrderDetailsTable = ({
                   orderId={order.id}
                   clientSecret={stripeClientSecret}
                 />
-              )}
-
-              {/* Cash on delivery */}
-              {isAdmin && !isPaid && paymentMethod === "CashOnDelivery" && (
-                <MarkAsPaidButton orderId={order.id} />
               )}
 
               {isAdmin && isPaid && !isDelivered && (

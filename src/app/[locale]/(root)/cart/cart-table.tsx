@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { variantLabelFor } from "@/lib/i18n/catalog-terms";
 import type { SiteLocale } from "@/lib/utils";
+import { FREE_SHIPPING_MIN_PRICE } from "@/lib/constants";
 
 import { Cart } from "@/types";
 import { toast } from "sonner";
@@ -147,6 +148,11 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                 {t("subtotal", { count: cart.items.reduce((a, c) => a + c.quantity, 0) })}{" "}
                 <span className="font-bold">{formatCurrency(cart.itemsPrice, locale)}</span>
               </div>
+              <p className="pb-3 text-sm text-muted-foreground">
+                {Number(cart.itemsPrice) >= FREE_SHIPPING_MIN_PRICE
+                  ? t("freeShippingReached")
+                  : t("freeShippingHint", { amount: formatCurrency(FREE_SHIPPING_MIN_PRICE - Number(cart.itemsPrice), locale) })}
+              </p>
               <Button
                 className="w-full"
                 disabled={isPending}

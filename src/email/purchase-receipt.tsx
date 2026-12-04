@@ -22,6 +22,7 @@ const previewOrderItems = [
     productId: "123",
     variantId: "v-123",
     variant: "",
+    vatRate: 21,
     sku: "AXA-GL50",
     slug: "axa-greenline-50",
     qty: 1,
@@ -34,6 +35,7 @@ const previewOrderItems = [
     productId: "456",
     variantId: "v-456",
     variant: "40-622 / Black-Reflex",
+    vatRate: 21,
     sku: "SCH-MPLUS-40622-BR",
     slug: "schwalbe-marathon-plus",
     qty: 1,
@@ -55,6 +57,7 @@ const getImageUrl = (image: string) => {
 PurchaseReceiptEmail.PreviewProps = {
   order: {
     id: "preview-order-id",
+    orderNumber: "SPK-7KQ4M2XD",
     userId: "123",
     user: {
       name: "John Doe",
@@ -106,9 +109,9 @@ export default function PurchaseReceiptEmail({ order }: { order: Order }) {
               <Row>
                 <Column>
                   <Text className="mb-0 mr-4 text-gray-500 whitespace-nowrap text-nowrap">
-                    Order ID
+                    Order number
                   </Text>
-                  <Text className="mt-0 mr-4">{order.id.toString()}</Text>
+                  <Text className="mt-0 mr-4">{order.orderNumber}</Text>
                 </Column>
                 <Column>
                   <Text className="mb-0 mr-4 text-gray-500 whitespace-nowrap text-nowrap">
@@ -156,9 +159,9 @@ export default function PurchaseReceiptEmail({ order }: { order: Order }) {
               ))}
               {[
                 { name: "Items", price: order.itemsPrice },
-                { name: "Tax", price: order.taxPrice },
                 { name: "Shipping", price: order.shippingPrice },
                 { name: "Total", price: order.totalPrice },
+                { name: "Including VAT", price: order.taxPrice },
               ].map(({ name, price }) => (
                 <Row key={name} className="py-1">
                   <Column align="right">{name}: </Column>

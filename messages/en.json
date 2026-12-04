@@ -114,7 +114,9 @@
     "quantity": "Quantity",
     "price": "Price",
     "subtotal": "Subtotal ({count, plural, one {# item} other {# items}}):",
-    "checkout": "Proceed to checkout"
+    "checkout": "Proceed to checkout",
+    "freeShippingHint": "Add {amount} more for free delivery",
+    "freeShippingReached": "Your order ships for free"
   },
   "Checkout": {
     "steps": {
@@ -136,8 +138,7 @@
     "paymentDescription": "How would you like to pay?",
     "methods": {
       "PayPal": "PayPal",
-      "Stripe": "Card (Stripe)",
-      "CashOnDelivery": "Cash on delivery"
+      "Stripe": "Card (Stripe)"
     },
     "reviewTitle": "Review your order",
     "edit": "Edit",
@@ -147,11 +148,12 @@
     "price": "Price",
     "summary": "Order summary",
     "itemsPrice": "Items",
-    "taxPrice": "VAT",
+    "taxPrice": "Including VAT",
     "shippingPrice": "Shipping",
     "totalPrice": "Total",
     "placeOrder": "Place order and pay",
-    "placeOrderFailed": "Your order could not be placed"
+    "placeOrderFailed": "Your order could not be placed",
+    "free": "Free"
   },
   "Order": {
     "orderTitle": "Order details",

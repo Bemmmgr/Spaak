@@ -133,18 +133,18 @@ const PlaceOrderPage = async () => {
                 </div>
 
                 <div className="flex justify-between">
-                  <div>{t("taxPrice")}</div>
-                  <div>{money(cart.taxPrice)}</div>
-                </div>
-
-                <div className="flex justify-between">
                   <div>{t("shippingPrice")}</div>
-                  <div>{money(cart.shippingPrice)}</div>
+                  <div>{Number(cart.shippingPrice) === 0 ? t("free") : money(cart.shippingPrice)}</div>
                 </div>
 
                 <div className="flex justify-between font-bold">
                   <div>{t("totalPrice")}</div>
                   <div>{money(cart.totalPrice)}</div>
+                </div>
+
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <div>{t("taxPrice")}</div>
+                  <div>{money(cart.taxPrice)}</div>
                 </div>
               </div>
 

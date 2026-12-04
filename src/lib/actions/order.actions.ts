@@ -13,6 +13,7 @@ import { calcPrice, priceCartItems } from "../pricing";
 import { paypal } from "../paypal";
 import { revalidatePath } from "next/cache";
 import { requireAdminUser, requireUser } from "../auth-guard";
+import { isOrderNumberClash, newOrderNumber } from "../order-number";
 import { updateOrderToPaid } from "../payments/mark-order-paid";
 
 /** The order, if it belongs to the signed-in user and is still unpaid. */
@@ -65,21 +66,22 @@ export async function createOrder() {
     // Price the order from the catalogue, not from the stored cart amounts
     const variants = await prisma.productVariant.findMany({
       where: { id: { in: cart.items.map((item) => item.variantId) } },
-      include: { product: { select: { name: true, slug: true, images: true, price: true } } },
+      include: { product: { select: { name: true, slug: true, images: true, price: true, vatRate: true } } },
     });
     const items = priceCartItems(cart.items, variants);
 
-    // create order object
-    const order = insertOrderSchema.parse({
-      userId: user.id,
-      shippingAddress: user.address,
-      paymentMethod: user.paymentMethod,
-      ...calcPrice(items),
-    });
+    const totals = calcPrice(items);
 
-    // create a transaction to create order and order items in prisma
-    const insertedOrderId = await prisma.$transaction(async (tx) => {
-      // create order
+    // Order, order lines and emptying the cart succeed or fail together. A
+    // clash on the random order number (very unlikely) retries with a new one.
+    const placeOrder = (orderNumber: string) => prisma.$transaction(async (tx) => {
+      const order = insertOrderSchema.parse({
+        orderNumber,
+        userId: user.id,
+        shippingAddress: user.address,
+        paymentMethod: user.paymentMethod,
+        ...totals,
+      });
       const insertedOrder = await tx.order.create({ data: order });
 
       //   create orderItems from cart items
@@ -93,6 +95,7 @@ export async function createOrder() {
             sku: variants.find((v) => v.id === item.variantId)?.sku ?? "",
             qty: item.quantity,
             price: item.price,
+            vatRate: item.vatRate,
             name: item.name,
             slug: item.slug,
             image: item.image,
@@ -114,6 +117,15 @@ export async function createOrder() {
 
       return insertedOrder.id;
     });
+
+    let insertedOrderId: string | undefined;
+    for (let attempt = 0; attempt < 3 && !insertedOrderId; attempt++) {
+      try {
+        insertedOrderId = await placeOrder(newOrderNumber());
+      } catch (error) {
+        if (!isOrderNumberClash(error) || attempt === 2) throw error;
+      }
+    }
 
     if (!insertedOrderId) throw new ShopperError("orderFailed", "Order not created");
 
@@ -224,33 +236,7 @@ export async function deleteOrder(id: string) {
   }
 }
 
-// update the order to paid by COD(cash on deilvery)
-export async function updateOrderToPaidCOD(orderId: string) {
-  try {
-    await requireAdminUser();
-
-    const order = await prisma.order.findFirst({ where: { id: orderId } });
-    if (!order) throw new Error("Order not found");
-    if (order.paymentMethod !== "CashOnDelivery") {
-      throw new Error("Only cash-on-delivery orders can be marked as paid here");
-    }
-
-    await updateOrderToPaid({ orderId });
-
-    revalidatePath(`/order/${orderId}`);
-    return {
-      success: true,
-      message: "Order marked as paid",
-    };
-  } catch (error) {
-    return {
-      success: false,
-      message: formatError(error),
-    };
-  }
-}
-
-// update COD order to delivered
+// mark a paid order as delivered
 export async function deliverOrder(orderId: string) {
   try {
     await requireAdminUser();

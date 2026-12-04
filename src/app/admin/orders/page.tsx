@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import { deleteOrder } from "@/lib/actions/order.actions";
 import { listOrdersForAdmin } from "@/lib/data/orders";
 import DeleteDialog from "@/components/shared/delete-dialog";
-import { formatCurrency, formatDateTime, formatId } from "@/lib/utils";
+import { formatCurrency, formatDateTime } from "@/lib/utils";
 
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -75,7 +75,7 @@ const AdminOrdersPage = async (props: {
           <TableBody>
             {orders.data.map((order) => (
               <TableRow key={order.id}>
-                <TableCell>{formatId(order.id)}</TableCell>
+                <TableCell className="font-mono">{order.orderNumber}</TableCell>
                 <TableCell>
                   {formatDateTime(order.createdAt).dateTime}
                 </TableCell>

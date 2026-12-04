@@ -114,7 +114,9 @@
     "quantity": "Aantal",
     "price": "Prijs",
     "subtotal": "Subtotaal ({count, plural, one {# artikel} other {# artikelen}}):",
-    "checkout": "Verder naar afrekenen"
+    "checkout": "Verder naar afrekenen",
+    "freeShippingHint": "Nog {amount} tot gratis verzending",
+    "freeShippingReached": "Je bestelling wordt gratis verzonden"
   },
   "Checkout": {
     "steps": {
@@ -136,8 +138,7 @@
     "paymentDescription": "Hoe wil je betalen?",
     "methods": {
       "PayPal": "PayPal",
-      "Stripe": "Creditcard (Stripe)",
-      "CashOnDelivery": "Betalen bij bezorging"
+      "Stripe": "Creditcard (Stripe)"
     },
     "reviewTitle": "Controleer je bestelling",
     "edit": "Wijzigen",
@@ -147,11 +148,12 @@
     "price": "Prijs",
     "summary": "Overzicht",
     "itemsPrice": "Artikelen",
-    "taxPrice": "Btw",
+    "taxPrice": "Waarvan btw",
     "shippingPrice": "Verzendkosten",
     "totalPrice": "Totaal",
     "placeOrder": "Bestellen en betalen",
-    "placeOrderFailed": "Je bestelling kon niet worden geplaatst"
+    "placeOrderFailed": "Je bestelling kon niet worden geplaatst",
+    "free": "Gratis"
   },
   "Order": {
     "orderTitle": "Bestelling",

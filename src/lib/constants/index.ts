@@ -8,11 +8,14 @@ export const LATEST_PRODUCTS_LIMIT =
 
 export const CART_COOKIE = "sessionCartId";
 export const CART_MAX_AGE = 60 * 60 * 24 * 30;
-export const TAX_RATE = 0.15;
+/** Dutch standard VAT rate in percent; prices include it */
+export const STANDARD_VAT_RATE = 21;
 /** Currency of all prices and payments (ISO 4217). */
 export const CURRENCY = "EUR";
-export const SHIPPING_PRICE = 10;
-export const FREE_SHIPPING_MIN_PRICE = 60;
+/** Standard delivery in the Netherlands, including VAT */
+export const SHIPPING_PRICE = 3.5;
+/** Orders from this amount ship free */
+export const FREE_SHIPPING_MIN_PRICE = 30;
 
 export const signInDefaultValue = {
   email: "",
@@ -34,11 +37,9 @@ export const shippingAddressDefaultValues = {
   country: "",
 };
 
-export const PAYMENT_METHODS = process.env.PAYMENT_METHODS
-  ? process.env.PAYMENT_METHODS.split(", ")
-  : ["PayPal", "Stripe", "CashOnDelivery"];
-export const DEFAULT_PAYMENT_METHOD =
-  process.env.DEFAULT_PAYMENT_METHOD || "PayPal";
+// Stripe covers iDEAL | Wero and cards; cash on delivery is not offered
+export const PAYMENT_METHODS = ["Stripe", "PayPal"];
+export const DEFAULT_PAYMENT_METHOD = "Stripe";
 
 // get my orders action
 export const PAGE_SIZE = Number(process.env.PAGE_SIZE) || 8;

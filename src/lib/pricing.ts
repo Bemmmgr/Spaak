@@ -1,20 +1,42 @@
 import type { CartItem } from "@/types";
-import { FREE_SHIPPING_MIN_PRICE, SHIPPING_PRICE, TAX_RATE } from "./constants";
+import { FREE_SHIPPING_MIN_PRICE, SHIPPING_PRICE, STANDARD_VAT_RATE } from "./constants";
 import { round2 } from "./utils";
 import { ShopperError } from "./i18n/messages";
 
-/** Order totals for a list of items, as two-decimal strings. */
-export function calcPrice(items: Pick<CartItem, "price" | "quantity">[]) {
-  const itemsPrice = round2(items.reduce((acc, item) => acc + Number(item.price) * item.quantity, 0));
-  const shippingPrice = round2(itemsPrice === 0 ? 0 : itemsPrice > FREE_SHIPPING_MIN_PRICE ? 0 : SHIPPING_PRICE);
-  const taxPrice = round2(TAX_RATE * itemsPrice);
-  const totalPrice = round2(itemsPrice + taxPrice + shippingPrice);
+type PricedLine = Pick<CartItem, "price" | "quantity"> & { vatRate?: number };
+
+/** Shipping for an order of this value: free from the threshold, none for an empty cart. */
+export function shippingFor(itemsPrice: number) {
+  if (itemsPrice === 0) return 0;
+  return itemsPrice >= FREE_SHIPPING_MIN_PRICE ? 0 : SHIPPING_PRICE;
+}
+
+/**
+ * Order totals for a list of lines, as two-decimal strings. Prices include
+ * VAT, so the total is items plus shipping and `taxPrice` is the VAT already
+ * inside it: per rate, gross × rate / (100 + rate). Shipping is taxed like the
+ * goods it carries, split over the rates in proportion to their value.
+ */
+export function calcPrice(items: PricedLine[]) {
+  const grossByRate = new Map<number, number>();
+  for (const item of items) {
+    const rate = item.vatRate ?? STANDARD_VAT_RATE;
+    grossByRate.set(rate, (grossByRate.get(rate) ?? 0) + Number(item.price) * item.quantity);
+  }
+  const itemsPrice = round2([...grossByRate.values()].reduce((a, b) => a + b, 0));
+  const shippingPrice = shippingFor(itemsPrice);
+
+  let taxPrice = 0;
+  for (const [rate, gross] of grossByRate) {
+    const share = itemsPrice === 0 ? 0 : gross / itemsPrice;
+    taxPrice += round2(((gross + shippingPrice * share) * rate) / (100 + rate));
+  }
 
   return {
     itemsPrice: itemsPrice.toFixed(2),
     shippingPrice: shippingPrice.toFixed(2),
-    taxPrice: taxPrice.toFixed(2),
-    totalPrice: totalPrice.toFixed(2),
+    taxPrice: round2(taxPrice).toFixed(2),
+    totalPrice: round2(itemsPrice + shippingPrice).toFixed(2),
   };
 }
 
@@ -27,7 +49,7 @@ export type CatalogVariant = {
   option2: string;
   price: string | number | { toString(): string } | null;
   stock: number;
-  product: { name: string; slug: string; images: string[]; price: string | number | { toString(): string } };
+  product: { name: string; slug: string; images: string[]; price: string | number | { toString(): string }; vatRate?: number };
 };
 
 /** "28 x 1.50 / Black", or "" for a product without options. */
@@ -50,6 +72,7 @@ export function cartLine(variant: CatalogVariant, quantity: number): CartItem {
     slug: variant.product.slug,
     image: variant.product.images[0] ?? "",
     price: unitPrice(variant),
+    vatRate: variant.product.vatRate ?? STANDARD_VAT_RATE,
     quantity,
   };
 }

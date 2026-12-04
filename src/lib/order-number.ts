@@ -1,0 +1,27 @@
+// Order numbers customers see: "SPK-" and 8 characters. Random rather than
+// sequential so they do not reveal how many orders the shop takes; the
+// alphabet leaves out 0, O, 1, I and L, which are easy to mix up when read
+// out. 31^8 ≈ 8.5 × 10^11 combinations; a clash is caught by the unique index
+// and the order is retried with a new number.
+
+export const ORDER_NUMBER_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const LENGTH = 8;
+
+export function newOrderNumber(random: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string {
+  const size = ORDER_NUMBER_ALPHABET.length;
+  // Bytes at or above this limit would make some characters more likely than others
+  const limit = 256 - (256 % size);
+  let code = "";
+  while (code.length < LENGTH) {
+    for (const byte of random(LENGTH * 2)) {
+      if (byte < limit && code.length < LENGTH) code += ORDER_NUMBER_ALPHABET[byte % size];
+    }
+  }
+  return `SPK-${code}`;
+}
+
+/** True when a Prisma error is a unique-constraint clash on the order number. */
+export function isOrderNumberClash(error: unknown) {
+  const e = error as { name?: string; code?: string; meta?: { target?: unknown } };
+  return e?.name === "PrismaClientKnownRequestError" && e.code === "P2002" && JSON.stringify(e.meta?.target ?? "").includes("orderNumber");
+}

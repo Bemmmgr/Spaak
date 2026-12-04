@@ -94,6 +94,8 @@ export const cartItemSchema = z.object({
   quantity: z.number().int().nonnegative("Quantity must be a positive number"),
   image: z.string().min(1, "Image is required"),
   price: currency,
+  // VAT rate the price includes; carts saved before rates were stored count as standard
+  vatRate: z.number().int().default(21),
 });
 
 export const insertCartSchema = z.object({
@@ -149,6 +151,7 @@ export const paymentMethodSchema = z
 
 // zod schema for inserting order
 export const insertOrderSchema = z.object({
+  orderNumber: z.string().regex(/^SPK-[0-9A-Z]{8}$/),
   userId: z.string().min(1, "User is required"),
   itemsPrice: currency,
   shippingPrice: currency,
@@ -170,6 +173,7 @@ export const insertOrderItemSchema = z.object({
   image: z.string(),
   name: z.string(),
   price: currency,
+  vatRate: z.number().int(),
   quantity: z.number(),
 });
 

@@ -16,7 +16,7 @@ jest.mock("bcrypt-ts-edge", () => ({ hashSync: jest.fn(), compareSync: jest.fn()
 
 import { deleteUser, updateProfile, updateUser, updateUserAddress } from "@/lib/actions/user.actions";
 import { createProduct, deleteProduct, updateProduct } from "@/lib/actions/product.actions";
-import { createPayPalOrder, deleteOrder, deliverOrder, updateOrderToPaidCOD } from "@/lib/actions/order.actions";
+import { createPayPalOrder, deleteOrder, deliverOrder } from "@/lib/actions/order.actions";
 import { getOrderForViewer, getOrderSummary, listOrdersForAdmin } from "@/lib/data/orders";
 import { getUserForAdmin, listUsersForAdmin } from "@/lib/data/users";
 
@@ -75,7 +75,6 @@ describe("admin actions refuse everyone else", () => {
     ["delete a product", () => deleteProduct("p1")],
     ["delete an order", () => deleteOrder("o1")],
     ["mark an order delivered", () => deliverOrder("o1")],
-    ["mark a COD order paid", () => updateOrderToPaidCOD("o1")],
   ];
 
   test.each(attempts)("a customer cannot %s", async (_, attempt) => {
@@ -140,12 +139,6 @@ describe("admin user management", () => {
     db.category.findUnique.mockResolvedValue({ option1Label: null, option2Label: null, _count: { children: 3 } });
     await expect(createProduct(product as never)).resolves.toMatchObject({ success: false, message: "Choose a subcategory" });
     expect(db.product.create).not.toHaveBeenCalled();
-  });
-
-  test("only cash-on-delivery orders can be marked paid by hand", async () => {
-    db.order.findFirst.mockResolvedValue({ id: "o1", paymentMethod: "Stripe", isPaid: false });
-    await expect(updateOrderToPaidCOD("o1")).resolves.toMatchObject({ success: false });
-    expect(db.order.update).not.toHaveBeenCalled();
   });
 });
 

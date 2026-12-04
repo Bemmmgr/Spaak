@@ -27,7 +27,7 @@ const addItemSchema = z.object({
 function findVariant(variantId: string) {
   return prisma.productVariant.findUnique({
     where: { id: variantId },
-    include: { product: { select: { name: true, slug: true, images: true, price: true } } },
+    include: { product: { select: { name: true, slug: true, images: true, price: true, vatRate: true } } },
   });
 }
 

@@ -59,14 +59,24 @@ beforeEach(() => {
 });
 
 describe("pricing", () => {
-  test("totals use the catalogue price, shipping threshold and tax", () => {
-    expect(calcPrice([{ price: "19.95", quantity: 2 }])).toEqual({
-      itemsPrice: "39.90",
-      shippingPrice: "10.00",
-      taxPrice: "5.99",
-      totalPrice: "55.89",
+  test("prices include 21% VAT: the total is items plus shipping, and the VAT inside it is shown", () => {
+    // Below €30 shipping is €3.50; VAT = 23.45 × 21/121
+    expect(calcPrice([{ price: "19.95", quantity: 1 }])).toEqual({ itemsPrice: "19.95", shippingPrice: "3.50", taxPrice: "4.07", totalPrice: "23.45" });
+    // From €30 shipping is free
+    expect(calcPrice([{ price: "19.95", quantity: 2 }])).toEqual({ itemsPrice: "39.90", shippingPrice: "0.00", taxPrice: "6.92", totalPrice: "39.90" });
+    expect(calcPrice([{ price: "30.00", quantity: 1 }]).shippingPrice).toBe("0.00");
+    expect(calcPrice([])).toEqual({ itemsPrice: "0.00", shippingPrice: "0.00", taxPrice: "0.00", totalPrice: "0.00" });
+  });
+
+  test("with mixed VAT rates, shipping is split over the rates by value", () => {
+    // 20.00 at 21% and 5.00 at 9%; shipping 3.50 splits 2.80 / 0.70
+    // VAT: 22.80 × 21/121 = 3.96 and 5.70 × 9/109 = 0.47
+    expect(calcPrice([{ price: "20.00", quantity: 1, vatRate: 21 }, { price: "5.00", quantity: 1, vatRate: 9 }])).toEqual({
+      itemsPrice: "25.00",
+      shippingPrice: "3.50",
+      taxPrice: "4.43",
+      totalPrice: "28.50",
     });
-    expect(calcPrice([{ price: "30.00", quantity: 3 }]).shippingPrice).toBe("0.00");
   });
 
   test("cart lines are rebuilt from the catalogue, whatever the cart says", () => {
@@ -79,6 +89,7 @@ describe("pricing", () => {
       slug: "rear-light",
       image: "/light.jpg",
       price: "19.95",
+      vatRate: 21,
       quantity: 2,
     });
   });
@@ -134,8 +145,9 @@ describe("the browser cannot set prices", () => {
     expect(result).toMatchObject({ success: true, redirectTo: "/order/o9" });
     const data = (db.order.create.mock.calls[0][0] as { data: { itemsPrice: string; totalPrice: string } }).data;
     expect(data.itemsPrice).toBe("39.90");
-    expect(data.totalPrice).toBe("55.89");
-    expect(db.orderItem.create).toHaveBeenCalledWith({ data: expect.objectContaining({ variantId: "v1", sku: "AXA-RL", price: "19.95", qty: 2 }) });
+    expect(data.totalPrice).toBe("39.90");
+    expect((data as unknown as { orderNumber: string }).orderNumber).toMatch(/^SPK-[2-9A-HJKMNP-Z]{8}$/);
+    expect(db.orderItem.create).toHaveBeenCalledWith({ data: expect.objectContaining({ variantId: "v1", sku: "AXA-RL", price: "19.95", vatRate: 21, qty: 2 }) });
   });
 });
 

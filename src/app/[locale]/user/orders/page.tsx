@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Metadata } from "next";
 import { listMyOrders } from "@/lib/data/orders";
-import { formatCurrency, formatDateTime, formatId, type SiteLocale } from "@/lib/utils";
+import { formatCurrency, formatDateTime, type SiteLocale } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Pagination from "@/components/shared/pagination";
@@ -57,7 +57,7 @@ const OrdersPage = async (props: {
           <TableBody>
             {orders.data.map((order) => (
               <TableRow key={order.id}>
-                <TableCell>{formatId(order.id)}</TableCell>
+                <TableCell className="font-mono">{order.orderNumber}</TableCell>
                 <TableCell>
                   {formatDateTime(order.createdAt, locale).dateTime}
                 </TableCell>

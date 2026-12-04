@@ -1,6 +1,8 @@
 import type { CatalogProduct } from "../types";
 import { bagsBaskets } from "./bags-baskets";
+import { bellsMirrors } from "./bells-mirrors";
 import { childSeats } from "./child-seats";
+import { helmetsRainwear } from "./helmets-rainwear";
 import { lights } from "./lights";
 import { locks } from "./locks";
 import { mudguardsStands } from "./mudguards-stands";
@@ -19,4 +21,6 @@ export const products: CatalogProduct[] = [
   ...childSeats,
   ...pumpsTools,
   ...mudguardsStands,
+  ...bellsMirrors,
+  ...helmetsRainwear,
 ];

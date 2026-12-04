@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { StarHalfIcon, StarIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -16,10 +17,11 @@ const getStarType = (rating: number, position: number) => {
 
 const Rating = ({ value, caption, className }: RatingProps) => {
   const rating = Math.max(0, Math.min(5, Number(value) || 0));
+  const t = useTranslations("Reviews");
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <div className="flex gap-1" aria-label={`${rating} out of 5 stars`}>
+      <div className="flex gap-1" role="img" aria-label={t("stars", { rating })}>
         {Array.from({ length: 5 }, (_, index) => {
           const position = index + 1;
           const starType = getStarType(rating, position);

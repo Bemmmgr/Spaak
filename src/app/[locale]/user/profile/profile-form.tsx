@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import z from "zod";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
@@ -20,6 +22,7 @@ import { updateProfile } from "@/lib/actions/user.actions";
 // update profile form
 // profile form submission
 const ProfileForm = () => {
+  const t = useTranslations("Account");
   const { data: session, update } = useSession();
 
   const form = useForm<z.infer<typeof updateProfileSchema>>({
@@ -64,7 +67,8 @@ const ProfileForm = () => {
                 <FormControl>
                   <Input
                     disabled
-                    placeholder="Email"
+                    placeholder={t("email")}
+                    aria-label={t("email")}
                     className="input-field"
                     {...field}
                   />
@@ -82,7 +86,8 @@ const ProfileForm = () => {
               <FormItem className="w-full">
                 <FormControl>
                   <Input
-                    placeholder="Name"
+                    placeholder={t("name")}
+                    aria-label={t("name")}
                     className="input-field"
                     {...field}
                   />
@@ -100,7 +105,7 @@ const ProfileForm = () => {
           className="button col-span-2 w-full"
           disabled={form.formState.isSubmitting}
         >
-          {form.formState.isSubmitting ? "Submitting.." : "Update Profile"}
+          {form.formState.isSubmitting ? t("saving") : t("saveProfile")}
         </Button>
       </form>
     </Form>

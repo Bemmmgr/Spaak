@@ -1,5 +1,9 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+import { variantLabelFor } from "@/lib/i18n/catalog-terms";
+import type { SiteLocale } from "@/lib/utils";
+
 import { Cart } from "@/types";
 import { toast } from "sonner";
 import { useTransition } from "react";
@@ -24,14 +28,17 @@ import { ArrowRight, Loader, Minus, Plus } from "lucide-react";
 // cart page: table
 const CartTable = ({ cart }: { cart?: Cart }) => {
   const router = useRouter();
+  const t = useTranslations("Cart");
+  const tp = useTranslations("Product");
+  const locale = useLocale() as SiteLocale;
   const [isPending, startTransition] = useTransition();
 
   return (
     <>
-      <h1 className="py-4 h2-bold">Shopping cart</h1>
+      <h1 className="py-4 h2-bold">{t("title")}</h1>
       {!cart || cart.items.length === 0 ? (
         <div>
-          Cart is empty <Link href="/">Go Shopping</Link>
+          {t("empty")} <Link href="/" className="link">{t("goShopping")}</Link>
         </div>
       ) : (
         <div className="grid md:grid-cols-4 md:gap-5">
@@ -40,9 +47,9 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Item</TableHead>
-                  <TableHead className="text-center">Quantity</TableHead>
-                  <TableHead className="text-right">Price</TableHead>
+                  <TableHead>{t("item")}</TableHead>
+                  <TableHead className="text-center">{t("quantity")}</TableHead>
+                  <TableHead className="text-right">{t("price")}</TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -62,7 +69,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                         />
                         <span className="px-2">
                           {item.name}
-                          {item.variant && <span className="block text-xs text-muted-foreground">{item.variant}</span>}
+                          {item.variant && <span className="block text-xs text-muted-foreground">{variantLabelFor(item.variant, locale)}</span>}
                         </span>
                       </Link>
                     </TableCell>
@@ -72,6 +79,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                         disabled={isPending}
                         variant="outline"
                         type="button"
+                        aria-label={tp("decrease")}
                         onClick={() =>
                           startTransition(async () => {
                             const response = await removeItemFromCart(
@@ -80,8 +88,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 
                             if (!response.success) {
                               toast.error(
-                                response.message ||
-                                  "Failed to remove item from cart",
+                                response.message || tp("removeFailed"),
                               );
                               return;
                             }
@@ -102,14 +109,14 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                         disabled={isPending}
                         variant="outline"
                         type="button"
+                        aria-label={tp("increase")}
                         onClick={() =>
                           startTransition(async () => {
                             const response = await addItemToCart({ variantId: item.variantId, quantity: 1 });
 
                             if (!response.success) {
                               toast.error(
-                                response.message ||
-                                  "Failed to add item to cart",
+                                response.message || tp("addFailed"),
                               );
                               return;
                             }
@@ -126,7 +133,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                       </Button>
                     </TableCell>
 
-                    <TableCell className="text-right">${item.price}</TableCell>
+                    <TableCell className="text-right">{formatCurrency(item.price, locale)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -137,10 +144,8 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
           <Card>
             <CardContent className="p-4 gap-4">
               <div className="pb-3 text-xl">
-                Subtotal({cart.items.reduce((a, c) => a + c.quantity, 0)}):
-                <span className="font-bold">
-                  {formatCurrency(cart.itemsPrice)}
-                </span>
+                {t("subtotal", { count: cart.items.reduce((a, c) => a + c.quantity, 0) })}{" "}
+                <span className="font-bold">{formatCurrency(cart.itemsPrice, locale)}</span>
               </div>
               <Button
                 className="w-full"
@@ -154,7 +159,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                 ) : (
                   <ArrowRight className="w-4 h-4" />
                 )}{" "}
-                Proceed to Checkout
+                {t("checkout")}
               </Button>
             </CardContent>
           </Card>

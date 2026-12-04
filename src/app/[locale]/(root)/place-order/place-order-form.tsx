@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useRouter } from "@/i18n/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -8,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { createOrder } from "@/lib/actions/order.actions";
 
 const PlaceOrderButton = ({ isPending }: { isPending: boolean }) => {
+  const t = useTranslations("Checkout");
   return (
     <Button disabled={isPending} className="w-full">
       {isPending ? (
@@ -15,7 +18,8 @@ const PlaceOrderButton = ({ isPending }: { isPending: boolean }) => {
       ) : (
         <Check className="w-4 h-4" />
       )}{" "}
-      Place Order
+      {/* EU consumer law: the order button must make clear that ordering means paying */}
+      {t("placeOrder")}
     </Button>
   );
 };
@@ -23,6 +27,7 @@ const PlaceOrderButton = ({ isPending }: { isPending: boolean }) => {
 // place order form
 const PlaceOrderForm = () => {
   const router = useRouter();
+  const t = useTranslations("Checkout");
   const [isPending, startTransition] = useTransition();
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -32,7 +37,7 @@ const PlaceOrderForm = () => {
       const response = await createOrder();
 
       if (!response.success) {
-        toast.error(response.message || "Failed to place order");
+        toast.error(response.message || t("placeOrderFailed"));
 
         if (response.redirectTo) {
           router.push(response.redirectTo);

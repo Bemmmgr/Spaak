@@ -1,7 +1,8 @@
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Metadata } from "next";
 import { listMyOrders } from "@/lib/data/orders";
-import { formatCurrency, formatDateTime, formatId } from "@/lib/utils";
+import { formatCurrency, formatDateTime, formatId, type SiteLocale } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Pagination from "@/components/shared/pagination";
@@ -14,10 +15,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-// /087
-export const metadata: Metadata = {
-  title: "My orders",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Account");
+  return { title: t("orders") };
+}
 
 const OrdersPage = async (props: {
   searchParams: Promise<{ page?: string }>;
@@ -28,25 +29,28 @@ const OrdersPage = async (props: {
   const orders = await listMyOrders({
     page: currentPage,
   });
+  const t = await getTranslations("Account");
+  const to = await getTranslations("Order");
+  const locale = (await getLocale()) as SiteLocale;
 
   return (
     <div className="space-y-4">
-      <h2 className="h2-bold">Orders</h2>
+      <h2 className="h2-bold">{t("orders")}</h2>
 
       {orders.data.length === 0 ? (
         <div className="rounded-md border p-6 text-sm text-muted-foreground">
-          You have no orders.
+          {t("noOrders")}
         </div>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>ID</TableHead>
-              <TableHead>DATE</TableHead>
-              <TableHead className="text-right">TOTAL</TableHead>
-              <TableHead className="text-center">PAID</TableHead>
-              <TableHead className="text-center">DELIVERED</TableHead>
-              <TableHead className="text-right">ACTIONS</TableHead>
+              <TableHead>{t("orderId")}</TableHead>
+              <TableHead>{t("date")}</TableHead>
+              <TableHead className="text-right">{t("total")}</TableHead>
+              <TableHead className="text-center">{t("paid")}</TableHead>
+              <TableHead className="text-center">{t("delivered")}</TableHead>
+              <TableHead className="text-right"><span className="sr-only">{t("actions")}</span></TableHead>
             </TableRow>
           </TableHeader>
 
@@ -55,32 +59,32 @@ const OrdersPage = async (props: {
               <TableRow key={order.id}>
                 <TableCell>{formatId(order.id)}</TableCell>
                 <TableCell>
-                  {formatDateTime(order.createdAt).dateTime}
+                  {formatDateTime(order.createdAt, locale).dateTime}
                 </TableCell>
                 <TableCell className="text-right">
-                  {formatCurrency(order.totalPrice)}
+                  {formatCurrency(order.totalPrice, locale)}
                 </TableCell>
                 <TableCell className="text-center">
                   {order.isPaid && order.paidAt ? (
                     <Badge variant="secondary">
-                      {formatDateTime(order.paidAt).dateOnly}
+                      {formatDateTime(order.paidAt, locale).dateOnly}
                     </Badge>
                   ) : (
-                    <Badge variant="destructive">Not paid</Badge>
+                    <Badge variant="destructive">{to("notPaid")}</Badge>
                   )}
                 </TableCell>
                 <TableCell className="text-center">
                   {order.isDelivered && order.deliveredAt ? (
                     <Badge variant="secondary">
-                      {formatDateTime(order.deliveredAt).dateOnly}
+                      {formatDateTime(order.deliveredAt, locale).dateOnly}
                     </Badge>
                   ) : (
-                    <Badge variant="destructive">Not delivered</Badge>
+                    <Badge variant="destructive">{to("notDelivered")}</Badge>
                   )}
                 </TableCell>
                 <TableCell className="text-right">
                   <Button asChild variant="outline" size="sm">
-                    <Link href={`/order/${order.id}`}>Details</Link>
+                    <Link href={`/order/${order.id}`}>{t("details")}</Link>
                   </Button>
                 </TableCell>
               </TableRow>

@@ -156,3 +156,11 @@ export function attributeName(key: string, locale: string) {
 export function attributeValue(value: string, locale: string) {
   return locale === "nl" ? (NL.values[value] ?? value) : value;
 }
+
+/** "47-622 / Black-Reflex" with each option value in the site language */
+export function variantLabelFor(label: string, locale: string) {
+  return label
+    .split(" / ")
+    .map((part) => attributeValue(part, locale))
+    .join(" / ");
+}

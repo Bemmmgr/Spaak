@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import Stripe from "stripe";
 import { redirectLocalized } from "@/i18n/server";
 import { Link } from "@/i18n/navigation";
@@ -33,14 +34,15 @@ const StripePaymentSuccessPage = async (props: {
   // check if payment is successful
   const isSuccess = paymentIntent.status === "succeeded";
   if (!isSuccess) return redirectLocalized(`/order/${id}`);
+  const t = await getTranslations("Order");
 
   return (
     <div className="mx-auto max-w-md space-y-4 py-10 text-center">
-      <h1 className="text-2xl">Thanks for your purchase</h1>
-      <p className="text-muted-foreground">We are processing your order</p>
+      <h1 className="text-2xl">{t("thanks")}</h1>
+      <p className="text-muted-foreground">{t("processingOrder")}</p>
 
       <Button asChild>
-        <Link href={`/order/${id}`}>View Order</Link>
+        <Link href={`/order/${id}`}>{t("viewOrder")}</Link>
       </Button>
     </div>
   );

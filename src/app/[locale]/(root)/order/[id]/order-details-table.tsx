@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+import { variantLabelFor } from "@/lib/i18n/catalog-terms";
+
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -16,7 +19,7 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { formatCurrency, formatDateTime, formatId } from "@/lib/utils";
+import { formatCurrency, formatDateTime, formatId, type SiteLocale } from "@/lib/utils";
 import { CURRENCY } from "@/lib/constants";
 
 import {
@@ -35,15 +38,17 @@ import StripePayment from "./stripe-payment";
 
 const PrintLoadingState = () => {
   const [{ isPending, isRejected }] = usePayPalScriptReducer();
+  const t = useTranslations("Order");
 
-  if (isPending) return "Loading PayPal...";
-  if (isRejected) return "Error Loading PayPal";
+  if (isPending) return t("paypalLoading");
+  if (isRejected) return t("paypalLoadFailed");
 
   return null;
 };
 
 const MarkAsPaidButton = ({ orderId }: { orderId: string }) => {
   const router = useRouter();
+  const t = useTranslations("Order");
   const [isPending, startTransition] = useTransition();
 
   return (
@@ -64,13 +69,14 @@ const MarkAsPaidButton = ({ orderId }: { orderId: string }) => {
         })
       }
     >
-      {isPending ? "Processing..." : "Mark As Paid"}
+      {isPending ? t("processing") : t("markPaid")}
     </Button>
   );
 };
 
 const MarkAsDeliveredButton = ({ orderId }: { orderId: string }) => {
   const router = useRouter();
+  const t = useTranslations("Order");
   const [isPending, startTransition] = useTransition();
 
   return (
@@ -91,7 +97,7 @@ const MarkAsDeliveredButton = ({ orderId }: { orderId: string }) => {
         })
       }
     >
-      {isPending ? "Processing..." : "Mark As Delivered"}
+      {isPending ? t("processing") : t("markDelivered")}
     </Button>
   );
 };
@@ -109,6 +115,10 @@ const OrderDetailsTable = ({
   stripeClientSecret: string | null;
 }) => {
   const router = useRouter();
+  const t = useTranslations("Order");
+  const tc = useTranslations("Checkout");
+  const locale = useLocale() as SiteLocale;
+  const money = (amount: string | number) => formatCurrency(amount, locale);
 
   const {
     id,
@@ -128,7 +138,7 @@ const OrderDetailsTable = ({
   const handleCreatePayPalOrder = async () => {
     const response = await createPayPalOrder(order.id);
     if (!response.success || !response.data) {
-      const message = response.message || "Failed to create PayPal order";
+      const message = response.message || t("paypalCreateFailed");
       toast.error(message);
       throw new Error(message);
     }
@@ -138,7 +148,7 @@ const OrderDetailsTable = ({
 
   const handleApprovePayPalOrder = async (data: { orderID: string }) => {
     if (!data.orderID) {
-      toast.error("PayPal did not return an order ID");
+      toast.error(t("paypalNoOrderId"));
       return;
     }
 
@@ -155,28 +165,28 @@ const OrderDetailsTable = ({
 
   return (
     <>
-      <h1 className="py-4 text-2xl">Order {formatId(id)}</h1>
+      <h1 className="py-4 text-2xl">{t("heading", { id: formatId(id) })}</h1>
 
       <div className="grid gap-5 md:grid-cols-3">
         <div className="space-y-4 md:col-span-2">
           <Card className="border py-0">
             <CardContent className="space-y-3 p-4">
-              <h2 className="text-xl">Payment Method</h2>
-              <p className="text-sm">{paymentMethod}</p>
+              <h2 className="text-xl">{tc("paymentTitle")}</h2>
+              <p className="text-sm">{tc.has(`methods.${paymentMethod}`) ? tc(`methods.${paymentMethod}`) : paymentMethod}</p>
 
               {isPaid ? (
                 <Badge variant="secondary">
-                  Paid at {formatDateTime(paidAt!).dateTime}
+                  {t("paidAt", { date: formatDateTime(paidAt!, locale).dateTime })}
                 </Badge>
               ) : (
-                <Badge variant="destructive">Not paid</Badge>
+                <Badge variant="destructive">{t("notPaid")}</Badge>
               )}
             </CardContent>
           </Card>
 
           <Card className="border py-0">
             <CardContent className="space-y-3 p-4">
-              <h2 className="text-xl">Shipping Address</h2>
+              <h2 className="text-xl">{tc("shippingTitle")}</h2>
 
               <div className="text-sm leading-6">
                 <p>{shippingAddress.fullName}</p>
@@ -188,24 +198,24 @@ const OrderDetailsTable = ({
 
               {isDelivered ? (
                 <Badge variant="secondary">
-                  Delivered at {formatDateTime(deliveredAt!).dateTime}
+                  {t("deliveredAt", { date: formatDateTime(deliveredAt!, locale).dateTime })}
                 </Badge>
               ) : (
-                <Badge variant="destructive">Not Delivered</Badge>
+                <Badge variant="destructive">{t("notDelivered")}</Badge>
               )}
             </CardContent>
           </Card>
 
           <Card className="border py-0">
             <CardContent className="space-y-3 p-4">
-              <h2 className="text-xl">Order Items</h2>
+              <h2 className="text-xl">{tc("items")}</h2>
 
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Item</TableHead>
-                    <TableHead className="w-32 text-center">Quantity</TableHead>
-                    <TableHead className="w-32 text-right">Price</TableHead>
+                    <TableHead>{tc("item")}</TableHead>
+                    <TableHead className="w-32 text-center">{tc("quantity")}</TableHead>
+                    <TableHead className="w-32 text-right">{tc("price")}</TableHead>
                   </TableRow>
                 </TableHeader>
 
@@ -226,13 +236,13 @@ const OrderDetailsTable = ({
                           />
                           <span className="whitespace-normal">
                             {item.name}
-                            {item.variant && <span className="block text-xs text-muted-foreground">{item.variant}</span>}
+                            {item.variant && <span className="block text-xs text-muted-foreground">{variantLabelFor(item.variant, locale)}</span>}
                           </span>
                         </Link>
                       </TableCell>
                       <TableCell className="text-center">{item.qty}</TableCell>
                       <TableCell className="text-right">
-                        {formatCurrency(item.price)}
+                        {money(item.price)}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -247,20 +257,20 @@ const OrderDetailsTable = ({
             <CardContent className="space-y-4 p-4">
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between gap-4">
-                  <span>Items</span>
-                  <span>{formatCurrency(itemsPrice)}</span>
+                  <span>{tc("itemsPrice")}</span>
+                  <span>{money(itemsPrice)}</span>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <span>Tax</span>
-                  <span>{formatCurrency(taxPrice)}</span>
+                  <span>{tc("taxPrice")}</span>
+                  <span>{money(taxPrice)}</span>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <span>Shipping</span>
-                  <span>{formatCurrency(shippingPrice)}</span>
+                  <span>{tc("shippingPrice")}</span>
+                  <span>{money(shippingPrice)}</span>
                 </div>
                 <div className="flex justify-between gap-4 font-medium">
-                  <span>Total</span>
-                  <span>{formatCurrency(totalPrice)}</span>
+                  <span>{tc("totalPrice")}</span>
+                  <span>{money(totalPrice)}</span>
                 </div>
               </div>
 
@@ -278,10 +288,10 @@ const OrderDetailsTable = ({
                     <PayPalButtons
                       createOrder={handleCreatePayPalOrder}
                       onApprove={handleApprovePayPalOrder}
-                      onCancel={() => toast.message("Payment cancelled")}
+                      onCancel={() => toast.message(t("paymentCancelled"))}
                       onError={(error) => {
                         console.error("PayPal error", error);
-                        toast.error("PayPal payment could not be completed");
+                        toast.error(t("paypalFailed"));
                       }}
                     />
                   </PayPalScriptProvider>

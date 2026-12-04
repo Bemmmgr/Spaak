@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Metadata } from "next";
 import { redirectLocalized } from "@/i18n/server";
 import { ShippingAddress } from "@/types";
@@ -7,9 +8,10 @@ import { getMyCheckoutDetails } from "@/lib/data/users";
 import CheckoutSteps from "@/components/shared/checkout-steps";
 
 // shipping address page
-export const metadata: Metadata = {
-  title: "Shipping Address",
-};
+export async function generateMetadata() {
+  const t = await getTranslations("Checkout");
+  return { title: t("shippingTitle") };
+}
 
 const shippingAddresssPage = async () => {
   const cart = await getMyCart();

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { z } from "zod";
 import { useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -39,13 +41,7 @@ import {
 } from "@/lib/actions/review.actions";
 import { toast } from "sonner";
 
-const ratingOptions = [
-  { value: "5", label: "5 - Excellent" },
-  { value: "4", label: "4 - Good" },
-  { value: "3", label: "3 - Average" },
-  { value: "2", label: "2 - Fair" },
-  { value: "1", label: "1 - Poor" },
-];
+const RATINGS = ["5", "4", "3", "2", "1"] as const;
 
 type ReviewFormProps = {
   userId: string;
@@ -59,6 +55,7 @@ const ReviewForm = ({
   onReviewSubmitted,
 }: ReviewFormProps) => {
   const [open, setOpen] = useState(false);
+  const t = useTranslations("Reviews");
 
   const form = useForm<
     z.input<typeof insertReviewSchema>,
@@ -118,15 +115,15 @@ const ReviewForm = ({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="default">Write a Review</Button>
+        <Button variant="default">{t("write")}</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <Form {...form}>
           <form method="post" onSubmit={form.handleSubmit(onSubmit)}>
             <DialogHeader>
-              <DialogTitle>Write a Review</DialogTitle>
+              <DialogTitle>{t("write")}</DialogTitle>
               <DialogDescription>
-                Share your thoughts with other customers
+                {t("writeDescription")}
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -135,9 +132,9 @@ const ReviewForm = ({
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Title</FormLabel>
+                    <FormLabel>{t("title")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter title" {...field} />
+                      <Input placeholder={t("titlePlaceholder")} {...field} />
                     </FormControl>
                   </FormItem>
                 )}
@@ -148,9 +145,9 @@ const ReviewForm = ({
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel>{t("description")}</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Enter description" {...field} />
+                      <Textarea placeholder={t("descriptionPlaceholder")} {...field} />
                     </FormControl>
                   </FormItem>
                 )}
@@ -164,23 +161,20 @@ const ReviewForm = ({
 
                   return (
                     <FormItem>
-                      <FormLabel>Rating</FormLabel>
+                      <FormLabel>{t("rating")}</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         value={ratingValue === "0" ? "" : ratingValue}
                       >
                         <FormControl>
                           <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select a rating" />
+                            <SelectValue placeholder={t("ratingPlaceholder")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent position="popper">
-                          {ratingOptions.map((option) => (
-                            <SelectItem
-                              key={`rating-${option.value}`}
-                              value={option.value}
-                            >
-                              {option.label}
+                          {RATINGS.map((value) => (
+                            <SelectItem key={`rating-${value}`} value={value}>
+                              {t(`ratingOption.${value}`)}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -199,7 +193,7 @@ const ReviewForm = ({
                 className="w-full"
                 disabled={form.formState.isSubmitting}
               >
-                {form.formState.isSubmitting ? "Submitting.." : "Submit"}
+                {form.formState.isSubmitting ? t("submitting") : t("submit")}
               </Button>
             </DialogFooter>
           </form>

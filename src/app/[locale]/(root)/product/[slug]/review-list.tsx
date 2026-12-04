@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+import type { SiteLocale } from "@/lib/utils";
+
 import { Review } from "@/types";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
@@ -26,6 +29,8 @@ const ReviewList = ({
   productId: string;
   productSlug: string;
 }) => {
+  const t = useTranslations("Reviews");
+  const locale = useLocale();
   const [reviews, setReviews] = useState<Review[]>([]);
 
   useEffect(() => {
@@ -44,7 +49,7 @@ const ReviewList = ({
 
   return (
     <div className="space-y-4">
-      {reviews.length === 0 && <div>No reviews yet</div>}
+      {reviews.length === 0 && <div>{t("noReviews")}</div>}
       {userId ? (
         <ReviewForm
           userId={userId}
@@ -53,14 +58,13 @@ const ReviewList = ({
         />
       ) : (
         <div>
-          Please
-          <Link
-            className="text-blue-700 px-2"
-            href={`/sign-in?callbackUrl=/product/${productSlug}`}
-          >
-            sign in
-          </Link>
-          to write a review
+          {t.rich("signInToReview", {
+            link: (chunks) => (
+              <Link className="link" href={`/sign-in?callbackUrl=/${locale}/product/${productSlug}`}>
+                {chunks}
+              </Link>
+            ),
+          })}
         </div>
       )}
 
@@ -79,11 +83,11 @@ const ReviewList = ({
                 <Rating value={review.rating} />
                 <div className="flex items-center">
                   <User className="mr-1 h-3 w-3" />
-                  {review.user ? review.user.name : "User"}
+                  {review.user ? review.user.name : t("anonymous")}
                 </div>
                 <div className="flex items-center">
                   <Calendar className="mr-1 h-3 w-3" />
-                  {formatDateTime(review.createdAt).dateTime}
+                  {formatDateTime(review.createdAt, locale as SiteLocale).dateTime}
                 </div>
               </div>
             </CardContent>

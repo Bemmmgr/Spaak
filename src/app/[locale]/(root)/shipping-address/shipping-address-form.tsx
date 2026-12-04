@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { toast } from "sonner";
 import { useTransition } from "react";
 import { ShippingAddress } from "@/types";
@@ -19,6 +21,7 @@ import { ArrowRight, Loader } from "lucide-react";
 // Shipping address & form
 const ShippingAddressForm = ({ address }: { address?: ShippingAddress }) => {
   const router = useRouter();
+  const t = useTranslations("Checkout");
   const defaultValues = {
     ...shippingAddressDefaultValues,
     ...(address || {}),
@@ -53,9 +56,9 @@ const ShippingAddressForm = ({ address }: { address?: ShippingAddress }) => {
   return (
     <>
       <div className="max-w-md mx-auto space-y-4">
-        <h1 className="h2-bold mt-4">Shipping Address</h1>
+        <h1 className="h2-bold mt-4">{t("shippingTitle")}</h1>
         <p className="text-sm text-muted-foreground">
-          Please enter your shipping address
+          {t("shippingDescription")}
         </p>
 
         <form
@@ -67,14 +70,13 @@ const ShippingAddressForm = ({ address }: { address?: ShippingAddress }) => {
             <Controller
               name="fullName"
               control={form.control}
-              // render是 Controller 的渲染函数
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="fullName">Full Name</FieldLabel>
+                  <FieldLabel htmlFor="fullName">{t("fullName")}</FieldLabel>
                   <Input
                     {...field}
                     id="fullName"
-                    placeholder="John Doe"
+                    placeholder="Anna de Vries"
                     autoComplete="name"
                     aria-invalid={fieldState.invalid}
                   />
@@ -90,13 +92,11 @@ const ShippingAddressForm = ({ address }: { address?: ShippingAddress }) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="streetAddress">
-                    Street Address
-                  </FieldLabel>
+                  <FieldLabel htmlFor="streetAddress">{t("streetAddress")}</FieldLabel>
                   <Input
                     {...field}
                     id="streetAddress"
-                    placeholder="123 Main St"
+                    placeholder="Oudegracht 12"
                     autoComplete="street-address"
                     aria-invalid={fieldState.invalid}
                   />
@@ -112,11 +112,12 @@ const ShippingAddressForm = ({ address }: { address?: ShippingAddress }) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="city">City</FieldLabel>
+                  <FieldLabel htmlFor="city">{t("city")}</FieldLabel>
                   <Input
                     {...field}
                     id="city"
-                    placeholder="Enter city"
+                    placeholder="Utrecht"
+                    autoComplete="address-level2"
                     aria-invalid={fieldState.invalid}
                   />
                   {fieldState.invalid && (
@@ -131,11 +132,12 @@ const ShippingAddressForm = ({ address }: { address?: ShippingAddress }) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="postalCode">Postal Code</FieldLabel>
+                  <FieldLabel htmlFor="postalCode">{t("postalCode")}</FieldLabel>
                   <Input
                     {...field}
                     id="postalCode"
-                    placeholder="Enter postal code"
+                    placeholder="3511 AB"
+                    autoComplete="postal-code"
                     aria-invalid={fieldState.invalid}
                   />
                   {fieldState.invalid && (
@@ -150,11 +152,12 @@ const ShippingAddressForm = ({ address }: { address?: ShippingAddress }) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="country">Country</FieldLabel>
+                  <FieldLabel htmlFor="country">{t("country")}</FieldLabel>
                   <Input
                     {...field}
                     id="country"
-                    placeholder="Enter country"
+                    placeholder={t("countryPlaceholder")}
+                    autoComplete="country-name"
                     aria-invalid={fieldState.invalid}
                   />
                   {fieldState.invalid && (
@@ -172,7 +175,7 @@ const ShippingAddressForm = ({ address }: { address?: ShippingAddress }) => {
               ) : (
                 <ArrowRight className="w-4 h-4" />
               )}{" "}
-              Continue
+              {t("continue")}
             </Button>
           </div>
         </form>

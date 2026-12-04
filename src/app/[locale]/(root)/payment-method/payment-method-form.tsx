@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import z from "zod";
 import { toast } from "sonner";
 import { useTransition } from "react";
@@ -21,6 +23,7 @@ const PaymentMethodForm = ({
   preferredPaymentMethod: string | null;
 }) => {
   const router = useRouter();
+  const t = useTranslations("Checkout");
 
   const [isPending, startTransition] = useTransition();
 
@@ -47,9 +50,9 @@ const PaymentMethodForm = ({
   return (
     <>
       <div className="max-w-md mx-auto space-y-4">
-        <h1 className="h2-bold mt-4">Payment Method</h1>
+        <h1 className="h2-bold mt-4">{t("paymentTitle")}</h1>
         <p className="text-sm text-muted-foreground">
-          Please select a payment method
+          {t("paymentDescription")}
         </p>
 
         <form
@@ -63,7 +66,7 @@ const PaymentMethodForm = ({
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel>Payment Method</FieldLabel>
+                  <FieldLabel>{t("paymentTitle")}</FieldLabel>
                   <RadioGroup
                     value={field.value}
                     onValueChange={field.onChange}
@@ -85,7 +88,7 @@ const PaymentMethodForm = ({
                           htmlFor={`payment-${paymentMethod}`}
                           className="font-normal"
                         >
-                          {paymentMethod}
+                          {t.has(`methods.${paymentMethod}`) ? t(`methods.${paymentMethod}`) : paymentMethod}
                         </FieldLabel>
                       </Field>
                     ))}
@@ -105,7 +108,7 @@ const PaymentMethodForm = ({
               ) : (
                 <ArrowRight className="w-4 h-4" />
               )}{" "}
-              Continue
+              {t("continue")}
             </Button>
           </div>
         </form>

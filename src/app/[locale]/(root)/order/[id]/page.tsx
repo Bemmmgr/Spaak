@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -8,9 +9,10 @@ import Stripe from "stripe";
 import { CURRENCY } from "@/lib/constants";
 
 // order page
-export const metadata: Metadata = {
-  title: "Order Details",
-};
+export async function generateMetadata() {
+  const t = await getTranslations("Order");
+  return { title: t("orderTitle") };
+}
 
 const OrderDetailsPage = async (props: {
   params: Promise<{

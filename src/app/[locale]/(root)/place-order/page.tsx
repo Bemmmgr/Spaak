@@ -1,3 +1,6 @@
+import { getLocale, getTranslations } from "next-intl/server";
+import { variantLabelFor } from "@/lib/i18n/catalog-terms";
+import type { SiteLocale } from "@/lib/utils";
 import { Metadata } from "next";
 import { redirectLocalized } from "@/i18n/server";
 import { getMyCart } from "@/lib/actions/cart.actions";
@@ -21,9 +24,10 @@ import Image from "next/image";
 import PlaceOrderForm from "./place-order-form";
 
 // place order page
-export const metadata: Metadata = {
-  title: "Place Order",
-};
+export async function generateMetadata() {
+  const t = await getTranslations("Checkout");
+  return { title: t("reviewTitle") };
+}
 
 const PlaceOrderPage = async () => {
   const cart = await getMyCart();
@@ -34,48 +38,50 @@ const PlaceOrderPage = async () => {
   if (!user.paymentMethod) return redirectLocalized("/payment-method");
 
   const userAddress = user.address as ShippingAddress;
+  const t = await getTranslations("Checkout");
+  const locale = (await getLocale()) as SiteLocale;
+  const money = (amount: string | number) => formatCurrency(amount, locale);
 
-  // get session user userId
   return (
     <>
       <CheckoutSteps current={3} />
-      <h1 className="py-4 text-2xl">Place Order</h1>
+      <h1 className="py-4 text-2xl">{t("reviewTitle")}</h1>
       <div className="grid md:grid-cols-3 md:gap-5">
         <div className="md:col-span-2 overflow-x-auto space-y-4">
           <Card className="border py-0">
             <CardContent className="p-4 space-y-3">
-              <h2 className="text-xl">Shipping Address</h2>
+              <h2 className="text-xl">{t("shippingTitle")}</h2>
               <p>{userAddress.fullName}</p>
               <p>
                 {userAddress.streetAddress}, {userAddress.city}{" "}
                 {userAddress.postalCode}, {userAddress.country}{" "}
               </p>
               <Button asChild variant="outline">
-                <Link href="/shipping-address">Edit</Link>
+                <Link href="/shipping-address">{t("edit")}</Link>
               </Button>
             </CardContent>
           </Card>
 
           <Card className="border py-0">
             <CardContent className="p-4 space-y-3">
-              <h2 className="text-xl">Payment Method</h2>
-              <p>{user.paymentMethod}</p>
+              <h2 className="text-xl">{t("paymentTitle")}</h2>
+              <p>{t.has(`methods.${user.paymentMethod}`) ? t(`methods.${user.paymentMethod}`) : user.paymentMethod}</p>
 
               <Button asChild variant="outline">
-                <Link href="/payment-method">Edit</Link>
+                <Link href="/payment-method">{t("edit")}</Link>
               </Button>
             </CardContent>
           </Card>
 
           <Card className="border py-0">
             <CardContent className="p-4 space-y-3">
-              <h2 className="text-xl">Order Items</h2>
+              <h2 className="text-xl">{t("items")}</h2>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Item</TableHead>
-                    <TableHead className="w-32 text-center">Quantity</TableHead>
-                    <TableHead className="w-32 text-right">Price</TableHead>
+                    <TableHead>{t("item")}</TableHead>
+                    <TableHead className="w-32 text-center">{t("quantity")}</TableHead>
+                    <TableHead className="w-32 text-right">{t("price")}</TableHead>
                   </TableRow>
                 </TableHeader>
 
@@ -96,7 +102,7 @@ const PlaceOrderPage = async () => {
                           />
                           <span>
                             {item.name}
-                            {item.variant && <span className="block text-xs text-muted-foreground">{item.variant}</span>}
+                            {item.variant && <span className="block text-xs text-muted-foreground">{variantLabelFor(item.variant, locale)}</span>}
                           </span>
                         </Link>
                       </TableCell>
@@ -105,7 +111,7 @@ const PlaceOrderPage = async () => {
                         {item.quantity}
                       </TableCell>
                       <TableCell className="text-right">
-                        {formatCurrency(item.price)}
+                        {money(item.price)}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -118,27 +124,27 @@ const PlaceOrderPage = async () => {
         <div>
           <Card className="border py-0">
             <CardContent className="p-4 space-y-4">
-              <h2 className="text-xl">Order Summary</h2>
+              <h2 className="text-xl">{t("summary")}</h2>
 
               <div className="space-y-2">
                 <div className="flex justify-between">
-                  <div>Items</div>
-                  <div>{formatCurrency(cart.itemsPrice)}</div>
+                  <div>{t("itemsPrice")}</div>
+                  <div>{money(cart.itemsPrice)}</div>
                 </div>
 
                 <div className="flex justify-between">
-                  <div>Tax</div>
-                  <div>{formatCurrency(cart.taxPrice)}</div>
+                  <div>{t("taxPrice")}</div>
+                  <div>{money(cart.taxPrice)}</div>
                 </div>
 
                 <div className="flex justify-between">
-                  <div>Shipping</div>
-                  <div>{formatCurrency(cart.shippingPrice)}</div>
+                  <div>{t("shippingPrice")}</div>
+                  <div>{money(cart.shippingPrice)}</div>
                 </div>
 
                 <div className="flex justify-between font-bold">
-                  <div>Total</div>
-                  <div>{formatCurrency(cart.totalPrice)}</div>
+                  <div>{t("totalPrice")}</div>
+                  <div>{money(cart.totalPrice)}</div>
                 </div>
               </div>
 

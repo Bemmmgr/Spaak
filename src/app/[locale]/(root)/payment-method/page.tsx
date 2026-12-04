@@ -1,11 +1,13 @@
+import { getTranslations } from "next-intl/server";
 import { Metadata } from "next";
 import { getMyCheckoutDetails } from "@/lib/data/users";
 import PaymentMethodForm from "./payment-method-form";
 import CheckoutSteps from "@/components/shared/checkout-steps";
 
-export const metadata: Metadata = {
-  title: "Select Payment Method",
-};
+export async function generateMetadata() {
+  const t = await getTranslations("Checkout");
+  return { title: t("paymentTitle") };
+}
 
 // payment method page
 const PaymentMethodPage = async () => {

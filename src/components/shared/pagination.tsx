@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { formUrlQuery } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -13,6 +15,7 @@ type PaginationProps = {
 
 const Pagination = ({ page, totalPages, urlParamName }: PaginationProps) => {
   const router = useRouter();
+  const t = useTranslations("Catalog");
   const searchParams = useSearchParams();
 
   const handleClick = (btnType: string) => {
@@ -34,11 +37,11 @@ const Pagination = ({ page, totalPages, urlParamName }: PaginationProps) => {
         disabled={Number(page) <= 1}
         onClick={() => handleClick("prev")}
       >
-        Previous
+        {t("previous")}
       </Button>
 
       <span className="text-sm text-muted-foreground">
-        Page {page} of {totalPages}
+        {t("pageOf", { page, total: totalPages })}
       </span>
 
       <Button
@@ -47,7 +50,7 @@ const Pagination = ({ page, totalPages, urlParamName }: PaginationProps) => {
         disabled={Number(page) >= totalPages}
         onClick={() => handleClick("next")}
       >
-        Next
+        {t("next")}
       </Button>
     </div>
   );

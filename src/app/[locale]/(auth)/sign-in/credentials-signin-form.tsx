@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,17 +14,18 @@ import { useSearchParams } from "next/navigation";
 
 const SignInButton = () => {
   const { pending } = useFormStatus();
+  const t = useTranslations("Auth");
 
   return (
     <Button disabled={pending} className="w-full" variant="default">
-      {pending ? "Signing In..." : "Sign In"}
+      {pending ? t("signingIn") : t("signIn")}
     </Button>
   );
 };
 
 // Credentials Sign In form
 const CredentialsSignForm = () => {
-  // hook up signin form - connect with actions
+  const t = useTranslations("Auth");
   const [data, action] = useActionState(signInwithCredentials, {
     success: false,
     message: "",
@@ -37,7 +40,7 @@ const CredentialsSignForm = () => {
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
       <div className="space-y-6">
         <div>
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t("email")}</Label>
           <Input
             id="email"
             name="email"
@@ -49,13 +52,13 @@ const CredentialsSignForm = () => {
         </div>
 
         <div>
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{t("password")}</Label>
           <Input
             id="password"
             name="password"
             type="password"
             required
-            autoComplete="password"
+            autoComplete="current-password"
             defaultValue={signInDefaultValue.password}
           />
         </div>
@@ -69,13 +72,13 @@ const CredentialsSignForm = () => {
         )}
 
         <div className="text-sm text-center text-muted-foreground">
-          Don&apos;t have an account?{" "}
+          {t("noAccount")}{" "}
           <Link
             href={`/sign-up?callbackUrl=${encodeURIComponent(callbackUrl)}`}
             target="_self"
             className="link"
           >
-            Sign up!
+            {t("signUpLink")}
           </Link>
         </div>
       </div>

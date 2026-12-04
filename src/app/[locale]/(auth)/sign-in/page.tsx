@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
@@ -15,9 +16,10 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 
 // signIn page
-export const metadata: Metadata = {
-  title: "Sign In",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Auth");
+  return { title: t("signInTitle") };
+}
 
 const SignInPage = async (props: {
   searchParams: Promise<{
@@ -26,6 +28,7 @@ const SignInPage = async (props: {
 }) => {
   const { callbackUrl } = await props.searchParams;
   const session = await auth();
+  const t = await getTranslations("Auth");
 
   // log in success, redirect to home page 038 - call back url redirect
   if (session) return redirect(callbackUrl || "/");
@@ -39,14 +42,14 @@ const SignInPage = async (props: {
               src="/images/logo.svg"
               width={100}
               height={100}
-              alt={`${APP_NAME} logo`}
+              alt={t("logo", { app: APP_NAME })}
               priority={true}
             />
           </Link>
 
-          <CardTitle className="text-center">Sign In</CardTitle>
+          <CardTitle className="text-center">{t("signInTitle")}</CardTitle>
           <CardDescription className="text-center">
-            Sign in to your account
+            {t("signInDescription")}
           </CardDescription>
           <CardContent className="space-y-4">
             <CredentialsSignForm />

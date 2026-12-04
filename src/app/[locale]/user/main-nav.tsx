@@ -1,26 +1,23 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import React from "react";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "@/i18n/navigation";
 
 const links = [
-  {
-    title: "Profile",
-    href: "/user/profile",
-  },
-  {
-    title: "Orders",
-    href: "/user/orders",
-  },
-];
+  { key: "profile", href: "/user/profile" },
+  { key: "orders", href: "/user/orders" },
+] as const;
 
 const MainNav = ({
   className,
   ...props
 }: React.HTMLAttributes<HTMLElement>) => {
   const pathname = usePathname();
+  const t = useTranslations("Account");
 
   return (
     <nav
@@ -36,7 +33,7 @@ const MainNav = ({
             pathname.includes(item.href) ? "" : "text-muted-foreground",
           )}
         >
-          {item.title}
+          {t(item.key)}
         </Link>
       ))}
     </nav>

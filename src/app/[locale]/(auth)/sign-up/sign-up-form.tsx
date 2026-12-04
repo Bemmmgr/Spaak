@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,15 +15,17 @@ import { useSearchParams } from "next/navigation";
 // signup page & form
 const SignUpButton = () => {
   const { pending } = useFormStatus();
+  const t = useTranslations("Auth");
 
   return (
     <Button disabled={pending} className="w-full" variant="default">
-      {pending ? "Submitting..." : "Sign Up"}
+      {pending ? t("signingUp") : t("signUp")}
     </Button>
   );
 };
 
 const SignUpForm = () => {
+  const t = useTranslations("Auth");
   const [data, action] = useActionState(signUpUser, {
     success: false,
     message: "",
@@ -35,7 +39,7 @@ const SignUpForm = () => {
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
       <div className="space-y-6">
         <div>
-          <Label htmlFor="name">Name</Label>
+          <Label htmlFor="name">{t("name")}</Label>
           <Input
             id="name"
             name="name"
@@ -47,7 +51,7 @@ const SignUpForm = () => {
         </div>
 
         <div>
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t("email")}</Label>
           <Input
             id="email"
             name="email"
@@ -59,24 +63,24 @@ const SignUpForm = () => {
         </div>
 
         <div>
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{t("password")}</Label>
           <Input
             id="password"
             name="password"
             type="password"
             required
-            autoComplete="password"
+            autoComplete="new-password"
             defaultValue={signUpDefaultValue.password}
           />
         </div>
         <div>
-          <Label htmlFor="confirmPassword">Confirm Password</Label>
+          <Label htmlFor="confirmPassword">{t("confirmPassword")}</Label>
           <Input
             id="confirmPassword"
             name="confirmPassword"
             type="password"
             required
-            autoComplete="confirmPassword"
+            autoComplete="new-password"
             defaultValue={signUpDefaultValue.confirmpassword}
           />
         </div>
@@ -90,13 +94,13 @@ const SignUpForm = () => {
         )}
 
         <div className="text-sm text-center text-muted-foreground">
-          Already have an account?{" "}
+          {t("haveAccount")}{" "}
           <Link
             href={`/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`}
             target="_self"
             className="link"
           >
-            Sign In!
+            {t("signInLink")}
           </Link>
         </div>
       </div>

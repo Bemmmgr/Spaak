@@ -11,9 +11,9 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 import { Button } from "@/components/ui/button";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, type SiteLocale } from "@/lib/utils";
 import { SERVER_URL } from "@/lib/constants";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 const stripePromise = loadStripe(
   process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY as string,
@@ -29,6 +29,7 @@ const StripeForm = ({ priceInCents, orderId }: StripeFormProps) => {
   const stripe = useStripe();
   const elements = useElements();
   const locale = useLocale();
+  const t = useTranslations("Order");
 
   const [isLoading, setIsLoading] = useState(false);
   const [errMessage, setErrMessage] = useState("");
@@ -53,9 +54,9 @@ const StripeForm = ({ priceInCents, orderId }: StripeFormProps) => {
           error?.type === "card_error" ||
           error?.type === "validation_error"
         ) {
-          setErrMessage(error?.message ?? "Unknown error occurred");
+          setErrMessage(error?.message ?? t("paymentError"));
         } else if (error) {
-          setErrMessage("Unknown error occurred");
+          setErrMessage(t("paymentError"));
         }
       })
       .finally(() => setIsLoading(false));
@@ -63,7 +64,7 @@ const StripeForm = ({ priceInCents, orderId }: StripeFormProps) => {
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      <div className="text-xl">Stripe Checkout</div>
+      <div className="text-xl">{t("cardPayment")}</div>
       {errMessage && <div className="text-destructive">{errMessage}</div>}
 
       <PaymentElement />
@@ -76,8 +77,8 @@ const StripeForm = ({ priceInCents, orderId }: StripeFormProps) => {
         disabled={stripe == null || elements == null || isLoading}
       >
         {isLoading
-          ? "Purchasing..."
-          : `Purchase ${formatCurrency(priceInCents / 100)}`}
+          ? t("paying")
+          : t("payAmount", { amount: formatCurrency(priceInCents / 100, locale as SiteLocale) })}
       </Button>
     </form>
   );

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { formatNumberWithDecimal } from "./utils";
-import { PAYMENT_METHODS, USER_ROLES } from "./constants";
+import { CARRIERS, PAYMENT_METHODS, USER_ROLES } from "./constants";
 
 // scheme for inserting products
 const currency = z
@@ -161,6 +161,19 @@ export const insertOrderSchema = z.object({
     message: "Invalid payment method",
   }),
   shippingAddress: shippingAddressSchema,
+});
+
+// The key the place-order form sends, so a repeated submit is recognised
+export const checkoutKeySchema = z.uuid();
+
+// Admin input when an order leaves the warehouse
+export const shipOrderSchema = z.object({
+  carrier: z.enum(CARRIERS),
+  trackingNumber: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9-]{6,40}$/, "Tracking number must be 6-40 letters, digits or hyphens"),
 });
 
 // zod schema for inserting an order item

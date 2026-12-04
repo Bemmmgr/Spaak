@@ -6,7 +6,8 @@ import DeleteDialog from "@/components/shared/delete-dialog";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
+import OrderStatusBadge from "@/components/shared/order-status-badge";
+import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import Pagination from "@/components/shared/pagination";
 import {
@@ -32,6 +33,7 @@ const AdminOrdersPage = async (props: {
   if (session?.user?.role !== "admin")
     throw new Error("User is not authorized");
 
+  const ts = await getTranslations("OrderStatus");
   const orders = await listOrdersForAdmin({
     query: searchText,
     page: Number(page),
@@ -66,8 +68,7 @@ const AdminOrdersPage = async (props: {
               <TableHead>DATE</TableHead>
               <TableHead>BUYER</TableHead>
               <TableHead className="text-right">TOTAL</TableHead>
-              <TableHead className="text-center">PAID</TableHead>
-              <TableHead className="text-center">DELIVERED</TableHead>
+              <TableHead className="text-center">STATUS</TableHead>
               <TableHead className="text-right">ACTIONS</TableHead>
             </TableRow>
           </TableHeader>
@@ -84,29 +85,17 @@ const AdminOrdersPage = async (props: {
                   {formatCurrency(order.totalPrice)}
                 </TableCell>
                 <TableCell className="text-center">
-                  {order.isPaid && order.paidAt ? (
-                    <Badge variant="secondary">
-                      {formatDateTime(order.paidAt).dateOnly}
-                    </Badge>
-                  ) : (
-                    <Badge variant="destructive">Not paid</Badge>
-                  )}
-                </TableCell>
-                <TableCell className="text-center">
-                  {order.isDelivered && order.deliveredAt ? (
-                    <Badge variant="secondary">
-                      {formatDateTime(order.deliveredAt).dateOnly}
-                    </Badge>
-                  ) : (
-                    <Badge variant="destructive">Not delivered</Badge>
-                  )}
+                  <OrderStatusBadge status={order.status} label={ts(order.status)} />
                 </TableCell>
                 <TableCell className="text-right">
                   <Button asChild variant="outline" size="sm">
                     <Link href={`/order/${order.id}`}>Details</Link>
                   </Button>
 
-                  <DeleteDialog id={order.id} action={deleteOrder} />
+                  {/* Orders with money attached are kept for the books */}
+                  {order.status === "CANCELLED" && !order.paidAt && (
+                    <DeleteDialog id={order.id} action={deleteOrder} />
+                  )}
                 </TableCell>
               </TableRow>
             ))}

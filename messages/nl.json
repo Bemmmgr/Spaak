@@ -163,7 +163,6 @@
     "deliveredAt": "Bezorgd op {date}",
     "notDelivered": "Niet bezorgd",
     "processing": "Bezig…",
-    "markPaid": "Markeren als betaald",
     "markDelivered": "Markeren als bezorgd",
     "paypalLoading": "PayPal wordt geladen…",
     "paypalLoadFailed": "PayPal kon niet worden geladen",
@@ -177,7 +176,33 @@
     "paymentError": "De betaling kon niet worden afgerond",
     "thanks": "Bedankt voor je bestelling",
     "processingOrder": "We verwerken je bestelling.",
-    "viewOrder": "Bestelling bekijken"
+    "viewOrder": "Bestelling bekijken",
+    "payBefore": "Betaal vóór {time}, dan blijven je artikelen voor je gereserveerd.",
+    "cancelOrder": "Bestelling annuleren",
+    "cancelTitle": "Deze bestelling annuleren?",
+    "cancelBody": "Je hebt nog niet betaald, dus er wordt niets afgeschreven. De artikelen komen weer in de verkoop.",
+    "keepOrder": "Bestelling houden",
+    "cancelling": "Bezig met annuleren…",
+    "notShipped": "Nog niet verzonden",
+    "shippedWith": "Verzonden met {carrier} op {date}",
+    "trackingCode": "Trackcode: {code}",
+    "cancelledAt": "Geannuleerd op {date}",
+    "cancelReasons": {
+      "EXPIRED": "De betaaltijd is verlopen, dus de artikelen zijn weer in de verkoop.",
+      "CUSTOMER": "Je hebt deze bestelling geannuleerd.",
+      "ADMIN": "Spaak heeft deze bestelling geannuleerd."
+    },
+    "refundPending": "Je betaling kwam binnen nadat de bestelling was geannuleerd en de artikelen zijn niet meer leverbaar. We storten het volledige bedrag terug.",
+    "markShipped": "Markeren als verzonden",
+    "carrier": "Vervoerder",
+    "trackingNumber": "Trackcode"
+  },
+  "OrderStatus": {
+    "PENDING_PAYMENT": "Wacht op betaling",
+    "PAID": "Betaald",
+    "SHIPPED": "Verzonden",
+    "DELIVERED": "Bezorgd",
+    "CANCELLED": "Geannuleerd"
   },
   "Account": {
     "profile": "Profiel",
@@ -186,14 +211,13 @@
     "orderId": "Bestelling",
     "date": "Datum",
     "total": "Totaal",
-    "paid": "Betaald",
-    "delivered": "Bezorgd",
     "actions": "Acties",
     "details": "Details",
     "email": "E-mailadres",
     "name": "Naam",
     "saving": "Opslaan…",
-    "saveProfile": "Profiel opslaan"
+    "saveProfile": "Profiel opslaan",
+    "status": "Status"
   },
   "Reviews": {
     "noReviews": "Nog geen beoordelingen",
@@ -249,7 +273,12 @@
     "paymentMismatch": "Het betaalde bedrag komt niet overeen met de bestelling",
     "orderPaid": "Je bestelling is betaald",
     "reviewSaved": "Beoordeling opgeslagen",
-    "generic": "Er ging iets mis. Probeer het opnieuw."
+    "generic": "Er ging iets mis. Probeer het opnieuw.",
+    "orderCancelled": "Je bestelling is geannuleerd",
+    "orderCannotBeCancelled": "Deze bestelling kan niet meer worden geannuleerd",
+    "orderExpired": "De betaaltijd voor deze bestelling is verlopen",
+    "orderIsCancelled": "Deze bestelling is geannuleerd",
+    "stockChanged": "{name} is net uitverkocht of bijna op. Controleer je winkelwagen."
   },
   "Validation": {
     "emailInvalid": "Vul een geldig e-mailadres in",

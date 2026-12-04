@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { Order } from "@/types";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { formatCurrency, formatDateTime, type SiteLocale } from "@/lib/utils";
 import { CURRENCY } from "@/lib/constants";
@@ -30,8 +29,10 @@ import {
 import {
   createPayPalOrder,
   approvePayPalOrder,
-  deliverOrder,
 } from "@/lib/actions/order.actions";
+import { isPaymentDue } from "@/lib/orders/status";
+import OrderStatusBadge from "@/components/shared/order-status-badge";
+import { CancelOrderButton, MarkAsDeliveredButton, ShipOrderForm } from "./order-actions";
 import { toast } from "sonner";
 import StripePayment from "./stripe-payment";
 
@@ -43,34 +44,6 @@ const PrintLoadingState = () => {
   if (isRejected) return t("paypalLoadFailed");
 
   return null;
-};
-
-const MarkAsDeliveredButton = ({ orderId }: { orderId: string }) => {
-  const router = useRouter();
-  const t = useTranslations("Order");
-  const [isPending, startTransition] = useTransition();
-
-  return (
-    <Button
-      type="button"
-      disabled={isPending}
-      onClick={() =>
-        startTransition(async () => {
-          const response = await deliverOrder(orderId);
-
-          if (!response.success) {
-            toast.error(response.message);
-            return;
-          }
-
-          toast.success(response.message);
-          router.refresh();
-        })
-      }
-    >
-      {isPending ? t("processing") : t("markDelivered")}
-    </Button>
-  );
 };
 
 // order details table
@@ -88,6 +61,7 @@ const OrderDetailsTable = ({
   const router = useRouter();
   const t = useTranslations("Order");
   const tc = useTranslations("Checkout");
+  const ts = useTranslations("OrderStatus");
   const locale = useLocale() as SiteLocale;
   const money = (amount: string | number) => formatCurrency(amount, locale);
 
@@ -100,11 +74,19 @@ const OrderDetailsTable = ({
     taxPrice,
     totalPrice,
     paymentMethod,
-    isDelivered,
-    isPaid,
+    status,
+    expiresAt,
     paidAt,
+    carrier,
+    trackingNumber,
+    shippedAt,
     deliveredAt,
+    cancelledAt,
+    cancelReason,
   } = order;
+  const when = (date: Date | string) => formatDateTime(date, locale).dateTime;
+  const canPay = isPaymentDue(order);
+  const isShipped = status === "SHIPPED" || status === "DELIVERED";
 
   const handleCreatePayPalOrder = async () => {
     const response = await createPayPalOrder(order.id);
@@ -136,7 +118,10 @@ const OrderDetailsTable = ({
 
   return (
     <>
-      <h1 className="py-4 text-2xl">{t("heading", { id: order.orderNumber })}</h1>
+      <div className="flex flex-wrap items-center gap-3 py-4">
+        <h1 className="text-2xl">{t("heading", { id: order.orderNumber })}</h1>
+        <OrderStatusBadge status={status} label={ts(status)} />
+      </div>
 
       <div className="grid gap-5 md:grid-cols-3">
         <div className="space-y-4 md:col-span-2">
@@ -145,12 +130,25 @@ const OrderDetailsTable = ({
               <h2 className="text-xl">{tc("paymentTitle")}</h2>
               <p className="text-sm">{tc.has(`methods.${paymentMethod}`) ? tc(`methods.${paymentMethod}`) : paymentMethod}</p>
 
-              {isPaid ? (
-                <Badge variant="secondary">
-                  {t("paidAt", { date: formatDateTime(paidAt!, locale).dateTime })}
-                </Badge>
-              ) : (
-                <Badge variant="destructive">{t("notPaid")}</Badge>
+              {paidAt && (
+                <Badge variant="secondary">{t("paidAt", { date: when(paidAt) })}</Badge>
+              )}
+              {canPay && expiresAt && (
+                <>
+                  <Badge variant="destructive">{t("notPaid")}</Badge>
+                  <p className="text-sm text-muted-foreground">
+                    {t("payBefore", { time: formatDateTime(expiresAt, locale).timeOnly })}
+                  </p>
+                </>
+              )}
+              {status === "CANCELLED" && (
+                <div className="space-y-2 text-sm">
+                  {cancelledAt && <Badge variant="outline">{t("cancelledAt", { date: when(cancelledAt) })}</Badge>}
+                  {cancelReason && t.has(`cancelReasons.${cancelReason}`) && (
+                    <p className="text-muted-foreground">{t(`cancelReasons.${cancelReason}`)}</p>
+                  )}
+                  {paidAt && <p>{t("refundPending")}</p>}
+                </div>
               )}
             </CardContent>
           </Card>
@@ -167,12 +165,16 @@ const OrderDetailsTable = ({
                 </p>
               </div>
 
-              {isDelivered ? (
-                <Badge variant="secondary">
-                  {t("deliveredAt", { date: formatDateTime(deliveredAt!, locale).dateTime })}
-                </Badge>
+              {isShipped && shippedAt && (
+                <div className="space-y-1 text-sm">
+                  <p>{t("shippedWith", { carrier: carrier ?? "", date: when(shippedAt) })}</p>
+                  {trackingNumber && <p className="font-mono">{t("trackingCode", { code: trackingNumber })}</p>}
+                </div>
+              )}
+              {status === "DELIVERED" && deliveredAt ? (
+                <Badge variant="secondary">{t("deliveredAt", { date: when(deliveredAt) })}</Badge>
               ) : (
-                <Badge variant="destructive">{t("notDelivered")}</Badge>
+                status !== "CANCELLED" && !isShipped && <Badge variant="outline">{t("notShipped")}</Badge>
               )}
             </CardContent>
           </Card>
@@ -246,7 +248,7 @@ const OrderDetailsTable = ({
               </div>
 
               {/* paypal payment */}
-              {!isPaid && paymentMethod === "PayPal" && (
+              {canPay && paymentMethod === "PayPal" && (
                 <div>
                   <PayPalScriptProvider
                     options={{
@@ -270,7 +272,7 @@ const OrderDetailsTable = ({
               )}
 
               {/* Stripe Payment */}
-              {!isPaid && paymentMethod === "Stripe" && stripeClientSecret && (
+              {canPay && paymentMethod === "Stripe" && stripeClientSecret && (
                 <StripePayment
                   priceInCents={Number(order.totalPrice) * 100}
                   orderId={order.id}
@@ -278,9 +280,10 @@ const OrderDetailsTable = ({
                 />
               )}
 
-              {isAdmin && isPaid && !isDelivered && (
-                <MarkAsDeliveredButton orderId={order.id} />
-              )}
+              {canPay && <CancelOrderButton orderId={order.id} />}
+
+              {isAdmin && status === "PAID" && <ShipOrderForm orderId={order.id} />}
+              {isAdmin && status === "SHIPPED" && <MarkAsDeliveredButton orderId={order.id} />}
             </CardContent>
           </Card>
         </div>

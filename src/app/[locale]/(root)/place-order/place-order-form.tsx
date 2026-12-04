@@ -24,8 +24,9 @@ const PlaceOrderButton = ({ isPending }: { isPending: boolean }) => {
   );
 };
 
-// place order form
-const PlaceOrderForm = () => {
+// place order form. The checkout key is made when the page renders, so a
+// repeated submit of this page finds the order it already placed.
+const PlaceOrderForm = ({ checkoutKey }: { checkoutKey: string }) => {
   const router = useRouter();
   const t = useTranslations("Checkout");
   const [isPending, startTransition] = useTransition();
@@ -34,7 +35,7 @@ const PlaceOrderForm = () => {
     event.preventDefault();
 
     startTransition(async () => {
-      const response = await createOrder();
+      const response = await createOrder({ checkoutKey });
 
       if (!response.success) {
         toast.error(response.message || t("placeOrderFailed"));

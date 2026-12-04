@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/table";
 import Image from "next/image";
 import PlaceOrderForm from "./place-order-form";
+import { randomUUID } from "node:crypto";
 
 // place order page
 export async function generateMetadata() {
@@ -148,7 +149,7 @@ const PlaceOrderPage = async () => {
                 </div>
               </div>
 
-              <PlaceOrderForm />
+              <PlaceOrderForm checkoutKey={randomUUID()} />
             </CardContent>
           </Card>
         </div>

@@ -17,6 +17,12 @@ export const SHIPPING_PRICE = 3.5;
 /** Orders from this amount ship free */
 export const FREE_SHIPPING_MIN_PRICE = 30;
 
+// An unpaid order holds its stock this long, then is cancelled
+export const PAYMENT_WINDOW_MINUTES = 30;
+
+// Parcel carriers an admin can choose when shipping an order
+export const CARRIERS = ["PostNL", "DHL", "DPD", "UPS", "GLS"] as const;
+
 export const signInDefaultValue = {
   email: "",
   password: "",

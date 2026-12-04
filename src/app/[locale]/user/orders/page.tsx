@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { Metadata } from "next";
 import { listMyOrders } from "@/lib/data/orders";
 import { formatCurrency, formatDateTime, type SiteLocale } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
+import OrderStatusBadge from "@/components/shared/order-status-badge";
 import { Button } from "@/components/ui/button";
 import Pagination from "@/components/shared/pagination";
 import {
@@ -30,7 +30,7 @@ const OrdersPage = async (props: {
     page: currentPage,
   });
   const t = await getTranslations("Account");
-  const to = await getTranslations("Order");
+  const ts = await getTranslations("OrderStatus");
   const locale = (await getLocale()) as SiteLocale;
 
   return (
@@ -48,8 +48,7 @@ const OrdersPage = async (props: {
               <TableHead>{t("orderId")}</TableHead>
               <TableHead>{t("date")}</TableHead>
               <TableHead className="text-right">{t("total")}</TableHead>
-              <TableHead className="text-center">{t("paid")}</TableHead>
-              <TableHead className="text-center">{t("delivered")}</TableHead>
+              <TableHead className="text-center">{t("status")}</TableHead>
               <TableHead className="text-right"><span className="sr-only">{t("actions")}</span></TableHead>
             </TableRow>
           </TableHeader>
@@ -65,22 +64,7 @@ const OrdersPage = async (props: {
                   {formatCurrency(order.totalPrice, locale)}
                 </TableCell>
                 <TableCell className="text-center">
-                  {order.isPaid && order.paidAt ? (
-                    <Badge variant="secondary">
-                      {formatDateTime(order.paidAt, locale).dateOnly}
-                    </Badge>
-                  ) : (
-                    <Badge variant="destructive">{to("notPaid")}</Badge>
-                  )}
-                </TableCell>
-                <TableCell className="text-center">
-                  {order.isDelivered && order.deliveredAt ? (
-                    <Badge variant="secondary">
-                      {formatDateTime(order.deliveredAt, locale).dateOnly}
-                    </Badge>
-                  ) : (
-                    <Badge variant="destructive">{to("notDelivered")}</Badge>
-                  )}
+                  <OrderStatusBadge status={order.status} label={ts(order.status)} />
                 </TableCell>
                 <TableCell className="text-right">
                   <Button asChild variant="outline" size="sm">

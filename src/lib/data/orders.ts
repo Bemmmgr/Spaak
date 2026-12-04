@@ -4,9 +4,13 @@ import { Prisma } from "@/generated/prisma/client";
 import { PAGE_SIZE } from "@/lib/constants";
 import { converToPlainObject } from "@/lib/utils";
 import { getSessionUser, requireAdminUser, requireUser } from "@/lib/auth-guard";
+import { expireUnpaidOrders } from "@/lib/orders/lifecycle";
+import { PAID_STATUSES } from "@/lib/orders/status";
 
 // Order reads for Server Components (not Server Actions, so not callable from
-// the browser). Each checks who is asking.
+// the browser). Each checks who is asking, then cancels any unpaid orders in
+// view whose payment window has passed, so a page never shows a stale
+// "awaiting payment".
 
 /**
  * An order for its owner or an admin. Anyone else gets null, the same answer
@@ -15,6 +19,8 @@ import { getSessionUser, requireAdminUser, requireUser } from "@/lib/auth-guard"
 export async function getOrderForViewer(orderId: string) {
   const viewer = await getSessionUser();
   if (!viewer) return null;
+
+  await expireUnpaidOrders({ id: orderId });
 
   const order = await prisma.order.findFirst({
     where: { id: orderId },
@@ -38,6 +44,8 @@ export async function listMyOrders({
   page: number;
 }) {
   const { id: userId } = await requireUser();
+
+  await expireUnpaidOrders({ userId });
 
   const data = await prisma.order.findMany({
     where: { userId },
@@ -71,9 +79,9 @@ export async function getOrderSummary() {
   const usersCount = await prisma.user.count();
 
   // calculate total sales
-  // Sales count paid orders only; unpaid orders are not revenue
+  // Sales count paid orders only (PAID_STATUSES); unpaid and cancelled orders are not revenue
   const totalSales = await prisma.order.aggregate({
-    where: { isPaid: true },
+    where: { status: { in: [...PAID_STATUSES] } },
     _sum: { totalPrice: true },
   });
 
@@ -85,7 +93,7 @@ export async function getOrderSummary() {
   ] */
   const salesDataRaw = await prisma.$queryRaw<
     Array<{ month: string; totalSales: Prisma.Decimal }>
-  >`SELECT to_char("paidAt", 'MM/YY') as "month", sum("totalPrice") as "totalSales" FROM "Order" WHERE "isPaid" = true GROUP BY to_char("paidAt", 'MM/YY') ORDER BY min("paidAt")`;
+  >`SELECT to_char("paidAt", 'MM/YY') as "month", sum("totalPrice") as "totalSales" FROM "Order" WHERE "status" IN ('PAID', 'SHIPPED', 'DELIVERED') GROUP BY to_char("paidAt", 'MM/YY') ORDER BY min("paidAt")`;
 
   const salesData: SalesDataType = salesDataRaw.map((entry) => ({
     month: entry.month,
@@ -125,6 +133,8 @@ export async function listOrdersForAdmin({
 }) {
   await requireAdminUser();
 
+  await expireUnpaidOrders();
+
   const isUuid =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
       query,
@@ -135,11 +145,10 @@ export async function listOrdersForAdmin({
       ? isUuid
         ? { id: query }
         : {
-            user: {
-              is: {
-                name: { contains: query, mode: "insensitive" },
-              },
-            },
+            OR: [
+              { orderNumber: { contains: query.trim(), mode: "insensitive" } },
+              { user: { is: { name: { contains: query, mode: "insensitive" } } } },
+            ],
           }
       : {};
 

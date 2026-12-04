@@ -16,7 +16,7 @@ jest.mock("bcrypt-ts-edge", () => ({ hashSync: jest.fn(), compareSync: jest.fn()
 
 import { deleteUser, updateProfile, updateUser, updateUserAddress } from "@/lib/actions/user.actions";
 import { createProduct, deleteProduct, updateProduct } from "@/lib/actions/product.actions";
-import { createPayPalOrder, deleteOrder, deliverOrder } from "@/lib/actions/order.actions";
+import { createPayPalOrder, deleteOrder, deliverOrder, shipOrder } from "@/lib/actions/order.actions";
 import { getOrderForViewer, getOrderSummary, listOrdersForAdmin } from "@/lib/data/orders";
 import { getUserForAdmin, listUsersForAdmin } from "@/lib/data/users";
 
@@ -75,6 +75,7 @@ describe("admin actions refuse everyone else", () => {
     ["delete a product", () => deleteProduct("p1")],
     ["delete an order", () => deleteOrder("o1")],
     ["mark an order delivered", () => deliverOrder("o1")],
+    ["ship an order", () => shipOrder("o1", { carrier: "PostNL", trackingNumber: "3SABCD1234567" })],
   ];
 
   test.each(attempts)("a customer cannot %s", async (_, attempt) => {
@@ -83,7 +84,9 @@ describe("admin actions refuse everyone else", () => {
     expect(result.success).toBe(false);
     for (const model of [db.user, db.product, db.order]) {
       expect(model.update).not.toHaveBeenCalled();
+      expect(model.updateMany).not.toHaveBeenCalled();
       expect(model.delete).not.toHaveBeenCalled();
+      expect(model.deleteMany).not.toHaveBeenCalled();
       expect(model.create).not.toHaveBeenCalled();
     }
   });
@@ -91,7 +94,8 @@ describe("admin actions refuse everyone else", () => {
   test.each(attempts)("an anonymous visitor cannot %s", async (_, attempt) => {
     expect((await attempt()).success).toBe(false);
     expect(db.user.delete).not.toHaveBeenCalled();
-    expect(db.order.delete).not.toHaveBeenCalled();
+    expect(db.order.deleteMany).not.toHaveBeenCalled();
+    expect(db.order.updateMany).not.toHaveBeenCalled();
   });
 });
 
@@ -205,8 +209,11 @@ describe("sales summary", () => {
 
     await getOrderSummary();
 
-    expect(db.order.aggregate).toHaveBeenCalledWith({ where: { isPaid: true }, _sum: { totalPrice: true } });
+    expect(db.order.aggregate).toHaveBeenCalledWith({
+      where: { status: { in: ["PAID", "SHIPPED", "DELIVERED"] } },
+      _sum: { totalPrice: true },
+    });
     const sql = (db.$queryRaw.mock.calls[0][0] as string[]).join("?");
-    expect(sql).toContain('WHERE "isPaid" = true');
+    expect(sql).toContain(`WHERE "status" IN ('PAID', 'SHIPPED', 'DELIVERED')`);
   });
 });

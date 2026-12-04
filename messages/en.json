@@ -163,7 +163,6 @@
     "deliveredAt": "Delivered on {date}",
     "notDelivered": "Not delivered",
     "processing": "Processing…",
-    "markPaid": "Mark as paid",
     "markDelivered": "Mark as delivered",
     "paypalLoading": "Loading PayPal…",
     "paypalLoadFailed": "PayPal could not be loaded",
@@ -177,7 +176,33 @@
     "paymentError": "The payment could not be completed",
     "thanks": "Thank you for your order",
     "processingOrder": "We are processing your order.",
-    "viewOrder": "View order"
+    "viewOrder": "View order",
+    "payBefore": "Pay before {time} to keep your items reserved.",
+    "cancelOrder": "Cancel order",
+    "cancelTitle": "Cancel this order?",
+    "cancelBody": "You have not paid yet, so nothing is charged. The items go back on sale.",
+    "keepOrder": "Keep order",
+    "cancelling": "Cancelling…",
+    "notShipped": "Not shipped yet",
+    "shippedWith": "Shipped with {carrier} on {date}",
+    "trackingCode": "Tracking code: {code}",
+    "cancelledAt": "Cancelled on {date}",
+    "cancelReasons": {
+      "EXPIRED": "The payment time ran out, so the items went back on sale.",
+      "CUSTOMER": "You cancelled this order.",
+      "ADMIN": "Spaak cancelled this order."
+    },
+    "refundPending": "Your payment arrived after the order was cancelled and the items are no longer available. We will refund the full amount.",
+    "markShipped": "Mark as shipped",
+    "carrier": "Carrier",
+    "trackingNumber": "Tracking number"
+  },
+  "OrderStatus": {
+    "PENDING_PAYMENT": "Awaiting payment",
+    "PAID": "Paid",
+    "SHIPPED": "Shipped",
+    "DELIVERED": "Delivered",
+    "CANCELLED": "Cancelled"
   },
   "Account": {
     "profile": "Profile",
@@ -186,14 +211,13 @@
     "orderId": "Order",
     "date": "Date",
     "total": "Total",
-    "paid": "Paid",
-    "delivered": "Delivered",
     "actions": "Actions",
     "details": "Details",
     "email": "Email",
     "name": "Name",
     "saving": "Saving…",
-    "saveProfile": "Save profile"
+    "saveProfile": "Save profile",
+    "status": "Status"
   },
   "Reviews": {
     "noReviews": "No reviews yet",
@@ -249,7 +273,12 @@
     "paymentMismatch": "The amount paid does not match the order",
     "orderPaid": "Your order has been paid",
     "reviewSaved": "Review saved",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "orderCancelled": "Your order has been cancelled",
+    "orderCannotBeCancelled": "This order can no longer be cancelled",
+    "orderExpired": "The payment time for this order has run out",
+    "orderIsCancelled": "This order has been cancelled",
+    "stockChanged": "{name} has just sold out or run low. Please check your cart."
   },
   "Validation": {
     "emailInvalid": "Enter a valid email address",

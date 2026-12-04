@@ -39,11 +39,15 @@ const tyre = {
   stock: 1,
   product: { name: "Marathon Plus", slug: "marathon-plus", images: [], price: "39.95" },
 };
+const inHalfAnHour = () => new Date(Date.now() + 30 * 60_000);
 const order = {
   id: "o1",
+  orderNumber: "SPK-7KQ4M2XD",
   userId: "user-1",
   totalPrice: "32.94",
-  isPaid: false,
+  status: "PENDING_PAYMENT",
+  expiresAt: inHalfAnHour(),
+  paidAt: null,
   paymentResult: { id: "PAYPAL-1", status: "CREATED", email_address: "", pricePaid: "0" },
   orderItems: [{ productId: "p1", variantId: "v1", sku: "AXA-RL", qty: 2 }],
 };
@@ -130,17 +134,21 @@ describe("the browser cannot set prices", () => {
 
   test("an order is priced from the catalogue, not from the stored cart", async () => {
     setSession({ id: "user-1" });
+    const storedItems = [{ productId: "p1", variantId: "v1", name: "Rear light", variant: "", slug: "rear-light", image: "/x.jpg", price: "0.01", quantity: 2 }];
     db.cart.findFirst.mockImplementation(async (args: unknown) => {
       const where = (args as { where: { userId?: string | null } }).where;
       return where.userId === "user-1"
-        ? { id: "c1", userId: "user-1", items: [{ productId: "p1", variantId: "v1", name: "Rear light", variant: "", slug: "rear-light", image: "/x.jpg", price: "0.01", quantity: 2 }], itemsPrice: "0.02", shippingPrice: "0", taxPrice: "0", totalPrice: "0.02" }
+        ? { id: "c1", userId: "user-1", items: storedItems, itemsPrice: "0.02", shippingPrice: "0", taxPrice: "0", totalPrice: "0.02" }
         : null;
     });
+    db.cart.findUnique.mockResolvedValue({ items: storedItems });
+    db.order.findFirst.mockResolvedValue(null);
     db.user.findUnique.mockResolvedValue({ id: "user-1", address: { fullName: "Anna Jansen", streetAddress: "Kade 1", city: "Leiden", postalCode: "2311AA", country: "NL" }, paymentMethod: "Stripe" });
     db.productVariant.findMany.mockResolvedValue([light]);
+    db.productVariant.updateMany.mockResolvedValue({ count: 1 });
     db.order.create.mockResolvedValue({ id: "o9" });
 
-    const result = await createOrder();
+    const result = await createOrder({ checkoutKey: "6f1c2a8e-4b7d-4e2a-9c3f-1a2b3c4d5e6f" });
 
     expect(result).toMatchObject({ success: true, redirectTo: "/order/o9" });
     const data = (db.order.create.mock.calls[0][0] as { data: { itemsPrice: string; totalPrice: string } }).data;
@@ -158,10 +166,16 @@ describe("marking an order paid", () => {
     db.productVariant.updateMany.mockResolvedValue({ count: 1 });
   });
 
-  test("a matching payment marks the order paid, takes stock and sends one receipt", async () => {
+  test("a matching payment moves the order to PAID, logs it and sends one receipt", async () => {
     await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32.94", currency: "eur" } })).resolves.toBe("paid");
-    expect(db.order.updateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "o1", isPaid: false } }));
-    expect(db.productVariant.updateMany).toHaveBeenCalledWith({ where: { id: "v1", stock: { gte: 2 } }, data: { stock: { decrement: 2 } } });
+    expect(db.order.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "o1", status: "PENDING_PAYMENT" }, data: expect.objectContaining({ status: "PAID" }) }),
+    );
+    expect(db.orderEvent.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ orderId: "o1", fromStatus: "PENDING_PAYMENT", toStatus: "PAID", actor: "payment" }),
+    });
+    // Stock was taken when the order was placed
+    expect(db.productVariant.updateMany).not.toHaveBeenCalled();
     expect(sendPurchaseReceipt).toHaveBeenCalledTimes(1);
   });
 
@@ -169,20 +183,41 @@ describe("marking an order paid", () => {
     await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32", currency: "EUR" } })).rejects.toBeInstanceOf(PaymentMismatchError);
     await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32.94", currency: "USD" } })).rejects.toThrow("Payment currency USD does not match EUR");
     expect(db.order.updateMany).not.toHaveBeenCalled();
-    expect(db.productVariant.updateMany).not.toHaveBeenCalled();
   });
 
   test("a repeated confirmation changes nothing and sends no second receipt", async () => {
+    db.order.findFirst.mockResolvedValue({ ...order, status: "PAID" });
     db.order.updateMany.mockResolvedValue({ count: 0 });
     await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32.94", currency: "EUR" } })).resolves.toBe("already-paid");
-    expect(db.productVariant.updateMany).not.toHaveBeenCalled();
+    expect(db.orderEvent.create).not.toHaveBeenCalled();
     expect(sendPurchaseReceipt).not.toHaveBeenCalled();
   });
 
-  test("stock never goes below zero", async () => {
-    db.productVariant.updateMany.mockResolvedValueOnce({ count: 0 }).mockResolvedValueOnce({ count: 1 });
-    await expect(updateOrderToPaid({ orderId: "o1" })).resolves.toBe("paid");
-    expect(db.productVariant.updateMany).toHaveBeenLastCalledWith({ where: { id: "v1" }, data: { stock: 0 } });
+  test("a late payment on a cancelled order takes the stock again and fulfils it", async () => {
+    db.order.findFirst.mockResolvedValue({ ...order, status: "CANCELLED" });
+    db.order.updateMany.mockResolvedValueOnce({ count: 0 }).mockResolvedValueOnce({ count: 1 });
+
+    await expect(updateOrderToPaid({ orderId: "o1" })).resolves.toBe("paid-after-cancel");
+    expect(db.order.updateMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({ where: { paidAt: null, id: "o1", status: "CANCELLED" }, data: expect.objectContaining({ status: "PAID", cancelledAt: null }) }),
+    );
+    expect(db.productVariant.updateMany).toHaveBeenCalledWith({ where: { id: "v1", stock: { gte: 2 } }, data: { stock: { decrement: 2 } } });
+    expect(sendPurchaseReceipt).toHaveBeenCalledTimes(1);
+  });
+
+  test("a late payment without stock keeps the order cancelled and records it for a refund", async () => {
+    db.order.findFirst.mockResolvedValue({ ...order, status: "CANCELLED" });
+    db.order.updateMany.mockResolvedValueOnce({ count: 0 }).mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 1 });
+    db.productVariant.updateMany.mockResolvedValue({ count: 0 });
+
+    await expect(updateOrderToPaid({ orderId: "o1" })).resolves.toBe("refund-needed");
+    expect(db.order.updateMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({ where: { id: "o1", status: "CANCELLED", paidAt: null } }),
+    );
+    expect(db.orderEvent.create).toHaveBeenLastCalledWith({
+      data: expect.objectContaining({ fromStatus: "CANCELLED", toStatus: "CANCELLED", note: expect.stringContaining("refund needed") }),
+    });
+    expect(sendPurchaseReceipt).not.toHaveBeenCalled();
   });
 });
 

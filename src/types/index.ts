@@ -9,6 +9,7 @@ import {
   paymentresultSchema,
   insertReviewSchema,
 } from "@/lib/validators";
+import type { OrderStatus } from "@/lib/orders/status";
 
 // What the admin product form sends
 export type ProductInput = z.infer<typeof insetProductsSchema>;
@@ -76,10 +77,15 @@ export type OrderItem = Omit<
 export type Order = z.infer<typeof insertOrderSchema> & {
   id: string;
   createdAt: Date;
-  isPaid: boolean;
+  status: OrderStatus;
+  expiresAt: Date | null;
   paidAt: Date | null;
-  isDelivered: boolean;
+  carrier: string | null;
+  trackingNumber: string | null;
+  shippedAt: Date | null;
   deliveredAt: Date | null;
+  cancelledAt: Date | null;
+  cancelReason: string | null;
   orderItems: OrderItem[];
   user: {
     name: string;

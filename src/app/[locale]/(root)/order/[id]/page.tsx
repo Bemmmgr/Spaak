@@ -7,6 +7,7 @@ import { getOrderForViewer } from "@/lib/data/orders";
 import OrderDetailsTable from "./order-details-table";
 import Stripe from "stripe";
 import { CURRENCY } from "@/lib/constants";
+import { isPaymentDue } from "@/lib/orders/status";
 
 // order page
 export async function generateMetadata() {
@@ -24,14 +25,14 @@ const OrderDetailsPage = async (props: {
   const order = await getOrderForViewer(id);
   if (!order) notFound();
 
-  // update order buttons(COD)
   const session = await auth();
 
   // order form payment intent
   let client_secret: string | null = null;
 
-  // check if not paid and using stripe
-  if (order.paymentMethod === "Stripe" && !order.isPaid) {
+  // Only while the order can still be paid. A new PaymentIntent per view is
+  // replaced by one stored on the order with the Stripe Payment Element.
+  if (order.paymentMethod === "Stripe" && isPaymentDue(order)) {
     const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
 
     if (!stripeSecretKey) {

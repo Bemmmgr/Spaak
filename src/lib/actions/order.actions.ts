@@ -6,31 +6,63 @@ import { ShopperError } from "@/lib/i18n/messages";
 import { formatError } from "../utils";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { getMyCart } from "./cart.actions";
-import { insertOrderSchema } from "../validators";
+import { checkoutKeySchema, insertOrderSchema, shipOrderSchema } from "../validators";
 import { prisma } from "@/db/prisma";
-import { PaymentResult } from "@/types";
+import { CartItem, PaymentResult } from "@/types";
 import { calcPrice, priceCartItems } from "../pricing";
 import { paypal } from "../paypal";
 import { revalidatePath } from "next/cache";
 import { requireAdminUser, requireUser } from "../auth-guard";
-import { isOrderNumberClash, newOrderNumber } from "../order-number";
+import { isOrderNumberClash, isUniqueClash, newOrderNumber } from "../order-number";
 import { updateOrderToPaid } from "../payments/mark-order-paid";
+import { PAYMENT_WINDOW_MINUTES } from "../constants";
+import { paymentDeadline, type OrderStatus } from "../orders/status";
+import {
+  cancelUnpaidOrder,
+  expireUnpaidOrders,
+  reserveStock,
+  StockShortError,
+  transitionOrder,
+} from "../orders/lifecycle";
 
-/** The order, if it belongs to the signed-in user and is still unpaid. */
+/** The order, if it belongs to the signed-in user and can still be paid. */
 async function getOwnUnpaidOrder(orderId: string) {
   const { id: userId } = await requireUser();
   const order = await prisma.order.findFirst({ where: { id: orderId, userId } });
   if (!order) throw new ShopperError("orderNotFound", "Order not found");
-  if (order.isPaid) throw new ShopperError("orderAlreadyPaid", "Order is already paid");
+  if (order.status === "CANCELLED") throw new ShopperError("orderIsCancelled", "This order has been cancelled");
+  if (order.status !== "PENDING_PAYMENT") throw new ShopperError("orderAlreadyPaid", "Order is already paid");
+  if (order.expiresAt && order.expiresAt <= new Date()) {
+    await cancelUnpaidOrder(order.id, { actor: "system", reason: "EXPIRED", onlyIfExpired: true });
+    throw new ShopperError("orderExpired", "The payment time for this order has run out");
+  }
   return order;
 }
 
-// create order action
-// create order & create order items
-export async function createOrder() {
+// Place an order from the cart.
+//
+// The cart row is locked for the whole transaction, so two checkouts of the
+// same cart run one after the other: the second finds the order the first
+// made (same checkout key) or an empty cart. Inside the lock the cart is
+// priced from the catalogue, its stock is taken, the order is written and the
+// cart is emptied, all or nothing.
+type CheckoutResult = { success: boolean; message: string; redirectTo?: string };
+
+export async function createOrder(input: { checkoutKey: string }): Promise<CheckoutResult> {
   const m = await shopperMessages();
   try {
     const { id: userId } = await requireUser();
+    const checkoutKey = checkoutKeySchema.parse(input?.checkoutKey);
+
+    const orderFor = (order: { id: string }) => ({
+      success: true,
+      message: m.t("orderCreated"),
+      redirectTo: `/order/${order.id}`,
+    });
+
+    // A repeated submit of the same checkout gets the order it already made
+    const existing = await prisma.order.findFirst({ where: { checkoutKey, userId }, select: { id: true } });
+    if (existing) return orderFor(existing);
 
     const cart = await getMyCart();
     const user = await prisma.user.findUnique({
@@ -63,79 +95,133 @@ export async function createOrder() {
       };
     }
 
-    // Price the order from the catalogue, not from the stored cart amounts
-    const variants = await prisma.productVariant.findMany({
-      where: { id: { in: cart.items.map((item) => item.variantId) } },
-      include: { product: { select: { name: true, slug: true, images: true, price: true, vatRate: true } } },
-    });
-    const items = priceCartItems(cart.items, variants);
+    // Give back stock held by unpaid orders that ran out of time first
+    await expireUnpaidOrders();
 
-    const totals = calcPrice(items);
+    const placeOrder = (orderNumber: string) =>
+      prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT 1 FROM "Cart" WHERE "id" = ${cart.id} FOR UPDATE`;
 
-    // Order, order lines and emptying the cart succeed or fail together. A
-    // clash on the random order number (very unlikely) retries with a new one.
-    const placeOrder = (orderNumber: string) => prisma.$transaction(async (tx) => {
-      const order = insertOrderSchema.parse({
-        orderNumber,
-        userId: user.id,
-        shippingAddress: user.address,
-        paymentMethod: user.paymentMethod,
-        ...totals,
-      });
-      const insertedOrder = await tx.order.create({ data: order });
+        // Another request with this key may have finished while we waited
+        const placed = await tx.order.findFirst({ where: { checkoutKey, userId }, select: { id: true } });
+        if (placed) return placed.id;
 
-      //   create orderItems from cart items
-      for (const item of items) {
-        await tx.orderItem.create({
+        const locked = await tx.cart.findUnique({ where: { id: cart.id }, select: { items: true } });
+        const cartItems = (locked?.items ?? []) as CartItem[];
+        if (cartItems.length === 0) throw new ShopperError("cartEmpty", "Your cart is empty");
+
+        // Price the order from the catalogue, not from the stored cart amounts
+        const variants = await tx.productVariant.findMany({
+          where: { id: { in: cartItems.map((item) => item.variantId) } },
+          include: { product: { select: { name: true, slug: true, images: true, price: true, vatRate: true } } },
+        });
+        const items = priceCartItems(cartItems, variants);
+        const totals = calcPrice(items);
+
+        try {
+          await reserveStock(tx, items.map((item) => ({ variantId: item.variantId, qty: item.quantity })));
+        } catch (error) {
+          if (!(error instanceof StockShortError)) throw error;
+          const name = items.find((item) => item.variantId === error.variantId)?.name ?? "";
+          throw new ShopperError("stockChanged", `${name} has just sold out or run low. Please check your cart.`, { name });
+        }
+
+        const order = insertOrderSchema.parse({
+          orderNumber,
+          userId: user.id,
+          shippingAddress: user.address,
+          paymentMethod: user.paymentMethod,
+          ...totals,
+        });
+        const insertedOrder = await tx.order.create({
+          data: { ...order, checkoutKey, expiresAt: paymentDeadline(PAYMENT_WINDOW_MINUTES) },
+        });
+
+        for (const item of items) {
+          await tx.orderItem.create({
+            data: {
+              orderId: insertedOrder.id,
+              productId: item.productId,
+              variantId: item.variantId,
+              variant: item.variant,
+              sku: variants.find((v) => v.id === item.variantId)?.sku ?? "",
+              qty: item.quantity,
+              price: item.price,
+              vatRate: item.vatRate,
+              name: item.name,
+              slug: item.slug,
+              image: item.image,
+            },
+          });
+        }
+
+        await tx.orderEvent.create({
+          data: { orderId: insertedOrder.id, fromStatus: null, toStatus: "PENDING_PAYMENT", actor: "customer" },
+        });
+
+        await tx.cart.update({
+          where: { id: cart.id },
           data: {
-            orderId: insertedOrder.id,
-            productId: item.productId,
-            variantId: item.variantId,
-            variant: item.variant,
-            sku: variants.find((v) => v.id === item.variantId)?.sku ?? "",
-            qty: item.quantity,
-            price: item.price,
-            vatRate: item.vatRate,
-            name: item.name,
-            slug: item.slug,
-            image: item.image,
+            items: [],
+            totalPrice: 0,
+            taxPrice: 0,
+            shippingPrice: 0,
+            itemsPrice: 0,
           },
         });
-      }
 
-      //  create order - then clear cart
-      await tx.cart.update({
-        where: { id: cart.id },
-        data: {
-          items: [],
-          totalPrice: 0,
-          taxPrice: 0,
-          shippingPrice: 0,
-          itemsPrice: 0,
-        },
+        return insertedOrder.id;
       });
 
-      return insertedOrder.id;
-    });
-
+    // A clash on the random order number (very unlikely) retries with a new
+    // one; a clash on the checkout key means the same checkout already won.
     let insertedOrderId: string | undefined;
     for (let attempt = 0; attempt < 3 && !insertedOrderId; attempt++) {
       try {
         insertedOrderId = await placeOrder(newOrderNumber());
       } catch (error) {
+        if (isUniqueClash(error, "checkoutKey")) {
+          const winner = await prisma.order.findFirst({ where: { checkoutKey, userId }, select: { id: true } });
+          if (winner) return orderFor(winner);
+        }
         if (!isOrderNumberClash(error) || attempt === 2) throw error;
       }
     }
 
     if (!insertedOrderId) throw new ShopperError("orderFailed", "Order not created");
 
-    return {
-      success: true,
-      message: m.t("orderCreated"),
-      redirectTo: `/order/${insertedOrderId}`,
-    };
+    return orderFor({ id: insertedOrderId });
   } catch (error) {
     if (isRedirectError(error)) throw error;
+    return { success: false, message: m.error(error) };
+  }
+}
+
+// The customer, or an admin, cancels an order that has not been paid. Its
+// stock goes back on sale.
+export async function cancelOrder(orderId: string) {
+  const m = await shopperMessages();
+  try {
+    const viewer = await requireUser();
+    const isAdmin = viewer.role === "admin";
+
+    const order = await prisma.order.findFirst({
+      where: isAdmin ? { id: orderId } : { id: orderId, userId: viewer.id },
+      select: { id: true, status: true },
+    });
+    if (!order) throw new ShopperError("orderNotFound", "Order not found");
+
+    const cancelled =
+      order.status === "PENDING_PAYMENT" &&
+      (await cancelUnpaidOrder(order.id, {
+        actor: isAdmin ? "admin" : "customer",
+        reason: isAdmin ? "ADMIN" : "CUSTOMER",
+      }));
+    if (!cancelled) throw new ShopperError("orderCannotBeCancelled", "This order can no longer be cancelled");
+
+    revalidatePath(`/order/${orderId}`);
+    return { success: true, message: m.t("orderCancelled") };
+  } catch (error) {
     return { success: false, message: m.error(error) };
   }
 }
@@ -217,13 +303,15 @@ export async function approvePayPalOrder(
   }
 }
 
-// Delete an order
+// Delete an order. Only a cancelled order that was never paid can go; any
+// order with money attached stays for the bookkeeping record.
 export async function deleteOrder(id: string) {
   try {
     await requireAdminUser();
-    await prisma.order.delete({
-      where: { id },
+    const { count } = await prisma.order.deleteMany({
+      where: { id, status: "CANCELLED", paidAt: null },
     });
+    if (count === 0) throw new Error("Only cancelled, unpaid orders can be deleted");
 
     revalidatePath("/admin/orders");
 
@@ -236,30 +324,49 @@ export async function deleteOrder(id: string) {
   }
 }
 
-// mark a paid order as delivered
+/** An admin status change: checks the current status first for a clear message. */
+async function adminTransition(
+  orderId: string,
+  from: OrderStatus,
+  to: OrderStatus,
+  wrongStatusMessage: string,
+  data: Parameters<typeof transitionOrder>[1]["data"] = {},
+) {
+  await requireAdminUser();
+
+  const order = await prisma.order.findFirst({ where: { id: orderId }, select: { status: true } });
+  if (!order) throw new Error("Order not found");
+  if (order.status !== from) throw new Error(wrongStatusMessage);
+
+  const changed = await prisma.$transaction((tx) =>
+    transitionOrder(tx, { orderId, from, to, actor: "admin", data }),
+  );
+  if (!changed) throw new Error("The order was changed by someone else. Reload and try again.");
+
+  revalidatePath(`/order/${orderId}`);
+}
+
+// Hand a paid order to the carrier
+export async function shipOrder(orderId: string, input: { carrier: string; trackingNumber: string }) {
+  try {
+    const { carrier, trackingNumber } = shipOrderSchema.parse(input);
+    await adminTransition(orderId, "PAID", "SHIPPED", "Only a paid order can be shipped", {
+      carrier,
+      trackingNumber,
+      shippedAt: new Date(),
+    });
+    return { success: true, message: "Order has been marked as shipped" };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// Record that the carrier delivered a shipped order
 export async function deliverOrder(orderId: string) {
   try {
-    await requireAdminUser();
-
-    const order = await prisma.order.findFirst({
-      where: {
-        id: orderId,
-      },
+    await adminTransition(orderId, "SHIPPED", "DELIVERED", "Only a shipped order can be marked delivered", {
+      deliveredAt: new Date(),
     });
-
-    if (!order) throw new Error("Order not found");
-    if (!order.isPaid) throw new Error("Order is not paid");
-
-    await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        isDelivered: true,
-        deliveredAt: new Date(),
-      },
-    });
-
-    revalidatePath(`/order/${orderId}`);
-
     return { success: true, message: "Order has been marked as delivered" };
   } catch (error) {
     return { success: false, message: formatError(error) };

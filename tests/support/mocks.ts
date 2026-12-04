@@ -22,6 +22,7 @@ function model() {
     update: fn(),
     updateMany: fn(),
     delete: fn(),
+    deleteMany: fn(),
     aggregate: fn(),
   };
 }
@@ -30,6 +31,7 @@ export const db = {
   user: model(),
   order: model(),
   orderItem: model(),
+  orderEvent: model(),
   product: model(),
   productVariant: model(),
   productSpec: model(),
@@ -38,6 +40,7 @@ export const db = {
   review: model(),
   $transaction: fn(),
   $queryRaw: fn(),
+  $executeRaw: fn(),
 };
 
 export function resetDb() {
@@ -49,4 +52,6 @@ export function resetDb() {
   db.$transaction.mockImplementation(async (arg: unknown) =>
     typeof arg === "function" ? (arg as (tx: typeof db) => unknown)(db) : Promise.all(arg as unknown[]),
   );
+  // Sweeps for expired unpaid orders find none unless a test programs findMany
+  db.order.findMany.mockResolvedValue([]);
 }

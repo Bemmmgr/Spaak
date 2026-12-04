@@ -33,6 +33,8 @@ export type CategoryRef = {
   parentId: string | null;
   option1Label: string | null;
   option2Label: string | null;
+  /** Set for subcategories */
+  parent?: { slug: string; name: string } | null;
 };
 
 // A product as the catalogue reads it

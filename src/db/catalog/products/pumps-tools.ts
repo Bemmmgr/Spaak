@@ -15,7 +15,7 @@ const pumps: CatalogProduct[] = [
       nl: "Vloerpomp met grote drukmeter en een kop die past op Hollands, Frans en auto-ventiel.",
     },
     images,
-    specs: { pumpType: "Floor", valve: ["Dunlop", "Presta", "Schrader"] },
+    specs: { pumpType: "Floor", valveFit: ["Dunlop", "Presta", "Schrader"] },
     variants: [{ sku: "TOP-JBSPORT3", stock: 12 }],
   },
   {
@@ -29,7 +29,7 @@ const pumps: CatalogProduct[] = [
       nl: "Klassieke stalen vloerpomp die tientallen jaren meegaat, met vervangbare onderdelen.",
     },
     images,
-    specs: { pumpType: "Floor", valve: ["Dunlop", "Presta", "Schrader"] },
+    specs: { pumpType: "Floor", valveFit: ["Dunlop", "Presta", "Schrader"] },
     variants: [{ sku: "SKS-RENNKOMP", stock: 5 }],
   },
   {
@@ -43,7 +43,7 @@ const pumps: CatalogProduct[] = [
       nl: "Kleine aluminium handpomp om bij elke rit mee te nemen.",
     },
     images,
-    specs: { pumpType: "Mini", valve: ["Presta", "Schrader"] },
+    specs: { pumpType: "Mini", valveFit: ["Presta", "Schrader"] },
     variants: [{ sku: "LEZ-POCKETDRIVE", stock: 15 }],
   },
 ];

@@ -14,8 +14,33 @@ export const OPTION_NAMES: Record<string, string> = {
   speed: "Speed",
 };
 
+/** Spec keys used by the catalogue data, in the order filters are listed. */
+export const SPEC_NAMES: Record<string, string> = {
+  power: "Power source",
+  lux: "Light output (lux)",
+  mount: "Mounting",
+  position: "Position",
+  art: "ART rating",
+  abusLevel: "ABUS security level",
+  plugIn: "Takes a plug-in chain",
+  puncture: "Puncture protection",
+  eBike: "E-bike rating",
+  type: "Type",
+  volume: "Volume",
+  waterproof: "Weather protection",
+  material: "Material",
+  maxLoad: "Maximum load",
+  harness: "Harness",
+  maxWeight: "Maximum child weight",
+  pumpType: "Pump type",
+  valveFit: "Valves",
+  pedalType: "Pedal type",
+  brakeType: "Brake type",
+  use: "Use",
+};
+
 export function optionName(key: string | null | undefined) {
-  return key ? (OPTION_NAMES[key] ?? key) : "";
+  return key ? (OPTION_NAMES[key] ?? SPEC_NAMES[key] ?? key) : "";
 }
 
 type OptionRules = { option1Label: string | null; option2Label: string | null };

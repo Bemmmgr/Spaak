@@ -17,7 +17,7 @@ const CATEGORY_FIELDS = {
 } satisfies Prisma.CategorySelect;
 
 export const PRODUCT_INCLUDE = {
-  category: { select: CATEGORY_FIELDS },
+  category: { select: { ...CATEGORY_FIELDS, parent: { select: { slug: true, name: true } } } },
   variants: { orderBy: { position: "asc" } },
   specs: { orderBy: [{ key: "asc" }, { value: "asc" }] },
 } satisfies Prisma.ProductInclude;
@@ -116,6 +116,24 @@ export async function searchProducts({
   return { data: toProducts(rows), totalPage: Math.ceil(dataCount / limit), total: dataCount };
 }
 
+/**
+ * Every product in one category (a top-level category includes its
+ * subcategories) and/or matching a search text, for the filter engine.
+ */
+export async function listProductsInScope({ categorySlug, q }: { categorySlug?: string; q?: string }) {
+  const rows = await prisma.product.findMany({
+    where: {
+      ...(categorySlug ? inCategory(categorySlug) : {}),
+      ...(q
+        ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { brand: { contains: q, mode: "insensitive" } }] }
+        : {}),
+    },
+    include: PRODUCT_INCLUDE,
+    orderBy: { createdAt: "desc" },
+  });
+  return toProducts(rows);
+}
+
 export type CategoryNode = { id: string; slug: string; name: string; count: number; children: CategoryNode[] };
 
 /** Top-level categories with their children and product counts (a parent counts its children's products). */
@@ -137,6 +155,17 @@ export async function listCategories(): Promise<CategoryNode[]> {
   }
   for (const root of roots) root.count += root.children.reduce((sum, child) => sum + child.count, 0);
   return roots;
+}
+
+/** Resolves /category/top[/sub] to the category tree, or null when the path does not exist. */
+export async function getCategoryPath(slugs: string[]) {
+  if (slugs.length < 1 || slugs.length > 2) return null;
+  const tree = await listCategories();
+  const top = tree.find((c) => c.slug === slugs[0]);
+  if (!top) return null;
+  const sub = slugs[1] ? top.children.find((c) => c.slug === slugs[1]) : undefined;
+  if (slugs[1] && !sub) return null;
+  return { top, sub: sub ?? null, tree };
 }
 
 /** Leaf categories (the ones products belong to) with their option rules, for the admin form. */

@@ -55,6 +55,8 @@ export type Product = {
   category: CategoryRef;
   variants: ProductVariant[];
   specs: ProductSpec[];
+  /** Descriptions in other languages; English is in `description` */
+  translations?: { locale: string; description: string }[];
 };
 
 // infer types of cart

@@ -20,6 +20,7 @@ export const PRODUCT_INCLUDE = {
   category: { select: { ...CATEGORY_FIELDS, parent: { select: { slug: true, name: true } } } },
   variants: { orderBy: { position: "asc" } },
   specs: { orderBy: [{ key: "asc" }, { value: "asc" }] },
+  translations: { select: { locale: true, description: true } },
 } satisfies Prisma.ProductInclude;
 
 function toProducts(rows: unknown): Product[] {

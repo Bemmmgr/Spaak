@@ -88,3 +88,8 @@ export function priceRange(product: Pick<Product, "price" | "variants">) {
 export function totalStock(product: Pick<Product, "variants">) {
   return product.variants.reduce((sum, v) => sum + v.stock, 0);
 }
+
+/** The description in the site language, or the English one when there is no translation. */
+export function productDescription(product: Pick<Product, "description" | "translations">, locale: string) {
+  return product.translations?.find((t) => t.locale === locale)?.description ?? product.description;
+}

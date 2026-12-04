@@ -18,6 +18,7 @@ async function main() {
   await prisma.order.deleteMany();
   await prisma.cart.deleteMany();
   await prisma.review.deleteMany();
+  await prisma.productTranslation.deleteMany();
   await prisma.productSpec.deleteMany();
   await prisma.productVariant.deleteMany();
   await prisma.product.deleteMany();
@@ -56,8 +57,8 @@ async function main() {
         brand: product.brand,
         categoryId,
         price: product.price,
-        // Only English is stored until the shop is translated
         description: product.description.en,
+        translations: product.description.nl ? { create: [{ locale: "nl", description: product.description.nl }] } : undefined,
         images: product.images,
         isFeatured: product.isFeatured ?? false,
         banner: product.banner ?? null,

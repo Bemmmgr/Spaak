@@ -1,368 +1,41 @@
-import { cn } from "@/lib/utils";
-import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { listCategories, searchProducts } from "@/lib/data/catalog";
-import ProductCard from "@/components/shared/product/product-card";
-import { StarIcon } from "lucide-react";
+import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import Breadcrumbs from "@/components/shared/catalog/breadcrumbs";
+import CatalogView from "@/components/shared/catalog/catalog-view";
+import { listCategories, listProductsInScope } from "@/lib/data/catalog";
+import { hasFilters, parseFilters, queryCatalog, type SearchParams } from "@/lib/catalog-filters";
 
-const prices = [
-  {
-    name: "$1 to $50",
-    value: "1-50",
-  },
-  {
-    name: "$51 to $100",
-    value: "51-100",
-  },
-  {
-    name: "$101 to $200",
-    value: "101-200",
-  },
-  {
-    name: "$201 to $500",
-    value: "201-500",
-  },
-  {
-    name: "$501 to $1,000",
-    value: "501-1000",
-  },
-];
+type Props = { searchParams: Promise<SearchParams> };
 
-const ratings = [4, 3, 2, 1];
-
-const sortOrders = [
-  { name: "Newest", value: "newest" },
-  { name: "Price: Low to High", value: "lowest" },
-  { name: "Price: High to Low", value: "highest" },
-  { name: "Customer Rating", value: "rating" },
-];
-
-const isFilterSet = (value?: string) =>
-  Boolean(value && value !== "all" && value.trim() !== "");
-
-const getPriceLabel = (value: string) =>
-  prices.find((p) => p.value === value)?.name ?? value;
-
-const getRatingLabel = (value: string) => `${value} stars & up`;
-
-export async function generateMetadata(props: {
-  searchParams: Promise<{
-    q?: string;
-    category?: string;
-    price?: string;
-    rating?: string;
-  }>;
-}) {
-  const {
-    q = "all",
-    category = "all",
-    price = "all",
-    rating = "all",
-  } = await props.searchParams;
-
-  const isQuerySet = isFilterSet(q);
-  const isCategorySet = isFilterSet(category);
-  const isPriceSet = isFilterSet(price);
-  const isRatingSet = isFilterSet(rating);
-
-  if (isQuerySet || isCategorySet || isPriceSet || isRatingSet) {
-    const titleParts = [
-      isQuerySet ? `Search: ${q}` : null,
-      isCategorySet ? `Department: ${category}` : null,
-      isPriceSet ? `Price: ${getPriceLabel(price)}` : null,
-      isRatingSet ? `Rating: ${getRatingLabel(rating)}` : null,
-    ].filter(Boolean);
-
-    return {
-      title: titleParts.join(" | "),
-    };
-  } else
-    return {
-      title: "Search Products",
-    };
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { q } = parseFilters(await searchParams);
+  return { title: q ? `Search: ${q}` : "All products" };
 }
 
-const SearchPage = async (props: {
-  searchParams: Promise<{
-    q?: string;
-    category?: string;
-    price?: string;
-    rating?: string;
-    sort?: string;
-    page?: string;
-  }>;
-}) => {
-  const {
-    q = "all",
-    category = "all",
-    price = "all",
-    rating = "all",
-    sort = "newest",
-    page = "1",
-  } = await props.searchParams;
-  const activeSort = sortOrders.some((s) => s.value === sort) ? sort : "newest";
+const SearchPage = async ({ searchParams }: Props) => {
+  const filters = parseFilters(await searchParams);
+  const tree = await listCategories();
 
-  // construct filter url
-  const getFilterUrl = ({
-    c,
-    p,
-    s,
-    r,
-    pg,
-  }: {
-    c?: string;
-    p?: string;
-    s?: string;
-    r?: string;
-    pg?: string;
-  }) => {
-    const params = { q, category, price, sort: activeSort, rating, page };
+  // A category picked in the header without search text or other filters has its own page
+  const onlyCategory = filters.category && !filters.q && !hasFilters({ ...filters, category: "" });
+  if (onlyCategory && tree.some((c) => c.slug === filters.category)) redirect(`/category/${filters.category}`);
 
-    if (c) params.category = c;
-    if (p) params.price = p;
-    if (s) params.sort = s;
-    if (r) params.rating = r;
-    if (pg) params.page = pg;
-
-    return `/search?${new URLSearchParams(params).toString()}`;
-  };
-
-  const products = await searchProducts({
-    query: q,
-    category,
-    price,
-    rating,
-    sort: activeSort,
-    page: Number(page),
-  });
-
-  const priceOptions = Array.from(
-    new Map(prices.map((p) => [p.value, p])).values(),
-  );
-  const categories = await listCategories();
-  // Top-level categories followed by their subcategories
-  const categoryOptions = categories.flatMap((parent) => [
-    { slug: parent.slug, name: parent.name, count: parent.count, depth: 0 },
-    ...parent.children.map((child) => ({ slug: child.slug, name: child.name, count: child.count, depth: 1 })),
-  ]);
-  const ratingOptions = Array.from(new Set(ratings)).sort((a, b) => b - a);
-  const filterLinkClass = (isActive: boolean) =>
-    cn(
-      "flex min-h-9 items-center justify-between rounded-md px-3 py-2 text-sm transition-colors hover:bg-muted",
-      isActive
-        ? "bg-primary font-medium text-primary-foreground hover:bg-primary/90"
-        : "text-foreground",
-    );
-  const renderRatingStars = (value: number, isActive: boolean) => (
-    <span className="flex items-center gap-0.5">
-      {Array.from({ length: 5 }, (_, index) => (
-        <StarIcon
-          key={`rating-${value}-star-${index}`}
-          className={cn(
-            "size-3.5",
-            index < value
-              ? isActive
-                ? "fill-primary-foreground text-primary-foreground"
-                : "fill-yellow-400 text-yellow-400"
-              : isActive
-                ? "text-primary-foreground/40"
-                : "text-muted-foreground/30",
-          )}
-        />
-      ))}
-    </span>
-  );
-  const activeFilters = [
-    isFilterSet(q) ? { label: "Search", value: q } : null,
-    isFilterSet(category)
-      ? { label: "Department", value: categoryOptions.find((x) => x.slug === category)?.name ?? category }
-      : null,
-    isFilterSet(price)
-      ? {
-          label: "Price",
-          value: getPriceLabel(price),
-        }
-      : null,
-    isFilterSet(rating)
-      ? { label: "Rating", value: getRatingLabel(rating) }
-      : null,
-  ].filter(
-    (filter): filter is { label: string; value: string } => filter !== null,
-  );
+  const products = await listProductsInScope({ q: filters.q || undefined });
+  const categories = tree.map((c) => ({ slug: c.slug, name: c.name }));
+  // Spec filters only make sense once the results are narrowed to one category
+  const result = queryCatalog(products, filters, { detailed: Boolean(filters.category), categories });
 
   return (
-    <div className="grid gap-6 md:grid-cols-[220px_1fr]">
-      <aside className="h-fit rounded-md border bg-card p-4 shadow-sm md:sticky md:top-24">
-        {/* Category Links */}
-        <section>
-          <div className="mb-2 text-sm font-semibold text-muted-foreground">
-            Department
-          </div>
-          <ul className="space-y-1">
-            <li key="category-all">
-              <Link
-                className={filterLinkClass(
-                  category === "all" || category === "",
-                )}
-                href={getFilterUrl({ c: "all", pg: "1" })}
-              >
-                <span>Any</span>
-              </Link>
-            </li>
-            {categoryOptions.map((x) => {
-              const isActive = category === x.slug;
-
-              return (
-                <li key={`category-${x.slug}`}>
-                  <Link
-                    className={cn(filterLinkClass(isActive), x.depth === 1 && "pl-6")}
-                    href={getFilterUrl({ c: x.slug, pg: "1" })}
-                  >
-                    <span>{x.name}</span>
-                    <span
-                      className={cn(
-                        "ml-3 rounded-sm px-1.5 py-0.5 text-xs",
-                        isActive
-                          ? "bg-primary-foreground/20 text-primary-foreground"
-                          : "bg-muted text-muted-foreground",
-                      )}
-                    >
-                      {x.count}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        {/* Price Filter */}
-        <section className="mt-6 border-t pt-4">
-          <div className="mb-2 text-sm font-semibold text-muted-foreground">
-            Price
-          </div>
-          <ul className="space-y-1">
-            <li key="price-all">
-              <Link
-                className={filterLinkClass(price === "all" || price === "")}
-                href={getFilterUrl({ p: "all", pg: "1" })}
-              >
-                <span>Any</span>
-              </Link>
-            </li>
-            {priceOptions.map((p) => (
-              <li key={`price-${p.value}`}>
-                <Link
-                  className={filterLinkClass(price === p.value)}
-                  href={getFilterUrl({ p: p.value, pg: "1" })}
-                >
-                  <span>{p.name}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Rating Filter */}
-        <section className="mt-6 border-t pt-4">
-          <div className="mb-2 text-sm font-semibold text-muted-foreground">
-            Customer Rating
-          </div>
-          <ul className="space-y-1">
-            <li key="rating-all">
-              <Link
-                className={filterLinkClass(rating === "all" || rating === "")}
-                href={getFilterUrl({ r: "all", pg: "1" })}
-              >
-                <span>Any</span>
-              </Link>
-            </li>
-            {ratingOptions.map((r) => {
-              const ratingValue = String(r);
-              const isActive = rating === ratingValue;
-
-              return (
-                <li key={`rating-${ratingValue}`}>
-                  <Link
-                    className={filterLinkClass(isActive)}
-                    href={getFilterUrl({ r: ratingValue, pg: "1" })}
-                  >
-                    {renderRatingStars(r, isActive)}
-                    <span className="ml-3 shrink-0">{r} stars & up</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      </aside>
-
-      <div className="space-y-4">
-        <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start">
-          <div className="flex min-h-8 min-w-0 flex-wrap items-center gap-2 text-sm">
-            {activeFilters.length > 0 ? (
-              <>
-                <span className="font-medium">Active filters:</span>
-                {activeFilters.map((filter) => (
-                  <Badge
-                    key={`${filter.label}-${filter.value}`}
-                    variant="outline"
-                    className="h-auto bg-background py-1"
-                  >
-                    <span className="text-muted-foreground">
-                      {filter.label}:
-                    </span>
-                    <span>{filter.value}</span>
-                  </Badge>
-                ))}
-                <Link
-                  href="/search"
-                  className="font-medium text-primary hover:underline"
-                >
-                  Clear all
-                </Link>
-              </>
-            ) : (
-              <span className="text-muted-foreground">All products</span>
-            )}
-          </div>
-
-          <div className="flex min-w-0 flex-wrap items-center gap-2 xl:justify-end">
-            <span className="shrink-0 text-sm text-muted-foreground">
-              Sort by
-            </span>
-            <div className="flex flex-wrap gap-1 xl:justify-end">
-              {sortOrders.map((s) => (
-                <Link
-                  key={`sort-${s.value}`}
-                  href={getFilterUrl({ s: s.value, pg: "1" })}
-                  className={cn(
-                    "rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted",
-                    activeSort === s.value
-                      ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                      : "text-foreground",
-                  )}
-                >
-                  {s.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {products.data.length === 0 && (
-            <div className="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground sm:col-span-2 lg:col-span-3">
-              No products found
-            </div>
-          )}
-
-          {products.data.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </div>
-    </div>
+    <>
+      <Breadcrumbs items={[{ name: filters.q ? `Search: ${filters.q}` : "All products" }]} />
+      <h1 className="h2-bold mb-6">{filters.q ? `Results for “${filters.q}”` : "All products"}</h1>
+      <CatalogView
+        basePath="/search"
+        filters={filters}
+        result={result}
+        categoryNames={Object.fromEntries(categories.map((c) => [c.slug, c.name]))}
+      />
+    </>
   );
 };
 

@@ -10,6 +10,8 @@ import ProductPrice from "@/components/shared/product/product-price";
 import { optionName, priceRange } from "@/lib/catalog";
 import ProductImages from "@/components/shared/product/product-image";
 import Rating from "@/components/shared/product/rating";
+import Breadcrumbs, { type Crumb } from "@/components/shared/catalog/breadcrumbs";
+import Link from "next/link";
 
 // Product details page
 const ProductDetailPage = async (props: {
@@ -25,8 +27,17 @@ const ProductDetailPage = async (props: {
 
   const cart = await getMyCart();
 
+  const { category } = product;
+  const categoryHref = category.parent ? `/category/${category.parent.slug}/${category.slug}` : `/category/${category.slug}`;
+  const crumbs: Crumb[] = [
+    ...(category.parent ? [{ name: category.parent.name, href: `/category/${category.parent.slug}` }] : []),
+    { name: category.name, href: categoryHref },
+    { name: product.name },
+  ];
+
   return (
     <>
+      <Breadcrumbs items={crumbs} />
       <section>
         <div className="grid grid-cols-1 md:grid-cols-5">
           {/* Images column */}
@@ -36,7 +47,10 @@ const ProductDetailPage = async (props: {
           <div className="col-span-2 p-5">
             <div className="flex flex-col gap-6">
               <p>
-                {product.brand} · {product.category.name}
+                {product.brand} ·{" "}
+                <Link href={categoryHref} className="hover:underline">
+                  {category.name}
+                </Link>
               </p>
               <h1 className="h3-bold">{product.name}</h1>
               <Rating value={Number(product.rating)} />

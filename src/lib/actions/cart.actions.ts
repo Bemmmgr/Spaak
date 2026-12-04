@@ -105,9 +105,10 @@ export async function addItemToCart(data: { variantId: string; quantity: number 
 export async function getMyCart() {
   const { sessionCartId, userId } = await getCartContext();
 
-  if (!sessionCartId) return undefined;
+  // A signed-in user on a new browser has no cart cookie yet but may have a saved cart
+  if (!sessionCartId && !userId) return undefined;
 
-  const cart = await getCurrentCart(sessionCartId, userId);
+  const cart = await getCurrentCart(sessionCartId ?? "", userId);
 
   if (!cart) return undefined;
 

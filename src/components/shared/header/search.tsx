@@ -9,13 +9,15 @@ import {
 } from "@/components/ui/select";
 import { listCategories } from "@/lib/data/catalog";
 import { SearchIcon } from "lucide-react";
+import { getLocale } from "next-intl/server";
 
 // search component
 const Search = async () => {
   const categories = await listCategories();
+  const locale = await getLocale();
 
   return (
-    <form action="/search" method="GET">
+    <form action={`/${locale}/search`} method="GET">
       <div className="flex w-full max-w-xl items-center space-x-2">
         <Select name="category">
           <SelectTrigger className="w-40 lg:w-[180px]">

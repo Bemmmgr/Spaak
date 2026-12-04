@@ -1,4 +1,6 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+// The admin area is not translated, so it is linked without a language
+import NextLink from "next/link";
 import { auth } from "@/auth";
 import { signOutUser } from "@/lib/actions/user.actions";
 import { Button } from "@/components/ui/button";
@@ -71,9 +73,9 @@ const UserButton = async () => {
           {/* admin item */}
           {session?.user?.role === "admin" && (
             <DropdownMenuItem>
-              <Link href="/admin/overview" className="w-full">
+              <NextLink href="/admin/overview" className="w-full">
                 Admin
-              </Link>
+              </NextLink>
             </DropdownMenuItem>
           )}
 

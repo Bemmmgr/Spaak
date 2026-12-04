@@ -9,7 +9,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { listCategories } from "@/lib/data/catalog";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 // category drawer
 const CategoryDrawer = async () => {

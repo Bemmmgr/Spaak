@@ -1,9 +1,11 @@
 import Menu from "./menu";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { APP_NAME } from "@/lib/constants";
 import CategoryDrawer from "./category-drawer";
 import Search from "./search";
+import LanguageSwitcher from "./language-switcher";
+import { Suspense } from "react";
 
 // Header & Footer components
 const Header = () => {
@@ -29,7 +31,12 @@ const Header = () => {
         <div className="hidden md:block">
           <Search />
         </div>
-        <Menu />
+        <div className="flex items-center gap-2">
+          <Suspense>
+            <LanguageSwitcher />
+          </Suspense>
+          <Menu />
+        </div>
       </div>
     </header>
   );

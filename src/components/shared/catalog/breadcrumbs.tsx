@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ChevronRightIcon } from "lucide-react";
 
 export type Crumb = { name: string; href?: string };

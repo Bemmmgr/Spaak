@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { CheckIcon, XIcon } from "lucide-react";
 import { cn, formatCurrency } from "@/lib/utils";
 import ProductCard from "@/components/shared/product/product-card";

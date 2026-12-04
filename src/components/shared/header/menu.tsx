@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import ModeToggle from "./mode-toggle";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { EllipsisVertical, ShoppingCart } from "lucide-react";
 import {
   Sheet,
@@ -37,7 +37,7 @@ const Menu = () => {
             <SheetTitle>Menu</SheetTitle>
             <ModeToggle />
             <Button asChild variant="ghost">
-              <Link href="cart">
+              <Link href="/cart">
                 <ShoppingCart /> Cart
               </Link>
             </Button>

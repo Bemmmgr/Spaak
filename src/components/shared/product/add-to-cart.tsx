@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { useTransition } from "react";
 import { Cart } from "@/types";
 import { Plus, Minus, Loader } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { addItemToCart, removeItemFromCart } from "@/lib/actions/cart.actions";
 

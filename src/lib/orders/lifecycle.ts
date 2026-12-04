@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/db/prisma";
+import { cancelPaymentIntent } from "@/lib/payments/stripe";
 import type { Prisma } from "@/generated/prisma/client";
 import {
   canTransition,
@@ -91,18 +92,34 @@ export async function releaseStock(tx: Tx, lines: StockLine[]) {
   }
 }
 
+export type CancelResult = "cancelled" | "not-pending" | "payment-in-progress";
+
 /**
  * Cancels an unpaid order and puts its stock back. With `onlyIfExpired` it
  * does so only once the payment window has passed, so a payment that lands
- * at the last second wins. Returns false when the order was not unpaid.
+ * at the last second wins.
+ *
+ * A Stripe intent stays payable until it is cancelled, so it is cancelled
+ * first. If the customer is already paying (an iDEAL | Wero or 3D Secure
+ * confirmation in progress), the order is left alone and the webhook settles
+ * it.
  */
 export async function cancelUnpaidOrder(
   orderId: string,
   { actor, reason, onlyIfExpired = false }: { actor: OrderActor; reason: CancelReason; onlyIfExpired?: boolean },
-): Promise<boolean> {
-  return prisma.$transaction(async (tx) => {
+): Promise<CancelResult> {
+  const order = await prisma.order.findFirst({
+    where: { id: orderId },
+    select: { status: true, stripePaymentIntentId: true },
+  });
+  if (!order || order.status !== "PENDING_PAYMENT") return "not-pending";
+  if (order.stripePaymentIntentId && !(await cancelPaymentIntent(order.stripePaymentIntentId))) {
+    return "payment-in-progress";
+  }
+
+  const cancelled = await prisma.$transaction(async (tx) => {
     const now = new Date();
-    const cancelled = await transitionOrder(tx, {
+    const changed = await transitionOrder(tx, {
       orderId,
       from: "PENDING_PAYMENT",
       to: "CANCELLED",
@@ -111,11 +128,21 @@ export async function cancelUnpaidOrder(
       data: { cancelledAt: now, cancelReason: reason },
       where: onlyIfExpired ? { expiresAt: { lte: now } } : {},
     });
-    if (!cancelled) return false;
+    if (!changed) return false;
 
     const lines = await tx.orderItem.findMany({ where: { orderId }, select: { variantId: true, qty: true } });
     await releaseStock(tx, lines);
     return true;
+  });
+  return cancelled ? "cancelled" : "not-pending";
+}
+
+/** Adds a note to the order history without changing its status. */
+export async function logOrderNote(orderId: string, actor: OrderActor, note: string) {
+  const order = await prisma.order.findFirst({ where: { id: orderId }, select: { status: true } });
+  if (!order) return;
+  await prisma.orderEvent.create({
+    data: { orderId, fromStatus: order.status, toStatus: order.status, actor, note },
   });
 }
 
@@ -136,7 +163,8 @@ export async function expireUnpaidOrders(where: Prisma.OrderWhereInput = {}, lim
   let expired = 0;
   for (const { id } of due) {
     try {
-      if (await cancelUnpaidOrder(id, { actor: "system", reason: "EXPIRED", onlyIfExpired: true })) expired++;
+      const result = await cancelUnpaidOrder(id, { actor: "system", reason: "EXPIRED", onlyIfExpired: true });
+      if (result === "cancelled") expired++;
     } catch (error) {
       // One failing order must not stop the rest; the next run retries it
       console.error(`Could not expire order ${id}:`, error);

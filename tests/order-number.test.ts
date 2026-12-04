@@ -19,6 +19,14 @@ describe("order numbers", () => {
   test("a unique clash on the order number is recognised, other clashes are not", () => {
     expect(isOrderNumberClash({ name: "PrismaClientKnownRequestError", code: "P2002", meta: { target: ["orderNumber"] } })).toBe(true);
     expect(isOrderNumberClash({ name: "PrismaClientKnownRequestError", code: "P2002", meta: { target: ["email"] } })).toBe(false);
+    // Through a driver adapter the column sits deeper in meta
+    expect(
+      isOrderNumberClash({
+        name: "PrismaClientKnownRequestError",
+        code: "P2002",
+        meta: { modelName: "Order", driverAdapterError: { cause: { constraint: { fields: ["orderNumber"] } } } },
+      }),
+    ).toBe(true);
     expect(isOrderNumberClash(new Error("boom"))).toBe(false);
   });
 });

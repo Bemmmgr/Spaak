@@ -185,6 +185,8 @@ model Order {
   expiresAt       DateTime?   @db.Timestamp(6)
   // Sent with the place-order form, so a repeated submit finds the same order
   checkoutKey     String?     @unique @db.Uuid
+  // Made the first time the customer pays with Stripe, then reused
+  stripePaymentIntentId String? @unique
   paidAt          DateTime?   @db.Timestamp(6)
   carrier         String?
   trackingNumber  String?
@@ -259,4 +261,13 @@ model Review {
   createdAt          DateTime @default(now()) @db.Timestamp(6)
   product            Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Payment provider webhook events already handled, so a redelivery is skipped
+model WebhookEvent {
+  // The provider's event id, e.g. evt_...
+  id          String   @id
+  provider    String
+  type        String
+  processedAt DateTime @default(now()) @db.Timestamp(6)
 }

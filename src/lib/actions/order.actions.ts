@@ -15,6 +15,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdminUser, requireUser } from "../auth-guard";
 import { isOrderNumberClash, isUniqueClash, newOrderNumber } from "../order-number";
 import { updateOrderToPaid } from "../payments/mark-order-paid";
+import { isPayable, paymentIntentForOrder, toCents } from "../payments/stripe";
 import { PAYMENT_WINDOW_MINUTES } from "../constants";
 import { paymentDeadline, type OrderStatus } from "../orders/status";
 import {
@@ -33,10 +34,34 @@ async function getOwnUnpaidOrder(orderId: string) {
   if (order.status === "CANCELLED") throw new ShopperError("orderIsCancelled", "This order has been cancelled");
   if (order.status !== "PENDING_PAYMENT") throw new ShopperError("orderAlreadyPaid", "Order is already paid");
   if (order.expiresAt && order.expiresAt <= new Date()) {
-    await cancelUnpaidOrder(order.id, { actor: "system", reason: "EXPIRED", onlyIfExpired: true });
+    const result = await cancelUnpaidOrder(order.id, { actor: "system", reason: "EXPIRED", onlyIfExpired: true });
+    if (result === "payment-in-progress") throw paymentInProgress();
     throw new ShopperError("orderExpired", "The payment time for this order has run out");
   }
   return order;
+}
+
+const paymentInProgress = () =>
+  new ShopperError("paymentInProgress", "A payment for this order is already being processed");
+
+// Start (or resume) a Stripe payment for an unpaid order. The Payment Element
+// collects the details first and then confirms with the secret returned here.
+export async function startStripePayment(orderId: string) {
+  const m = await shopperMessages();
+  try {
+    const order = await getOwnUnpaidOrder(orderId);
+    if (order.paymentMethod !== "Stripe") throw new ShopperError("orderCannotBePaid", "This order cannot be paid this way");
+
+    const intent = await paymentIntentForOrder(order);
+    if (intent.status === "processing" || intent.status === "succeeded") throw paymentInProgress();
+    if (!isPayable(intent) || !intent.client_secret || intent.amount !== toCents(order.totalPrice)) {
+      throw new ShopperError("orderCannotBePaid", "This order can no longer be paid online");
+    }
+
+    return { success: true, message: "", clientSecret: intent.client_secret };
+  } catch (error) {
+    return { success: false, message: m.error(error) };
+  }
 }
 
 // Place an order from the cart.
@@ -207,17 +232,16 @@ export async function cancelOrder(orderId: string) {
 
     const order = await prisma.order.findFirst({
       where: isAdmin ? { id: orderId } : { id: orderId, userId: viewer.id },
-      select: { id: true, status: true },
+      select: { id: true },
     });
     if (!order) throw new ShopperError("orderNotFound", "Order not found");
 
-    const cancelled =
-      order.status === "PENDING_PAYMENT" &&
-      (await cancelUnpaidOrder(order.id, {
-        actor: isAdmin ? "admin" : "customer",
-        reason: isAdmin ? "ADMIN" : "CUSTOMER",
-      }));
-    if (!cancelled) throw new ShopperError("orderCannotBeCancelled", "This order can no longer be cancelled");
+    const result = await cancelUnpaidOrder(order.id, {
+      actor: isAdmin ? "admin" : "customer",
+      reason: isAdmin ? "ADMIN" : "CUSTOMER",
+    });
+    if (result === "payment-in-progress") throw paymentInProgress();
+    if (result !== "cancelled") throw new ShopperError("orderCannotBeCancelled", "This order can no longer be cancelled");
 
     revalidatePath(`/order/${orderId}`);
     return { success: true, message: m.t("orderCancelled") };

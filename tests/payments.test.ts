@@ -17,12 +17,18 @@ jest.mock("next/headers", () => ({
 jest.mock("@/email", () => ({ sendPurchaseReceipt: (...args: unknown[]) => sendPurchaseReceipt(...args) }));
 jest.mock("query-string", () => ({ __esModule: true, default: {} }));
 jest.mock("bcrypt-ts-edge", () => ({ hashSync: jest.fn(), compareSync: jest.fn() }));
-jest.mock("stripe", () => ({ __esModule: true, default: { webhooks: { constructEvent: (...args: unknown[]) => constructEvent(...args) } } }));
+const stripeApi = { paymentIntents: { create: jest.fn(), retrieve: jest.fn(), cancel: jest.fn() } };
+jest.mock("stripe", () => {
+  // `new Stripe(key)` returns the shared double; webhooks is a static helper
+  const Stripe = jest.fn(() => stripeApi);
+  Object.assign(Stripe, { webhooks: { constructEvent: (...args: unknown[]) => constructEvent(...args) } });
+  return { __esModule: true, default: Stripe };
+});
 jest.mock("@/lib/paypal", () => ({ paypal: { capturePayment: (...args: unknown[]) => capturePayment(...args), createOrder: jest.fn() } }));
 
 import { amountMatches, calcPrice, priceCartItems } from "@/lib/pricing";
 import { addItemToCart } from "@/lib/actions/cart.actions";
-import { approvePayPalOrder, createOrder } from "@/lib/actions/order.actions";
+import { approvePayPalOrder, cancelOrder, createOrder, startStripePayment } from "@/lib/actions/order.actions";
 import { PaymentMismatchError, updateOrderToPaid } from "@/lib/payments/mark-order-paid";
 import { POST as stripeWebhook } from "@/app/api/webhooks/stripe/route";
 import { NextRequest } from "next/server";
@@ -59,6 +65,8 @@ beforeEach(() => {
   constructEvent.mockReset();
   sendPurchaseReceipt.mockReset();
   capturePayment.mockReset();
+  for (const method of Object.values(stripeApi.paymentIntents)) method.mockReset();
+  process.env.STRIPE_SECRET_KEY = "sk_test_dummy";
   jest.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -239,19 +247,103 @@ describe("PayPal capture", () => {
   });
 });
 
+describe("Stripe payments", () => {
+  const intent = (fields: Record<string, unknown> = {}) => ({
+    id: "pi_1",
+    status: "requires_payment_method",
+    amount: 3294,
+    client_secret: "pi_1_secret",
+    metadata: { orderId: "o1" },
+    ...fields,
+  });
+
+  beforeEach(() => {
+    setSession({ id: "user-1" });
+    db.order.findFirst.mockResolvedValue({ ...order, paymentMethod: "Stripe", stripePaymentIntentId: null });
+    db.order.updateMany.mockResolvedValue({ count: 1 });
+  });
+
+  test("the first payment attempt makes one intent for the order total and stores it", async () => {
+    stripeApi.paymentIntents.create.mockResolvedValue(intent());
+
+    await expect(startStripePayment("o1")).resolves.toEqual({ success: true, message: "", clientSecret: "pi_1_secret" });
+    expect(stripeApi.paymentIntents.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amount: 3294,
+        currency: "eur",
+        automatic_payment_methods: { enabled: true },
+        metadata: { orderId: "o1", orderNumber: "SPK-7KQ4M2XD" },
+      }),
+      { idempotencyKey: "order-o1-payment-intent" },
+    );
+    expect(db.order.updateMany).toHaveBeenCalledWith({
+      where: { id: "o1", stripePaymentIntentId: null },
+      data: { stripePaymentIntentId: "pi_1" },
+    });
+  });
+
+  test("a later attempt reuses the stored intent", async () => {
+    db.order.findFirst.mockResolvedValue({ ...order, paymentMethod: "Stripe", stripePaymentIntentId: "pi_1" });
+    stripeApi.paymentIntents.retrieve.mockResolvedValue(intent());
+
+    await expect(startStripePayment("o1")).resolves.toMatchObject({ success: true, clientSecret: "pi_1_secret" });
+    expect(stripeApi.paymentIntents.create).not.toHaveBeenCalled();
+  });
+
+  test("an intent that is already processing is not handed out again", async () => {
+    db.order.findFirst.mockResolvedValue({ ...order, paymentMethod: "Stripe", stripePaymentIntentId: "pi_1" });
+    stripeApi.paymentIntents.retrieve.mockResolvedValue(intent({ status: "processing" }));
+
+    await expect(startStripePayment("o1")).resolves.toEqual({
+      success: false,
+      message: "A payment for this order is already being processed",
+    });
+  });
+
+  test("someone else's order gets no intent", async () => {
+    setSession({ id: "user-2" });
+    db.order.findFirst.mockResolvedValue(null);
+    await expect(startStripePayment("o1")).resolves.toEqual({ success: false, message: "Order not found" });
+    expect(stripeApi.paymentIntents.create).not.toHaveBeenCalled();
+  });
+
+  test("cancelling an order cancels its intent first", async () => {
+    db.order.findFirst.mockResolvedValue({ id: "o1", status: "PENDING_PAYMENT", stripePaymentIntentId: "pi_1" });
+    db.orderItem.findMany.mockResolvedValue([]);
+    stripeApi.paymentIntents.cancel.mockResolvedValue(intent({ status: "canceled" }));
+
+    await expect(cancelOrder("o1")).resolves.toMatchObject({ success: true });
+    expect(stripeApi.paymentIntents.cancel).toHaveBeenCalledWith("pi_1");
+    expect(db.order.updateMany).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "CANCELLED" }) }));
+  });
+
+  test("an order whose payment is under way is not cancelled", async () => {
+    db.order.findFirst.mockResolvedValue({ id: "o1", status: "PENDING_PAYMENT", stripePaymentIntentId: "pi_1" });
+    stripeApi.paymentIntents.cancel.mockRejectedValue(new Error("You cannot cancel this PaymentIntent because it has a status of processing."));
+    stripeApi.paymentIntents.retrieve.mockResolvedValue(intent({ status: "processing" }));
+
+    await expect(cancelOrder("o1")).resolves.toEqual({
+      success: false,
+      message: "A payment for this order is already being processed",
+    });
+    expect(db.order.updateMany).not.toHaveBeenCalled();
+  });
+});
+
 describe("Stripe webhook", () => {
   const post = (body = "{}") =>
     stripeWebhook(new NextRequest("http://localhost/api/webhooks/stripe", { method: "POST", body, headers: { "stripe-signature": "sig" } }));
   const succeeded = (amount: number) => ({
+    id: "evt_1",
     type: "payment_intent.succeeded",
-    data: { object: { id: "pi_1", amount_received: amount, currency: "eur", receipt_email: null, metadata: { orderId: "o1" } } },
+    data: { object: { id: "pi_1", status: "succeeded", amount_received: amount, currency: "eur", receipt_email: null, metadata: { orderId: "o1" } } },
   });
 
   beforeEach(() => {
     process.env.STRIPE_WEBHOOK_SECRET = "whsec_test";
     db.order.findFirst.mockResolvedValue(order);
     db.order.updateMany.mockResolvedValue({ count: 1 });
-    db.productVariant.updateMany.mockResolvedValue({ count: 1 });
+    db.webhookEvent.findUnique.mockResolvedValue(null);
   });
 
   test("rejects a request whose signature does not verify", async () => {
@@ -262,24 +354,51 @@ describe("Stripe webhook", () => {
     expect(db.order.updateMany).not.toHaveBeenCalled();
   });
 
-  test("marks the order paid when the amount matches, in cents", async () => {
+  test("marks the order paid when the amount matches, in cents, and records the event", async () => {
     constructEvent.mockReturnValue(succeeded(3294));
     const response = await post();
     expect(response.status).toBe(200);
     expect(db.order.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ paymentResult: expect.objectContaining({ pricePaid: "32.94" }) }) }),
     );
+    expect(db.webhookEvent.createMany).toHaveBeenCalledWith({
+      data: [{ id: "evt_1", provider: "stripe", type: "payment_intent.succeeded" }],
+      skipDuplicates: true,
+    });
   });
 
-  test("reports a mismatched amount as a failed delivery and changes nothing", async () => {
+  test("skips an event it has already handled", async () => {
+    constructEvent.mockReturnValue(succeeded(3294));
+    db.webhookEvent.findUnique.mockResolvedValue({ id: "evt_1" });
+    expect((await post()).status).toBe(200);
+    expect(db.order.findFirst).not.toHaveBeenCalled();
+    expect(db.order.updateMany).not.toHaveBeenCalled();
+  });
+
+  test("reports a mismatched amount as a failed delivery, changes nothing and does not record it", async () => {
     constructEvent.mockReturnValue(succeeded(100));
     expect((await post()).status).toBe(422);
+    expect(db.order.updateMany).not.toHaveBeenCalled();
+    expect(db.webhookEvent.createMany).not.toHaveBeenCalled();
+  });
+
+  test("a failed attempt is noted in the order history without changing the status", async () => {
+    constructEvent.mockReturnValue({
+      id: "evt_2",
+      type: "payment_intent.payment_failed",
+      data: { object: { id: "pi_1", metadata: { orderId: "o1" }, last_payment_error: { code: "card_declined" } } },
+    });
+    expect((await post()).status).toBe(200);
+    expect(db.orderEvent.create).toHaveBeenCalledWith({
+      data: { orderId: "o1", fromStatus: "PENDING_PAYMENT", toStatus: "PENDING_PAYMENT", actor: "payment", note: "Payment attempt failed: card_declined" },
+    });
     expect(db.order.updateMany).not.toHaveBeenCalled();
   });
 
   test("ignores other events", async () => {
-    constructEvent.mockReturnValue({ type: "charge.refunded", data: { object: {} } });
+    constructEvent.mockReturnValue({ id: "evt_3", type: "charge.refunded", data: { object: {} } });
     expect((await post()).status).toBe(200);
     expect(db.order.findFirst).not.toHaveBeenCalled();
+    expect(db.webhookEvent.createMany).not.toHaveBeenCalled();
   });
 });

@@ -138,7 +138,7 @@
     "paymentDescription": "How would you like to pay?",
     "methods": {
       "PayPal": "PayPal",
-      "Stripe": "Card (Stripe)"
+      "Stripe": "iDEAL | Wero or card"
     },
     "reviewTitle": "Review your order",
     "edit": "Edit",
@@ -170,7 +170,6 @@
     "paypalNoOrderId": "PayPal did not return an order",
     "paypalFailed": "The PayPal payment could not be completed",
     "paymentCancelled": "Payment cancelled",
-    "cardPayment": "Pay by card",
     "paying": "Paying…",
     "payAmount": "Pay {amount}",
     "paymentError": "The payment could not be completed",
@@ -195,7 +194,9 @@
     "refundPending": "Your payment arrived after the order was cancelled and the items are no longer available. We will refund the full amount.",
     "markShipped": "Mark as shipped",
     "carrier": "Carrier",
-    "trackingNumber": "Tracking number"
+    "trackingNumber": "Tracking number",
+    "payOnline": "Pay online",
+    "paymentProcessing": "Your payment is being processed. This page shows the order as paid once it is confirmed."
   },
   "OrderStatus": {
     "PENDING_PAYMENT": "Awaiting payment",
@@ -278,7 +279,9 @@
     "orderCannotBeCancelled": "This order can no longer be cancelled",
     "orderExpired": "The payment time for this order has run out",
     "orderIsCancelled": "This order has been cancelled",
-    "stockChanged": "{name} has just sold out or run low. Please check your cart."
+    "stockChanged": "{name} has just sold out or run low. Please check your cart.",
+    "paymentInProgress": "A payment for this order is already being processed",
+    "orderCannotBePaid": "This order can no longer be paid online"
   },
   "Validation": {
     "emailInvalid": "Enter a valid email address",

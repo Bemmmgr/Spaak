@@ -94,17 +94,19 @@ describe("transitions", () => {
 
 describe("cancelling and expiring unpaid orders", () => {
   test("a cancelled order puts its stock back", async () => {
+    db.order.findFirst.mockResolvedValue({ status: "PENDING_PAYMENT", stripePaymentIntentId: null });
     db.order.updateMany.mockResolvedValue({ count: 1 });
     db.orderItem.findMany.mockResolvedValue([{ variantId: "v1", qty: 2 }, { variantId: "v2", qty: 1 }]);
 
-    await expect(cancelUnpaidOrder("o1", { actor: "customer", reason: "CUSTOMER" })).resolves.toBe(true);
+    await expect(cancelUnpaidOrder("o1", { actor: "customer", reason: "CUSTOMER" })).resolves.toBe("cancelled");
     expect(db.productVariant.updateMany).toHaveBeenCalledWith({ where: { id: "v1" }, data: { stock: { increment: 2 } } });
     expect(db.productVariant.updateMany).toHaveBeenCalledWith({ where: { id: "v2" }, data: { stock: { increment: 1 } } });
   });
 
   test("expiry only cancels once the window has passed, so a last-second payment wins", async () => {
+    db.order.findFirst.mockResolvedValue({ status: "PENDING_PAYMENT", stripePaymentIntentId: null });
     db.order.updateMany.mockResolvedValue({ count: 0 });
-    await expect(cancelUnpaidOrder("o1", { actor: "system", reason: "EXPIRED", onlyIfExpired: true })).resolves.toBe(false);
+    await expect(cancelUnpaidOrder("o1", { actor: "system", reason: "EXPIRED", onlyIfExpired: true })).resolves.toBe("not-pending");
     const where = (db.order.updateMany.mock.calls[0][0] as { where: Record<string, unknown> }).where;
     expect(where).toMatchObject({ id: "o1", status: "PENDING_PAYMENT", expiresAt: { lte: expect.any(Date) } });
     expect(db.productVariant.updateMany).not.toHaveBeenCalled();
@@ -112,6 +114,7 @@ describe("cancelling and expiring unpaid orders", () => {
 
   test("the sweep counts the orders it actually cancelled", async () => {
     db.order.findMany.mockResolvedValue([{ id: "o1" }, { id: "o2" }]);
+    db.order.findFirst.mockResolvedValue({ status: "PENDING_PAYMENT", stripePaymentIntentId: null });
     db.order.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
     db.orderItem.findMany.mockResolvedValue([]);
     await expect(expireUnpaidOrders()).resolves.toBe(1);
@@ -132,7 +135,7 @@ describe("cancelling and expiring unpaid orders", () => {
 
   test("a paid order cannot be cancelled this way", async () => {
     setSession(customer);
-    db.order.findFirst.mockResolvedValue({ id: "o1", status: "PAID" });
+    db.order.findFirst.mockResolvedValue({ id: "o1", status: "PAID", stripePaymentIntentId: null });
     await expect(cancelOrder("o1")).resolves.toEqual({ success: false, message: "This order can no longer be cancelled" });
     expect(db.order.updateMany).not.toHaveBeenCalled();
   });
@@ -291,6 +294,7 @@ describe("the expiry cron route", () => {
 
   test("with the secret, expires due orders until none are left", async () => {
     db.order.findMany.mockResolvedValueOnce([{ id: "o1" }]).mockResolvedValue([]);
+    db.order.findFirst.mockResolvedValue({ status: "PENDING_PAYMENT", stripePaymentIntentId: null });
     db.order.updateMany.mockResolvedValue({ count: 1 });
     db.orderItem.findMany.mockResolvedValue([]);
     const response = await call("Bearer cron-secret-for-tests");

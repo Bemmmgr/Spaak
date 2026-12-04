@@ -138,7 +138,7 @@
     "paymentDescription": "Hoe wil je betalen?",
     "methods": {
       "PayPal": "PayPal",
-      "Stripe": "Creditcard (Stripe)"
+      "Stripe": "iDEAL | Wero of creditcard"
     },
     "reviewTitle": "Controleer je bestelling",
     "edit": "Wijzigen",
@@ -170,7 +170,6 @@
     "paypalNoOrderId": "PayPal gaf geen bestelling terug",
     "paypalFailed": "De PayPal-betaling kon niet worden afgerond",
     "paymentCancelled": "Betaling geannuleerd",
-    "cardPayment": "Betalen met creditcard",
     "paying": "Bezig met betalen…",
     "payAmount": "Betaal {amount}",
     "paymentError": "De betaling kon niet worden afgerond",
@@ -195,7 +194,9 @@
     "refundPending": "Je betaling kwam binnen nadat de bestelling was geannuleerd en de artikelen zijn niet meer leverbaar. We storten het volledige bedrag terug.",
     "markShipped": "Markeren als verzonden",
     "carrier": "Vervoerder",
-    "trackingNumber": "Trackcode"
+    "trackingNumber": "Trackcode",
+    "payOnline": "Online betalen",
+    "paymentProcessing": "Je betaling wordt verwerkt. Zodra die is bevestigd, staat de bestelling hier als betaald."
   },
   "OrderStatus": {
     "PENDING_PAYMENT": "Wacht op betaling",
@@ -278,7 +279,9 @@
     "orderCannotBeCancelled": "Deze bestelling kan niet meer worden geannuleerd",
     "orderExpired": "De betaaltijd voor deze bestelling is verlopen",
     "orderIsCancelled": "Deze bestelling is geannuleerd",
-    "stockChanged": "{name} is net uitverkocht of bijna op. Controleer je winkelwagen."
+    "stockChanged": "{name} is net uitverkocht of bijna op. Controleer je winkelwagen.",
+    "paymentInProgress": "Er wordt al een betaling voor deze bestelling verwerkt",
+    "orderCannotBePaid": "Deze bestelling kan niet meer online worden betaald"
   },
   "Validation": {
     "emailInvalid": "Vul een geldig e-mailadres in",

@@ -20,10 +20,14 @@ export function newOrderNumber(random: (n: number) => Uint8Array = (n) => crypto
   return `SPK-${code}`;
 }
 
-/** True when a Prisma error is a unique-constraint clash on the given column. */
+/**
+ * True when a Prisma error is a unique-constraint clash on the given column.
+ * The column appears in `meta.target`, or deeper in `meta` when the error
+ * comes through a driver adapter, so the whole of `meta` is searched.
+ */
 export function isUniqueClash(error: unknown, column: string) {
-  const e = error as { name?: string; code?: string; meta?: { target?: unknown } };
-  return e?.name === "PrismaClientKnownRequestError" && e.code === "P2002" && JSON.stringify(e.meta?.target ?? "").includes(column);
+  const e = error as { name?: string; code?: string; meta?: unknown };
+  return e?.name === "PrismaClientKnownRequestError" && e.code === "P2002" && JSON.stringify(e.meta ?? {}).includes(column);
 }
 
 /** True when a Prisma error is a unique-constraint clash on the order number. */

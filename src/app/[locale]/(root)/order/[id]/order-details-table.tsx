@@ -51,12 +51,12 @@ const OrderDetailsTable = ({
   order,
   paypalClientId,
   isAdmin,
-  stripeClientSecret,
+  paymentProcessing,
 }: {
   order: Omit<Order, "paymentResult">;
   paypalClientId: string;
   isAdmin: boolean;
-  stripeClientSecret: string | null;
+  paymentProcessing: boolean;
 }) => {
   const router = useRouter();
   const t = useTranslations("Order");
@@ -272,15 +272,14 @@ const OrderDetailsTable = ({
               )}
 
               {/* Stripe Payment */}
-              {canPay && paymentMethod === "Stripe" && stripeClientSecret && (
-                <StripePayment
-                  priceInCents={Number(order.totalPrice) * 100}
-                  orderId={order.id}
-                  clientSecret={stripeClientSecret}
-                />
+              {canPay && paymentMethod === "Stripe" && !paymentProcessing && (
+                <StripePayment amountInCents={Math.round(Number(totalPrice) * 100)} orderId={order.id} />
+              )}
+              {canPay && paymentProcessing && (
+                <p className="text-sm text-muted-foreground">{t("paymentProcessing")}</p>
               )}
 
-              {canPay && <CancelOrderButton orderId={order.id} />}
+              {canPay && !paymentProcessing && <CancelOrderButton orderId={order.id} />}
 
               {isAdmin && status === "PAID" && <ShipOrderForm orderId={order.id} />}
               {isAdmin && status === "SHIPPED" && <MarkAsDeliveredButton orderId={order.id} />}

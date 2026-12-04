@@ -1,18 +1,28 @@
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
-import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShippingAddress } from "@/types";
 import { getOrderForViewer } from "@/lib/data/orders";
 import OrderDetailsTable from "./order-details-table";
-import Stripe from "stripe";
-import { CURRENCY } from "@/lib/constants";
 import { isPaymentDue } from "@/lib/orders/status";
+import { getStripe } from "@/lib/payments/stripe";
 
 // order page
 export async function generateMetadata() {
   const t = await getTranslations("Order");
   return { title: t("orderTitle") };
+}
+
+/** True when the customer has confirmed a Stripe payment that is not settled yet. */
+async function stripePaymentProcessing(intentId: string | null) {
+  if (!intentId) return false;
+  try {
+    return (await getStripe().paymentIntents.retrieve(intentId)).status === "processing";
+  } catch (error) {
+    // The page still works without the hint
+    console.error(`Could not read PaymentIntent ${intentId}:`, error);
+    return false;
+  }
 }
 
 const OrderDetailsPage = async (props: {
@@ -27,29 +37,10 @@ const OrderDetailsPage = async (props: {
 
   const session = await auth();
 
-  // order form payment intent
-  let client_secret: string | null = null;
-
-  // Only while the order can still be paid. A new PaymentIntent per view is
-  // replaced by one stored on the order with the Stripe Payment Element.
-  if (order.paymentMethod === "Stripe" && isPaymentDue(order)) {
-    const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
-
-    if (!stripeSecretKey) {
-      throw new Error("STRIPE_SECRET_KEY is not set");
-    }
-
-    // init stripe instance
-    const stripe = new Stripe(stripeSecretKey);
-
-    // create payment intent
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(Number(order.totalPrice) * 100),
-      currency: CURRENCY,
-      metadata: { orderId: order.id },
-    });
-    client_secret = paymentIntent.client_secret;
-  }
+  // No PaymentIntent is made here: the payment form asks for one when the
+  // customer pays, and the order keeps it for later attempts
+  const paymentProcessing =
+    order.paymentMethod === "Stripe" && isPaymentDue(order) && (await stripePaymentProcessing(order.stripePaymentIntentId));
 
   return (
     <OrderDetailsTable
@@ -57,7 +48,7 @@ const OrderDetailsPage = async (props: {
         ...order,
         shippingAddress: order.shippingAddress as ShippingAddress,
       }}
-      stripeClientSecret={client_secret}
+      paymentProcessing={paymentProcessing}
       paypalClientId={process.env.PAYPAL_CLIENT_ID || "sb"}
       isAdmin={session?.user?.role === "admin" || false}
     />

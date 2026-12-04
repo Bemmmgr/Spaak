@@ -222,7 +222,21 @@ export type FacetOptions = {
   categories?: { slug: string; name: string }[];
 };
 
+/**
+ * Leaves out facets that cannot narrow anything down: a list with a single
+ * value across the whole scope (one brand in a search for "axa"), or "In
+ * stock only" when every matching product is in stock. A facet the shopper
+ * has used always stays, so it can be undone.
+ */
 export function buildFacets(products: Product[], filters: Filters, options: FacetOptions): Facet[] {
+  return buildAllFacets(products, filters, options).filter((facet) => {
+    if (facet.values.some((v) => v.selected)) return true;
+    if (facet.key === "stock") return facet.values[0].count < countWith(products, filters);
+    return facet.values.length > 1;
+  });
+}
+
+function buildAllFacets(products: Product[], filters: Filters, options: FacetOptions): Facet[] {
   const facets: Facet[] = [];
 
   if (options.categories) {
@@ -258,8 +272,6 @@ export function buildFacets(products: Product[], filters: Filters, options: Face
     for (const key of ordered) {
       const all = [...new Set(products.flatMap((p) => valuesOf(p, key)))].sort(compareValues);
       const selected = filters.facets[key] ?? [];
-      // A facet with a single value cannot narrow anything down, unless it is already selected
-      if (all.length < 2 && !selected.length) continue;
       facets.push(
         facet(products, filters, key, optionName(key), all, selected, (value) => ({ ...filters, facets: { ...filters.facets, [key]: [value] } })),
       );

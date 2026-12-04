@@ -192,8 +192,16 @@ describe("facet counts", () => {
     expect(facet(filters(), "price")).toEqual({ "0-25": 1, "25-50": 2, "50-100": 2 });
   });
 
-  test("availability counts products with a variant in stock", () => {
+  test("availability counts products with a variant in stock, and is hidden when everything is in stock", () => {
     expect(facet(filters(), "stock")).toEqual({ "1": 3 });
+    const keys = queryCatalog([tyreB, lightA], filters(), { detailed: true }).facets.map((f) => f.key);
+    expect(keys).not.toContain("stock");
+  });
+
+  test("brand and price lists with a single value are hidden unless selected", () => {
+    const keys = (f: Filters) => queryCatalog([lightA], f, { detailed: true }).facets.map((x) => x.key);
+    expect(keys(filters())).toEqual([]);
+    expect(keys(filters({ brand: "AXA" }))).toEqual(["brand"]);
   });
 
   test("spec facets are left out of an unscoped search, and single-value facets are hidden", () => {

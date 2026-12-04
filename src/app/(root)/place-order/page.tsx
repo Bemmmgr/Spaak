@@ -8,7 +8,7 @@ import CheckoutSteps from "@/components/shared/checkout-steps";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { fomatCurrency } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -105,7 +105,7 @@ const PlaceOrderPage = async () => {
                         {item.quantity}
                       </TableCell>
                       <TableCell className="text-right">
-                        {fomatCurrency(item.price)}
+                        {formatCurrency(item.price)}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -123,22 +123,22 @@ const PlaceOrderPage = async () => {
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <div>Items</div>
-                  <div>{fomatCurrency(cart.itemsPrice)}</div>
+                  <div>{formatCurrency(cart.itemsPrice)}</div>
                 </div>
 
                 <div className="flex justify-between">
                   <div>Tax</div>
-                  <div>{fomatCurrency(cart.taxPrice)}</div>
+                  <div>{formatCurrency(cart.taxPrice)}</div>
                 </div>
 
                 <div className="flex justify-between">
                   <div>Shipping</div>
-                  <div>{fomatCurrency(cart.shippingPrice)}</div>
+                  <div>{formatCurrency(cart.shippingPrice)}</div>
                 </div>
 
                 <div className="flex justify-between font-bold">
                   <div>Total</div>
-                  <div>{fomatCurrency(cart.totalPrice)}</div>
+                  <div>{formatCurrency(cart.totalPrice)}</div>
                 </div>
               </div>
 

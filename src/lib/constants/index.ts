@@ -1,8 +1,6 @@
 // contants
-export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "EStore";
-export const APP_DESCRIPTION =
-  process.env.NEXT_PUBLIC_APP_DESCRIPTION ||
-  "A modern ecommerce store built with Next.js";
+export const APP_NAME = "Spaak";
+export const APP_DESCRIPTION = "Bike parts and accessories for Dutch city riding. A demo shop: no real orders are placed.";
 export const SERVER_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000";
 export const LATEST_PRODUCTS_LIMIT =
@@ -12,7 +10,7 @@ export const CART_COOKIE = "sessionCartId";
 export const CART_MAX_AGE = 60 * 60 * 24 * 30;
 export const TAX_RATE = 0.15;
 /** Currency of all prices and payments (ISO 4217). */
-export const CURRENCY = "USD";
+export const CURRENCY = "EUR";
 export const SHIPPING_PRICE = 10;
 export const FREE_SHIPPING_MIN_PRICE = 60;
 

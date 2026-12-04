@@ -13,7 +13,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { addItemToCart, removeItemFromCart } from "@/lib/actions/cart.actions";
-import { fomatCurrency } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -139,7 +139,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
               <div className="pb-3 text-xl">
                 Subtotal({cart.items.reduce((a, c) => a + c.quantity, 0)}):
                 <span className="font-bold">
-                  {fomatCurrency(cart.itemsPrice)}
+                  {formatCurrency(cart.itemsPrice)}
                 </span>
               </div>
               <Button

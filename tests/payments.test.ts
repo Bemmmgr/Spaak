@@ -147,22 +147,22 @@ describe("marking an order paid", () => {
   });
 
   test("a matching payment marks the order paid, takes stock and sends one receipt", async () => {
-    await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32.94", currency: "usd" } })).resolves.toBe("paid");
+    await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32.94", currency: "eur" } })).resolves.toBe("paid");
     expect(db.order.updateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "o1", isPaid: false } }));
     expect(db.productVariant.updateMany).toHaveBeenCalledWith({ where: { id: "v1", stock: { gte: 2 } }, data: { stock: { decrement: 2 } } });
     expect(sendPurchaseReceipt).toHaveBeenCalledTimes(1);
   });
 
   test("a wrong amount or currency changes nothing", async () => {
-    await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32", currency: "USD" } })).rejects.toBeInstanceOf(PaymentMismatchError);
-    await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32.94", currency: "EUR" } })).rejects.toThrow("Payment currency EUR does not match USD");
+    await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32", currency: "EUR" } })).rejects.toBeInstanceOf(PaymentMismatchError);
+    await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32.94", currency: "USD" } })).rejects.toThrow("Payment currency USD does not match EUR");
     expect(db.order.updateMany).not.toHaveBeenCalled();
     expect(db.productVariant.updateMany).not.toHaveBeenCalled();
   });
 
   test("a repeated confirmation changes nothing and sends no second receipt", async () => {
     db.order.updateMany.mockResolvedValue({ count: 0 });
-    await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32.94", currency: "USD" } })).resolves.toBe("already-paid");
+    await expect(updateOrderToPaid({ orderId: "o1", payment: { amount: "32.94", currency: "EUR" } })).resolves.toBe("already-paid");
     expect(db.productVariant.updateMany).not.toHaveBeenCalled();
     expect(sendPurchaseReceipt).not.toHaveBeenCalled();
   });
@@ -182,7 +182,7 @@ describe("PayPal capture", () => {
       id: "PAYPAL-1",
       status: "COMPLETED",
       payer: { email_address: "a@example.com" },
-      purchase_units: [{ payments: { captures: [{ amount: { value: "1.00", currency_code: "USD" } }] } }],
+      purchase_units: [{ payments: { captures: [{ amount: { value: "1.00", currency_code: "EUR" } }] } }],
     });
 
     const result = await approvePayPalOrder("o1", { orderID: "PAYPAL-1" });
@@ -197,7 +197,7 @@ describe("Stripe webhook", () => {
     stripeWebhook(new NextRequest("http://localhost/api/webhooks/stripe", { method: "POST", body, headers: { "stripe-signature": "sig" } }));
   const succeeded = (amount: number) => ({
     type: "payment_intent.succeeded",
-    data: { object: { id: "pi_1", amount_received: amount, currency: "usd", receipt_email: null, metadata: { orderId: "o1" } } },
+    data: { object: { id: "pi_1", amount_received: amount, currency: "eur", receipt_email: null, metadata: { orderId: "o1" } } },
   });
 
   beforeEach(() => {

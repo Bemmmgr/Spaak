@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CheckIcon, XIcon } from "lucide-react";
-import { cn, fomatCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import ProductCard from "@/components/shared/product/product-card";
 import {
   PRICE_BUCKETS,
@@ -37,9 +37,9 @@ const SORT_LABELS: Record<Sort, string> = {
 function priceLabel(value: string) {
   const bucket = PRICE_BUCKETS.find((b) => b.value === value);
   if (!bucket) return value;
-  if (bucket.min === 0) return `Under ${fomatCurrency(bucket.max)}`;
-  if (bucket.max === Infinity) return `${fomatCurrency(bucket.min)} and up`;
-  return `${fomatCurrency(bucket.min)} – ${fomatCurrency(bucket.max)}`;
+  if (bucket.min === 0) return `Under ${formatCurrency(bucket.max)}`;
+  if (bucket.max === Infinity) return `${formatCurrency(bucket.min)} and up`;
+  return `${formatCurrency(bucket.min)} – ${formatCurrency(bucket.max)}`;
 }
 
 const CatalogView = ({ basePath, filters, result, subcategories, categoryNames = {} }: Props) => {

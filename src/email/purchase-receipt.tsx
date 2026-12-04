@@ -1,4 +1,5 @@
 import type { Order } from "@/types";
+import { formatCurrency } from "@/lib/utils";
 import {
   Body,
   Column,
@@ -41,17 +42,6 @@ const previewOrderItems = [
   },
 ];
 
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  currency: "USD",
-  style: "currency",
-  minimumFractionDigits: 2,
-});
-
-const formatCurrency = (amount: number | string | null) => {
-  if (amount === null) return "NaN";
-
-  return currencyFormatter.format(Number(amount));
-};
 
 const serverUrl =
   process.env.NEXT_PUBLIC_SERVER_URL || process.env.SERVER_URL || "http://localhost:3000";

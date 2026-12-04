@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Metadata } from "next";
 import { listMyOrders } from "@/lib/data/orders";
-import { fomatCurrency, formatDateTime, formatId } from "@/lib/utils";
+import { formatCurrency, formatDateTime, formatId } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Pagination from "@/components/shared/pagination";
@@ -58,7 +58,7 @@ const OrdersPage = async (props: {
                   {formatDateTime(order.createdAt).dateTime}
                 </TableCell>
                 <TableCell className="text-right">
-                  {fomatCurrency(order.totalPrice)}
+                  {formatCurrency(order.totalPrice)}
                 </TableCell>
                 <TableCell className="text-center">
                   {order.isPaid && order.paidAt ? (

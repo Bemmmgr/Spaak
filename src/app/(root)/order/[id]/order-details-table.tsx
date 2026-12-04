@@ -16,7 +16,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { fomatCurrency, formatDateTime, formatId } from "@/lib/utils";
+import { formatCurrency, formatDateTime, formatId } from "@/lib/utils";
+import { CURRENCY } from "@/lib/constants";
 
 import {
   PayPalButtons,
@@ -231,7 +232,7 @@ const OrderDetailsTable = ({
                       </TableCell>
                       <TableCell className="text-center">{item.qty}</TableCell>
                       <TableCell className="text-right">
-                        {fomatCurrency(item.price)}
+                        {formatCurrency(item.price)}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -247,19 +248,19 @@ const OrderDetailsTable = ({
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between gap-4">
                   <span>Items</span>
-                  <span>{fomatCurrency(itemsPrice)}</span>
+                  <span>{formatCurrency(itemsPrice)}</span>
                 </div>
                 <div className="flex justify-between gap-4">
                   <span>Tax</span>
-                  <span>{fomatCurrency(taxPrice)}</span>
+                  <span>{formatCurrency(taxPrice)}</span>
                 </div>
                 <div className="flex justify-between gap-4">
                   <span>Shipping</span>
-                  <span>{fomatCurrency(shippingPrice)}</span>
+                  <span>{formatCurrency(shippingPrice)}</span>
                 </div>
                 <div className="flex justify-between gap-4 font-medium">
                   <span>Total</span>
-                  <span>{fomatCurrency(totalPrice)}</span>
+                  <span>{formatCurrency(totalPrice)}</span>
                 </div>
               </div>
 
@@ -269,7 +270,7 @@ const OrderDetailsTable = ({
                   <PayPalScriptProvider
                     options={{
                       clientId: paypalClientId,
-                      currency: "USD",
+                      currency: CURRENCY,
                       intent: "capture",
                     }}
                   >

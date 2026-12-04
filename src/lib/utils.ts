@@ -1,4 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
+import { CURRENCY } from "./constants";
 import { twMerge } from "tailwind-merge";
 import qs from "query-string";
 
@@ -49,21 +50,14 @@ export function round2(value: number | string) {
   }
 }
 
-// currency fomatter
-const CURRENCY_FOMATTER = new Intl.NumberFormat("en-US", {
-  currency: "USD",
-  style: "currency",
-  minimumFractionDigits: 2,
-});
+/** Display locale per site language; English uses Irish conventions (euro, day-first dates). */
+export const LOCALE_TAGS = { nl: "nl-NL", en: "en-IE" } as const;
+export type SiteLocale = keyof typeof LOCALE_TAGS;
 
-export function fomatCurrency(amount: number | string | null) {
-  if (typeof amount === "number") {
-    return CURRENCY_FOMATTER.format(amount);
-  } else if (typeof amount === "string") {
-    return CURRENCY_FOMATTER.format(Number(amount));
-  } else {
-    return "NaN";
-  }
+/** A price in euros, formatted for the site language: "€ 12,95" in Dutch, "€12.95" in English. */
+export function formatCurrency(amount: number | string | null, locale: SiteLocale = "nl") {
+  if (amount === null || Number.isNaN(Number(amount))) return "–";
+  return new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "currency", currency: CURRENCY }).format(Number(amount));
 }
 
 // Format number with thousands separators.
@@ -79,46 +73,15 @@ export function formatId(id: string) {
   return `..${id.substring(id.length - 6)}`;
 }
 
-// Format date and times
-export const formatDateTime = (dateString: Date) => {
-  const dateTimeOptions: Intl.DateTimeFormatOptions = {
-    month: "short", // abbreviated month name (e.g., 'Oct')
-    year: "numeric", // abbreviated month name (e.g., 'Oct')
-    day: "numeric", // numeric day of the month (e.g., '25')
-    hour: "numeric", // numeric hour (e.g., '8')
-    minute: "numeric", // numeric minute (e.g., '30')
-    hour12: true, // use 12-hour clock (true) or 24-hour clock (false)
-    timeZone: "UTC",
-  };
-  const dateOptions: Intl.DateTimeFormatOptions = {
-    weekday: "short", // abbreviated weekday name (e.g., 'Mon')
-    month: "short", // abbreviated month name (e.g., 'Oct')
-    year: "numeric", // numeric year (e.g., '2023')
-    day: "numeric", // numeric day of the month (e.g., '25')
-    timeZone: "UTC",
-  };
-  const timeOptions: Intl.DateTimeFormatOptions = {
-    hour: "numeric", // numeric hour (e.g., '8')
-    minute: "numeric", // numeric minute (e.g., '30')
-    hour12: true, // use 12-hour clock (true) or 24-hour clock (false)
-    timeZone: "UTC",
-  };
-  const formattedDateTime: string = new Date(dateString).toLocaleString(
-    "en-US",
-    dateTimeOptions,
-  );
-  const formattedDate: string = new Date(dateString).toLocaleString(
-    "en-US",
-    dateOptions,
-  );
-  const formattedTime: string = new Date(dateString).toLocaleString(
-    "en-US",
-    timeOptions,
-  );
+// Dates and times in Dutch time, 24-hour clock
+export const formatDateTime = (date: Date | string, locale: SiteLocale = "nl") => {
+  const tag = LOCALE_TAGS[locale];
+  const base = { timeZone: "Europe/Amsterdam" } as const;
+  const value = new Date(date);
   return {
-    dateTime: formattedDateTime,
-    dateOnly: formattedDate,
-    timeOnly: formattedTime,
+    dateTime: value.toLocaleString(tag, { ...base, day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+    dateOnly: value.toLocaleString(tag, { ...base, weekday: "short", day: "numeric", month: "short", year: "numeric" }),
+    timeOnly: value.toLocaleString(tag, { ...base, hour: "2-digit", minute: "2-digit" }),
   };
 };
 

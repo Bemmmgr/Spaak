@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import { deleteOrder } from "@/lib/actions/order.actions";
 import { listOrdersForAdmin } from "@/lib/data/orders";
 import DeleteDialog from "@/components/shared/delete-dialog";
-import { fomatCurrency, formatDateTime, formatId } from "@/lib/utils";
+import { formatCurrency, formatDateTime, formatId } from "@/lib/utils";
 
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -81,7 +81,7 @@ const AdminOrdersPage = async (props: {
                 </TableCell>
                 <TableCell>{order.user.name}</TableCell>
                 <TableCell className="text-right">
-                  {fomatCurrency(order.totalPrice)}
+                  {formatCurrency(order.totalPrice)}
                 </TableCell>
                 <TableCell className="text-center">
                   {order.isPaid && order.paidAt ? (

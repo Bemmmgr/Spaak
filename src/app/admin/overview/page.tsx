@@ -8,7 +8,7 @@ import { getOrderSummary } from "@/lib/data/orders";
 
 import { BadgeDollarSign, Barcode, CreditCard, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { fomatCurrency, formatDateTime, formatNumber } from "@/lib/utils";
+import { formatCurrency, formatDateTime, formatNumber } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -67,7 +67,7 @@ const AdminOverviewPage = async () => {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Total Revenue"
-          value={fomatCurrency(totalRevenue)}
+          value={formatCurrency(totalRevenue)}
           description="All-time paid and unpaid order value"
           icon={BadgeDollarSign}
         />
@@ -132,7 +132,7 @@ const AdminOverviewPage = async () => {
                       {formatDateTime(order.createdAt).dateOnly}
                     </TableCell>
                     <TableCell className="text-right font-medium">
-                      {fomatCurrency(order.totalPrice)}
+                      {formatCurrency(order.totalPrice)}
                     </TableCell>
                     <TableCell className="text-right">
                       <Link

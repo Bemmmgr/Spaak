@@ -11,7 +11,7 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 import { Button } from "@/components/ui/button";
-import { fomatCurrency } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { SERVER_URL } from "@/lib/constants";
 
 const stripePromise = loadStripe(
@@ -75,7 +75,7 @@ const StripeForm = ({ priceInCents, orderId }: StripeFormProps) => {
       >
         {isLoading
           ? "Purchasing..."
-          : `Purchase ${fomatCurrency(priceInCents / 100)}`}
+          : `Purchase ${formatCurrency(priceInCents / 100)}`}
       </Button>
     </form>
   );

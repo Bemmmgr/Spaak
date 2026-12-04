@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { formatId, fomatCurrency } from "@/lib/utils";
+import { formatId, formatCurrency } from "@/lib/utils";
 import { deleteProduct } from "@/lib/actions/product.actions";
 import { searchProducts } from "@/lib/data/catalog";
 import { totalStock } from "@/lib/catalog";
@@ -128,7 +128,7 @@ const AdminProductsPage = async (props: {
                       </div>
                     </TableCell>
                     <TableCell className="text-right font-medium">
-                      {fomatCurrency(product.price)}
+                      {formatCurrency(product.price)}
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline">{product.category.name}</Badge>

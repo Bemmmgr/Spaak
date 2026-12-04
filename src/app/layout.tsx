@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 // root layout
 export const metadata: Metadata = {
   title: {
-    template: `%s | EStore`,
+    template: `%s | ${APP_NAME}`,
     default: APP_NAME,
   },
   description: APP_DESCRIPTION,

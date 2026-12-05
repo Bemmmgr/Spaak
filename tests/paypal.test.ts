@@ -60,6 +60,21 @@ describe("PayPal client", () => {
     expect(calls[1].url).toMatch(/\/v2\/checkout\/orders\/ORDER-1\/capture$/);
   });
 
+  test("refunds part of a capture, with a request id so a retry cannot refund twice", async () => {
+    answers.push(json({ access_token: "token-123" }), json({ id: "REFUND-1", status: "COMPLETED" }));
+
+    await expect(paypal.refundCapture("CAP-1", "19.95", "refund-row-1")).resolves.toEqual({ id: "REFUND-1", status: "COMPLETED" });
+    expect(calls[1].url).toMatch(/\/v2\/payments\/captures\/CAP-1\/refund$/);
+    expect((calls[1].init.headers as Record<string, string>)["PayPal-Request-Id"]).toBe("refund-row-1");
+    expect(JSON.parse(String(calls[1].init.body))).toEqual({ amount: { value: "19.95", currency_code: "EUR" } });
+  });
+
+  test("finds the capture of an order captured before its id was stored", async () => {
+    answers.push(json({ access_token: "token-123" }), json({ purchase_units: [{ payments: { captures: [{ id: "CAP-9" }] } }] }));
+    await expect(paypal.getCaptureId("ORDER-1")).resolves.toBe("CAP-9");
+    expect(calls[1].url).toMatch(/\/v2\/checkout\/orders\/ORDER-1$/);
+  });
+
   test("turns a PayPal error into a readable message", async () => {
     answers.push(
       json({ access_token: "token-123" }),

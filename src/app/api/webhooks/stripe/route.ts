@@ -4,6 +4,7 @@ import { prisma } from "@/db/prisma";
 import { PaymentMismatchError } from "@/lib/payments/mark-order-paid";
 import { settleStripeIntent } from "@/lib/payments/stripe-settle";
 import { logOrderNote } from "@/lib/orders/lifecycle";
+import { updateRefundStatus } from "@/lib/payments/refunds";
 
 // Stripe calls this when a payment changes. The signature proves the event
 // came from Stripe. Each event is recorded once it has been handled, so a
@@ -12,7 +13,14 @@ import { logOrderNote } from "@/lib/orders/lifecycle";
 // two deliveries of the same event arriving at once.
 
 /** The events this route acts on; anything else is acknowledged and ignored. */
-const HANDLED = new Set(["payment_intent.succeeded", "payment_intent.processing", "payment_intent.payment_failed"]);
+const HANDLED = new Set([
+  "payment_intent.succeeded",
+  "payment_intent.processing",
+  "payment_intent.payment_failed",
+  // A refund can take days (iDEAL | Wero refunds go back by bank transfer)
+  "refund.updated",
+  "charge.refund.updated",
+]);
 
 async function alreadyHandled(eventId: string) {
   return Boolean(await prisma.webhookEvent.findUnique({ where: { id: eventId } }));
@@ -45,6 +53,13 @@ export async function POST(req: NextRequest) {
   }
   if (await alreadyHandled(event.id)) {
     return NextResponse.json({ message: "Already handled" });
+  }
+
+  if (event.type === "refund.updated" || event.type === "charge.refund.updated") {
+    const refund = event.data.object as Stripe.Refund;
+    const known = await updateRefundStatus(refund.id, refund.status ?? "pending");
+    await markHandled(event);
+    return NextResponse.json({ message: known ? `Refund ${refund.status}` : "Unknown refund" });
   }
 
   const intent = event.data.object as Stripe.PaymentIntent;

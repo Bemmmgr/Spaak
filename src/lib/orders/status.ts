@@ -2,10 +2,12 @@
 // the tests can use it; the database side is in ./lifecycle.ts.
 //
 //   PENDING_PAYMENT ──paid──▶ PAID ──shipped──▶ SHIPPED ──delivered──▶ DELIVERED
-//          │
+//          │                   │
+//          │                   └──withdrawn in full before shipping──▶ CANCELLED (refunded)
 //          └──expired / cancelled──▶ CANCELLED ──late payment, stock retaken──▶ PAID
 //
-// Cancelling a paid order needs a refund and arrives with the withdrawal flow.
+// Withdrawals after shipping do not change the order status; they are
+// tracked on their own (see ./withdrawal.ts).
 
 export const ORDER_STATUSES = ["PENDING_PAYMENT", "PAID", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
@@ -13,11 +15,11 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 /** Who made a change: shown in the order history. */
 export type OrderActor = "customer" | "admin" | "payment" | "system";
 
-export type CancelReason = "EXPIRED" | "CUSTOMER" | "ADMIN";
+export type CancelReason = "EXPIRED" | "CUSTOMER" | "ADMIN" | "WITHDRAWN";
 
 export const ORDER_TRANSITIONS: Readonly<Record<OrderStatus, readonly OrderStatus[]>> = {
   PENDING_PAYMENT: ["PAID", "CANCELLED"],
-  PAID: ["SHIPPED"],
+  PAID: ["SHIPPED", "CANCELLED"],
   SHIPPED: ["DELIVERED"],
   DELIVERED: [],
   // Only for a payment that arrives after the order was cancelled

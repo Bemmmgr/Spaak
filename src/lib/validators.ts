@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { formatNumberWithDecimal } from "./utils";
-import { CARRIERS, PAYMENT_METHODS, USER_ROLES } from "./constants";
+import { CARRIERS, PAYMENT_METHODS, USER_ROLES, WITHDRAWAL_REASONS } from "./constants";
 
 // scheme for inserting products
 const currency = z
@@ -196,6 +196,18 @@ export const paymentresultSchema = z.object({
   status: z.string(),
   email_address: z.string(),
   pricePaid: z.string(),
+  // PayPal capture, needed to refund it
+  captureId: z.string().optional(),
+});
+
+// The withdrawal declaration (herroepingsverklaring). A signed-in customer is
+// identified by the session; anyone else by order number and account email.
+export const withdrawalSchema = z.object({
+  orderNumber: z.string().trim().toUpperCase().regex(/^SPK-[0-9A-Z]{8}$/, "Validation.orderNumber"),
+  email: z.email("Validation.emailInvalid"),
+  name: z.string().trim().min(3, "Validation.nameMin"),
+  reason: z.enum(WITHDRAWAL_REASONS).optional(),
+  items: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(0).max(1000) })).min(1),
 });
 
 // schema for update profile

@@ -92,6 +92,27 @@ export type Order = z.infer<typeof insertOrderSchema> & {
     email: string;
   };
   paymentResult: PaymentResult;
+  withdrawals?: WithdrawalView[];
+  refunds?: RefundView[];
+};
+
+// Withdrawals and refunds as the order page shows them (amounts as strings)
+export type WithdrawalView = {
+  id: string;
+  number: string;
+  status: "REQUESTED" | "RECEIVED" | "REFUNDED";
+  requestedAt: Date | string;
+  itemsAmount: string;
+  shippingAmount: string;
+  items: { variantId: string; qty: number; name: string; variant: string }[];
+};
+
+export type RefundView = {
+  id: string;
+  withdrawalId: string | null;
+  amount: string;
+  status: string;
+  reason: string;
 };
 
 export type PaymentResult = z.infer<typeof paymentresultSchema>;

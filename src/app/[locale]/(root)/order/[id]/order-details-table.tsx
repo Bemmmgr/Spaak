@@ -33,6 +33,7 @@ import {
 import { isPaymentDue } from "@/lib/orders/status";
 import OrderStatusBadge from "@/components/shared/order-status-badge";
 import { CancelOrderButton, MarkAsDeliveredButton, ShipOrderForm } from "./order-actions";
+import { WithdrawalsCard, WithdrawButton } from "./withdrawal-panel";
 import { toast } from "sonner";
 import StripePayment from "./stripe-payment";
 
@@ -87,6 +88,8 @@ const OrderDetailsTable = ({
   const when = (date: Date | string) => formatDateTime(date, locale).dateTime;
   const canPay = isPaymentDue(order);
   const isShipped = status === "SHIPPED" || status === "DELIVERED";
+  const withdrawnQty = (variantId: string) =>
+    (order.withdrawals ?? []).flatMap((w) => w.items).filter((i) => i.variantId === variantId).reduce((sum, i) => sum + i.qty, 0);
 
   const handleCreatePayPalOrder = async () => {
     const response = await createPayPalOrder(order.id);
@@ -213,7 +216,14 @@ const OrderDetailsTable = ({
                           </span>
                         </Link>
                       </TableCell>
-                      <TableCell className="text-center">{item.qty}</TableCell>
+                      <TableCell className="text-center">
+                        {item.qty}
+                        {withdrawnQty(item.variantId) > 0 && (
+                          <span className="block text-xs text-muted-foreground">
+                            {t("withdrawnQty", { qty: withdrawnQty(item.variantId) })}
+                          </span>
+                        )}
+                      </TableCell>
                       <TableCell className="text-right">
                         {money(item.price)}
                       </TableCell>
@@ -223,6 +233,7 @@ const OrderDetailsTable = ({
               </Table>
             </CardContent>
           </Card>
+          <WithdrawalsCard order={order} isAdmin={isAdmin} />
         </div>
 
         <div>
@@ -280,6 +291,8 @@ const OrderDetailsTable = ({
               )}
 
               {canPay && !paymentProcessing && <CancelOrderButton orderId={order.id} />}
+
+              {!isAdmin && <WithdrawButton order={order} />}
 
               {isAdmin && status === "PAID" && <ShipOrderForm orderId={order.id} />}
               {isAdmin && status === "SHIPPED" && <MarkAsDeliveredButton orderId={order.id} />}

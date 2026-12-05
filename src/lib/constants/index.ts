@@ -20,6 +20,17 @@ export const FREE_SHIPPING_MIN_PRICE = 30;
 // An unpaid order holds its stock this long, then is cancelled
 export const PAYMENT_WINDOW_MINUTES = 30;
 
+// Statutory right of withdrawal (herroepingsrecht): through the 14th day
+// after delivery
+export const WITHDRAWAL_DAYS = 14;
+
+// Optional reasons a customer can give, as at large Dutch webshops; asking
+// is allowed, requiring an answer is not
+export const WITHDRAWAL_REASONS = ["CHANGED_MIND", "DOES_NOT_FIT", "DAMAGED", "WRONG_ITEM", "OTHER"] as const;
+
+// Where withdrawn goods go back to. Fictional: Spaak is a demo shop.
+export const RETURN_ADDRESS = "Spaak Retouren, Retourstraat 1, 1234 AB Voorbeeldstad, Nederland";
+
 // Parcel carriers an admin can choose when shipping an order
 export const CARRIERS = ["PostNL", "DHL", "DPD", "UPS", "GLS"] as const;
 

@@ -34,6 +34,8 @@ export const db = {
   orderItem: model(),
   orderEvent: model(),
   webhookEvent: model(),
+  withdrawal: model(),
+  refund: model(),
   product: model(),
   productVariant: model(),
   productSpec: model(),

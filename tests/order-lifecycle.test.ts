@@ -41,6 +41,8 @@ describe("the status table", () => {
     expect(canTransition("PAID", "SHIPPED")).toBe(true);
     expect(canTransition("SHIPPED", "DELIVERED")).toBe(true);
     expect(canTransition("CANCELLED", "PAID")).toBe(true);
+    // A full withdrawal before shipping
+    expect(canTransition("PAID", "CANCELLED")).toBe(true);
 
     expect(canTransition("PENDING_PAYMENT", "SHIPPED")).toBe(false);
     expect(canTransition("PAID", "DELIVERED")).toBe(false);

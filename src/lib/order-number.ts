@@ -7,7 +7,8 @@
 export const ORDER_NUMBER_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 const LENGTH = 8;
 
-export function newOrderNumber(random: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string {
+/** A random reference such as SPK-7KQ4M2XD or RET-4KQ7M2XD. */
+export function newReference(prefix: string, random: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string {
   const size = ORDER_NUMBER_ALPHABET.length;
   // Bytes at or above this limit would make some characters more likely than others
   const limit = 256 - (256 % size);
@@ -17,7 +18,16 @@ export function newOrderNumber(random: (n: number) => Uint8Array = (n) => crypto
       if (byte < limit && code.length < LENGTH) code += ORDER_NUMBER_ALPHABET[byte % size];
     }
   }
-  return `SPK-${code}`;
+  return `${prefix}-${code}`;
+}
+
+export function newOrderNumber(random?: (n: number) => Uint8Array): string {
+  return newReference("SPK", random);
+}
+
+/** Withdrawal numbers use the same scheme with their own prefix. */
+export function newWithdrawalNumber(random?: (n: number) => Uint8Array): string {
+  return newReference("RET", random);
 }
 
 /**

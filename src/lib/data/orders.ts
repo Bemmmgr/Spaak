@@ -6,6 +6,7 @@ import { converToPlainObject } from "@/lib/utils";
 import { getSessionUser, requireAdminUser, requireUser } from "@/lib/auth-guard";
 import { expireUnpaidOrders } from "@/lib/orders/lifecycle";
 import { PAID_STATUSES } from "@/lib/orders/status";
+import { canWithdraw, remainingLines } from "@/lib/orders/withdrawal";
 
 // Order reads for Server Components (not Server Actions, so not callable from
 // the browser). Each checks who is asking, then cancels any unpaid orders in
@@ -27,6 +28,8 @@ export async function getOrderForViewer(orderId: string) {
     include: {
       orderItems: true,
       user: { select: { name: true, email: true } },
+      withdrawals: { include: { items: true }, orderBy: { requestedAt: "asc" } },
+      refunds: { orderBy: { createdAt: "asc" } },
     },
   });
 
@@ -169,4 +172,45 @@ export async function listOrdersForAdmin({
   });
 
   return { data, totalPages: Math.ceil(dataCount / limit) };
+}
+
+/** The signed-in customer's orders that can still be withdrawn from. */
+export async function listMyWithdrawableOrders() {
+  const { id: userId } = await requireUser();
+  const orders = await prisma.order.findMany({
+    where: { userId, status: { in: ["PAID", "SHIPPED", "DELIVERED"] } },
+    include: {
+      orderItems: true,
+      withdrawals: { select: { items: { select: { variantId: true, qty: true } } } },
+      user: { select: { name: true, email: true } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  return orders.filter((order) => canWithdraw(order)).map((order) => ({
+    id: order.id,
+    orderNumber: order.orderNumber,
+    createdAt: order.createdAt,
+    name: order.user.name,
+    email: order.user.email,
+    shippingPrice: order.shippingPrice.toString(),
+    lines: remainingLines(order),
+  }));
+}
+
+/** Withdrawals for the admin, open ones first. */
+export async function listWithdrawalsForAdmin({ page, limit = PAGE_SIZE }: { page: number; limit?: number }) {
+  await requireAdminUser();
+  const [open, closed] = await Promise.all([
+    prisma.withdrawal.count({ where: { status: { not: "REFUNDED" } } }),
+    prisma.withdrawal.count({ where: { status: "REFUNDED" } }),
+  ]);
+  const data = await prisma.withdrawal.findMany({
+    // REQUESTED and RECEIVED sort before REFUNDED (enum order)
+    orderBy: [{ status: "asc" }, { requestedAt: "desc" }],
+    include: { order: { select: { id: true, orderNumber: true } }, items: true },
+    take: limit,
+    skip: (page - 1) * limit,
+  });
+  return { data, open, totalPages: Math.ceil((open + closed) / limit) };
 }

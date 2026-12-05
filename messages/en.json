@@ -25,7 +25,8 @@
   },
   "Footer": {
     "demo": "{app} is a demo shop. No real orders are placed, and it is not affiliated with any of the brands shown.",
-    "photos": "Product names belong to their brands; photos are generic."
+    "photos": "Product names belong to their brands; photos are generic.",
+    "withdraw": "Withdraw from contract here"
   },
   "Home": {
     "title": "Home",
@@ -189,14 +190,34 @@
     "cancelReasons": {
       "EXPIRED": "The payment time ran out, so the items went back on sale.",
       "CUSTOMER": "You cancelled this order.",
-      "ADMIN": "Spaak cancelled this order."
+      "ADMIN": "Spaak cancelled this order.",
+      "WITHDRAWN": "You withdrew from this order before it shipped; the amount is refunded."
     },
     "refundPending": "Your payment arrived after the order was cancelled and the items are no longer available. We will refund the full amount.",
     "markShipped": "Mark as shipped",
     "carrier": "Carrier",
     "trackingNumber": "Tracking number",
     "payOnline": "Pay online",
-    "paymentProcessing": "Your payment is being processed. This page shows the order as paid once it is confirmed."
+    "paymentProcessing": "Your payment is being processed. This page shows the order as paid once it is confirmed.",
+    "withdrawUntil": "You can withdraw until {date}.",
+    "withdrawalsTitle": "Withdrawals",
+    "withdrawalRequested": "{number}, declared on {date}",
+    "withdrawalStatus": {
+      "REQUESTED": "Waiting for your return",
+      "RECEIVED": "Received, refund on its way",
+      "REFUNDED": "Refunded"
+    },
+    "withdrawalAmount": "Refund {amount}",
+    "returnTo": "Send to: {address}",
+    "withdrawnQty": "{qty} withdrawn",
+    "refundStatus": {
+      "PENDING": "Refund of {amount} pending",
+      "SUCCEEDED": "{amount} refunded",
+      "FAILED": "Refund of {amount} failed"
+    },
+    "markReceived": "Return received – refund {amount}",
+    "retryRefund": "Retry refund",
+    "refundLatePayment": "Refund payment"
   },
   "OrderStatus": {
     "PENDING_PAYMENT": "Awaiting payment",
@@ -281,7 +302,12 @@
     "orderIsCancelled": "This order has been cancelled",
     "stockChanged": "{name} has just sold out or run low. Please check your cart.",
     "paymentInProgress": "A payment for this order is already being processed",
-    "orderCannotBePaid": "This order can no longer be paid online"
+    "orderCannotBePaid": "This order can no longer be paid online",
+    "withdrawalNotFound": "No order that can be withdrawn matches this order number and email address",
+    "withdrawalClosed": "This order can no longer be withdrawn",
+    "withdrawalNoItems": "Choose at least one item to withdraw",
+    "withdrawalBadItem": "An item or quantity cannot be withdrawn",
+    "withdrawalDeclared": "Withdrawal {number} received"
   },
   "Validation": {
     "emailInvalid": "Enter a valid email address",
@@ -301,11 +327,67 @@
     "paymentMethodInvalid": "Choose one of the payment methods shown",
     "reviewTitleMin": "Title must be at least 3 characters",
     "reviewTextMin": "Review must be at least 3 characters",
-    "ratingRange": "Choose a rating from 1 to 5"
+    "ratingRange": "Choose a rating from 1 to 5",
+    "orderNumber": "Enter an order number like SPK-7KQ4M2XD"
   },
   "NotFound": {
     "title": "Page not found",
     "description": "The page you are looking for does not exist or has moved.",
     "home": "Back to the shop"
+  },
+  "Withdraw": {
+    "title": "Withdraw from contract",
+    "intro": "You can withdraw from your purchase without giving a reason, until {days} days after delivery. Choose the items below; on the next step you check and confirm your withdrawal.",
+    "findTitle": "Which order?",
+    "orderNumber": "Order number",
+    "orderNumberHint": "For example SPK-7KQ4M2XD, from your order confirmation",
+    "email": "Email address you ordered with",
+    "find": "Find order",
+    "finding": "Searching…",
+    "yourOrders": "Your orders you can withdraw from",
+    "noOrders": "None of your orders can be withdrawn right now.",
+    "otherOrder": "Find another order",
+    "orderedOn": "Ordered on {date}",
+    "choose": "Choose",
+    "itemsTitle": "Items from order {order}",
+    "quantity": "Quantity",
+    "name": "Your name",
+    "confirmEmail": "Send the confirmation to",
+    "reason": "Reason (optional)",
+    "reasonNone": "I'd rather not say",
+    "reasons": {
+      "CHANGED_MIND": "I changed my mind",
+      "DOES_NOT_FIT": "It doesn't fit my bike",
+      "DAMAGED": "It arrived damaged",
+      "WRONG_ITEM": "I received the wrong item",
+      "OTHER": "Other"
+    },
+    "next": "Continue",
+    "reviewTitle": "Check your withdrawal",
+    "reviewOrder": "Order {order}",
+    "refundEstimate": "Refund: {amount}",
+    "shippingIncluded": "Includes the original shipping costs, because you withdraw from the whole order.",
+    "returnCostsNote": "Sending items back is at your own cost.",
+    "back": "Back",
+    "confirm": "Confirm withdrawal",
+    "confirming": "Sending…",
+    "doneTitle": "Withdrawal received",
+    "doneNumber": "Your reference is {number}. We sent a confirmation to {email}.",
+    "doneReturn": "Send the items within {days} days to the address below, with your reference on the parcel. We refund {amount} within {days} days of receiving them.",
+    "doneRefunded": "Your order had not shipped yet, so {amount} goes back to your original payment method straight away.",
+    "doneRefundFailed": "Your order had not shipped yet. The refund of {amount} could not be issued automatically; we will make it within {days} days."
+  },
+  "WithdrawalEmail": {
+    "preview": "We received your withdrawal {number}",
+    "heading": "Withdrawal received",
+    "greeting": "Hi {name},",
+    "received": "We received your withdrawal from order {order} on {date}.",
+    "reference": "Reference {number}",
+    "refundAmount": "Refund: {amount}",
+    "returnSteps": "Send the items within {days} days to the address below and write {number} on the parcel.",
+    "returnCosts": "Sending the items back is at your own cost.",
+    "refundAfterReturn": "We refund the amount to your original payment method within {days} days of receiving the items.",
+    "refundNow": "Your order had not shipped yet, so the amount goes back to your original payment method now.",
+    "keep": "Keep this email as proof of your withdrawal."
   }
 }

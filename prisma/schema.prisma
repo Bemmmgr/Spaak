@@ -193,12 +193,14 @@ model Order {
   shippedAt       DateTime?   @db.Timestamp(6)
   deliveredAt     DateTime?   @db.Timestamp(6)
   cancelledAt     DateTime?   @db.Timestamp(6)
-  // EXPIRED, CUSTOMER or ADMIN
+  // EXPIRED, CUSTOMER, ADMIN or WITHDRAWN
   cancelReason    String?
   createdAt       DateTime    @default(now()) @db.Timestamp(6)
   user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   orderItems      OrderItem[]
   events          OrderEvent[]
+  withdrawals     Withdrawal[]
+  refunds         Refund[]
 
   @@index([status, expiresAt])
 }
@@ -270,4 +272,73 @@ model WebhookEvent {
   provider    String
   type        String
   processedAt DateTime @default(now()) @db.Timestamp(6)
+}
+
+enum WithdrawalStatus {
+  // Declared; any shipped goods are on their way back
+  REQUESTED
+  // Goods back in stock (or never shipped); refund not issued yet
+  RECEIVED
+  // Refund issued to the original payment method
+  REFUNDED
+}
+
+// A withdrawal (herroeping) under the 14-day right of withdrawal, kept as the
+// customer declared it
+model Withdrawal {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  // Shown to the customer, e.g. RET-4KQ7M2XD
+  number         String           @unique
+  orderId        String           @db.Uuid
+  status         WithdrawalStatus @default(REQUESTED)
+  name           String
+  email          String
+  locale         String
+  // Optional; the customer does not have to give one
+  reason         String?
+  // Items withdrawn, and the standard shipping when this completes a full withdrawal
+  itemsAmount    Decimal          @db.Decimal(12, 2)
+  shippingAmount Decimal          @db.Decimal(12, 2)
+  requestedAt    DateTime         @default(now()) @db.Timestamp(6)
+  receivedAt     DateTime?        @db.Timestamp(6)
+  refundedAt     DateTime?        @db.Timestamp(6)
+  order          Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  items          WithdrawalItem[]
+  refunds        Refund[]
+
+  @@index([orderId])
+  @@index([status])
+}
+
+model WithdrawalItem {
+  withdrawalId String     @db.Uuid
+  variantId    String     @db.Uuid
+  qty          Int
+  // Unit price, name and options as on the order line
+  price        Decimal    @db.Decimal(12, 2)
+  name         String
+  variant      String     @default("")
+  withdrawal   Withdrawal @relation(fields: [withdrawalId], references: [id], onDelete: Cascade)
+
+  @@id([withdrawalId, variantId])
+}
+
+// Money sent back to the customer through the payment provider
+model Refund {
+  id               String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId          String      @db.Uuid
+  withdrawalId     String?     @db.Uuid
+  // stripe or paypal
+  provider         String
+  providerRefundId String?     @unique
+  amount           Decimal     @db.Decimal(12, 2)
+  // PENDING, SUCCEEDED or FAILED
+  status           String      @default("PENDING")
+  // WITHDRAWAL or PAID_AFTER_CANCEL
+  reason           String
+  createdAt        DateTime    @default(now()) @db.Timestamp(6)
+  order            Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  withdrawal       Withdrawal? @relation(fields: [withdrawalId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
 }

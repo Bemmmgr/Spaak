@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { AuthorizationError } from "@/lib/auth-guard";
 import { PaymentMismatchError } from "@/lib/payments/mark-order-paid";
 import { formatError } from "@/lib/utils";
+import { WithdrawalError } from "@/lib/orders/withdrawal";
 import { ShopperError, translateMessage } from "./messages";
 
 /**
@@ -16,6 +17,7 @@ export async function shopperMessages() {
     t,
     error(error: unknown): string {
       if (error instanceof ShopperError) return t(error.key, error.values);
+      if (error instanceof WithdrawalError) return t(error.key);
       if (error instanceof AuthorizationError) return t("signInRequired");
       if (error instanceof PaymentMismatchError) return t("paymentMismatch");
       const e = error as { name?: string; code?: string };

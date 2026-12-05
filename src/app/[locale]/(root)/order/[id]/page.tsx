@@ -47,6 +47,12 @@ const OrderDetailsPage = async (props: {
       order={{
         ...order,
         shippingAddress: order.shippingAddress as ShippingAddress,
+        withdrawals: order.withdrawals.map((withdrawal) => ({
+          ...withdrawal,
+          itemsAmount: withdrawal.itemsAmount.toString(),
+          shippingAmount: withdrawal.shippingAmount.toString(),
+        })),
+        refunds: order.refunds.map((refund) => ({ ...refund, amount: refund.amount.toString() })),
       }}
       paymentProcessing={paymentProcessing}
       paypalClientId={process.env.PAYPAL_CLIENT_ID || "sb"}

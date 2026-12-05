@@ -25,7 +25,8 @@
   },
   "Footer": {
     "demo": "{app} is een demowinkel. Er worden geen echte bestellingen geplaatst en de winkel is niet verbonden aan de getoonde merken.",
-    "photos": "Productnamen horen bij hun merken; de foto's zijn algemeen."
+    "photos": "Productnamen horen bij hun merken; de foto's zijn algemeen.",
+    "withdraw": "Hier de overeenkomst herroepen"
   },
   "Home": {
     "title": "Home",
@@ -189,14 +190,34 @@
     "cancelReasons": {
       "EXPIRED": "De betaaltijd is verlopen, dus de artikelen zijn weer in de verkoop.",
       "CUSTOMER": "Je hebt deze bestelling geannuleerd.",
-      "ADMIN": "Spaak heeft deze bestelling geannuleerd."
+      "ADMIN": "Spaak heeft deze bestelling geannuleerd.",
+      "WITHDRAWN": "Je hebt deze bestelling herroepen voordat die werd verzonden; het bedrag is teruggestort."
     },
     "refundPending": "Je betaling kwam binnen nadat de bestelling was geannuleerd en de artikelen zijn niet meer leverbaar. We storten het volledige bedrag terug.",
     "markShipped": "Markeren als verzonden",
     "carrier": "Vervoerder",
     "trackingNumber": "Trackcode",
     "payOnline": "Online betalen",
-    "paymentProcessing": "Je betaling wordt verwerkt. Zodra die is bevestigd, staat de bestelling hier als betaald."
+    "paymentProcessing": "Je betaling wordt verwerkt. Zodra die is bevestigd, staat de bestelling hier als betaald.",
+    "withdrawUntil": "Je kunt herroepen tot en met {date}.",
+    "withdrawalsTitle": "Herroepingen",
+    "withdrawalRequested": "{number}, doorgegeven op {date}",
+    "withdrawalStatus": {
+      "REQUESTED": "Wacht op je retour",
+      "RECEIVED": "Ontvangen, terugbetaling volgt",
+      "REFUNDED": "Terugbetaald"
+    },
+    "withdrawalAmount": "Terugbetaling {amount}",
+    "returnTo": "Sturen naar: {address}",
+    "withdrawnQty": "{qty} herroepen",
+    "refundStatus": {
+      "PENDING": "Terugbetaling van {amount} in behandeling",
+      "SUCCEEDED": "{amount} terugbetaald",
+      "FAILED": "Terugbetaling van {amount} mislukt"
+    },
+    "markReceived": "Retour ontvangen – {amount} terugbetalen",
+    "retryRefund": "Terugbetaling opnieuw proberen",
+    "refundLatePayment": "Betaling terugstorten"
   },
   "OrderStatus": {
     "PENDING_PAYMENT": "Wacht op betaling",
@@ -281,7 +302,12 @@
     "orderIsCancelled": "Deze bestelling is geannuleerd",
     "stockChanged": "{name} is net uitverkocht of bijna op. Controleer je winkelwagen.",
     "paymentInProgress": "Er wordt al een betaling voor deze bestelling verwerkt",
-    "orderCannotBePaid": "Deze bestelling kan niet meer online worden betaald"
+    "orderCannotBePaid": "Deze bestelling kan niet meer online worden betaald",
+    "withdrawalNotFound": "Er is geen bestelling die je kunt herroepen met dit bestelnummer en e-mailadres",
+    "withdrawalClosed": "Deze bestelling kan niet meer worden herroepen",
+    "withdrawalNoItems": "Kies minstens één artikel om te herroepen",
+    "withdrawalBadItem": "Een artikel of aantal kan niet worden herroepen",
+    "withdrawalDeclared": "Herroeping {number} ontvangen"
   },
   "Validation": {
     "emailInvalid": "Vul een geldig e-mailadres in",
@@ -301,11 +327,67 @@
     "paymentMethodInvalid": "Kies een van de getoonde betaalmethoden",
     "reviewTitleMin": "De titel moet minstens 3 tekens hebben",
     "reviewTextMin": "Je beoordeling moet minstens 3 tekens hebben",
-    "ratingRange": "Kies een waardering van 1 tot 5"
+    "ratingRange": "Kies een waardering van 1 tot 5",
+    "orderNumber": "Vul een bestelnummer in zoals SPK-7KQ4M2XD"
   },
   "NotFound": {
     "title": "Pagina niet gevonden",
     "description": "De pagina die je zoekt bestaat niet of is verplaatst.",
     "home": "Terug naar de winkel"
+  },
+  "Withdraw": {
+    "title": "Overeenkomst herroepen",
+    "intro": "Je kunt tot en met {days} dagen na levering zonder opgave van reden van je aankoop af. Kies hieronder de artikelen; in de volgende stap controleer en bevestig je de herroeping.",
+    "findTitle": "Welke bestelling?",
+    "orderNumber": "Bestelnummer",
+    "orderNumberHint": "Bijvoorbeeld SPK-7KQ4M2XD, uit je orderbevestiging",
+    "email": "E-mailadres waarmee je hebt besteld",
+    "find": "Bestelling zoeken",
+    "finding": "Bezig met zoeken…",
+    "yourOrders": "Je bestellingen die je kunt herroepen",
+    "noOrders": "Je hebt nu geen bestellingen die je kunt herroepen.",
+    "otherOrder": "Andere bestelling zoeken",
+    "orderedOn": "Besteld op {date}",
+    "choose": "Kiezen",
+    "itemsTitle": "Artikelen uit bestelling {order}",
+    "quantity": "Aantal",
+    "name": "Je naam",
+    "confirmEmail": "Stuur de bevestiging naar",
+    "reason": "Reden (niet verplicht)",
+    "reasonNone": "Zeg ik liever niet",
+    "reasons": {
+      "CHANGED_MIND": "Ik heb me bedacht",
+      "DOES_NOT_FIT": "Past niet op mijn fiets",
+      "DAMAGED": "Beschadigd aangekomen",
+      "WRONG_ITEM": "Verkeerd artikel ontvangen",
+      "OTHER": "Anders"
+    },
+    "next": "Verder",
+    "reviewTitle": "Controleer je herroeping",
+    "reviewOrder": "Bestelling {order}",
+    "refundEstimate": "Terugbetaling: {amount}",
+    "shippingIncluded": "Inclusief de oorspronkelijke verzendkosten, omdat je de hele bestelling herroept.",
+    "returnCostsNote": "De kosten van het terugsturen zijn voor jou.",
+    "back": "Terug",
+    "confirm": "Herroeping bevestigen",
+    "confirming": "Bezig met versturen…",
+    "doneTitle": "Herroeping ontvangen",
+    "doneNumber": "Je referentie is {number}. We hebben een bevestiging gestuurd naar {email}.",
+    "doneReturn": "Stuur de artikelen binnen {days} dagen naar het adres hieronder, met je referentie op het pakket. We betalen {amount} binnen {days} dagen na ontvangst terug.",
+    "doneRefunded": "Je bestelling was nog niet verzonden, dus {amount} gaat direct terug via je oorspronkelijke betaalmethode.",
+    "doneRefundFailed": "Je bestelling was nog niet verzonden. De terugbetaling van {amount} lukte niet automatisch; we regelen die binnen {days} dagen."
+  },
+  "WithdrawalEmail": {
+    "preview": "We hebben je herroeping {number} ontvangen",
+    "heading": "Herroeping ontvangen",
+    "greeting": "Hoi {name},",
+    "received": "We hebben op {date} je herroeping van bestelling {order} ontvangen.",
+    "reference": "Referentie {number}",
+    "refundAmount": "Terugbetaling: {amount}",
+    "returnSteps": "Stuur de artikelen binnen {days} dagen naar het adres hieronder en zet {number} op het pakket.",
+    "returnCosts": "De kosten van het terugsturen zijn voor jou.",
+    "refundAfterReturn": "We storten het bedrag binnen {days} dagen na ontvangst van de artikelen terug via je oorspronkelijke betaalmethode.",
+    "refundNow": "Je bestelling was nog niet verzonden, dus het bedrag gaat nu terug via je oorspronkelijke betaalmethode.",
+    "keep": "Bewaar deze e-mail als bewijs van je herroeping."
   }
 }

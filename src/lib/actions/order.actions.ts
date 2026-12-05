@@ -312,6 +312,7 @@ export async function approvePayPalOrder(
         status: captureData.status,
         email_address: captureData.payer?.email_address ?? "",
         pricePaid: captured.value,
+        captureId: captureData.purchase_units?.[0]?.payments?.captures?.[0]?.id,
       },
       payment: { amount: captured.value, currency: captured.currency_code },
     });

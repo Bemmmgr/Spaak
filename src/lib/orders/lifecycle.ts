@@ -132,6 +132,13 @@ export async function cancelUnpaidOrder(
 
     const lines = await tx.orderItem.findMany({ where: { orderId }, select: { variantId: true, qty: true } });
     await releaseStock(tx, lines);
+
+    // An unpaid order never used its discount code: give the use back
+    const redemption = await tx.couponRedemption.findUnique({ where: { orderId } });
+    if (redemption) {
+      await tx.couponRedemption.delete({ where: { id: redemption.id } });
+      await tx.coupon.update({ where: { id: redemption.couponId }, data: { usedCount: { decrement: 1 } } });
+    }
     return true;
   });
   return cancelled ? "cancelled" : "not-pending";

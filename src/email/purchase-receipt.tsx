@@ -76,6 +76,8 @@ PurchaseReceiptEmail.PreviewProps = {
     taxPrice: "14.60",
     shippingPrice: "10.00",
     itemsPrice: "145.98",
+    discountPrice: "0.00",
+    couponCode: null,
     orderItems: previewOrderItems,
     status: "PAID",
     expiresAt: null,
@@ -164,6 +166,9 @@ export default function PurchaseReceiptEmail({ order }: { order: Order }) {
               ))}
               {[
                 { name: "Items", price: order.itemsPrice },
+                ...(Number(order.discountPrice) > 0
+                  ? [{ name: `Discount (${order.couponCode})`, price: `-${order.discountPrice}` }]
+                  : []),
                 { name: "Shipping", price: order.shippingPrice },
                 { name: "Total", price: order.totalPrice },
                 { name: "Including VAT", price: order.taxPrice },

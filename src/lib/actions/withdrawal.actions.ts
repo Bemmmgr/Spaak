@@ -6,7 +6,7 @@ import { prisma } from "@/db/prisma";
 import { getSessionUser, requireAdminUser } from "../auth-guard";
 import { shopperMessages } from "../i18n/action-messages";
 import { ShopperError } from "../i18n/messages";
-import { canWithdraw, remainingLines } from "../orders/withdrawal";
+import { canWithdraw, withdrawalBasis } from "../orders/withdrawal";
 import { declareWithdrawal, receiveWithdrawal, refundWithdrawal } from "../orders/withdrawals";
 import { issueRefund } from "../payments/refunds";
 import { formatError, type SiteLocale } from "../utils";
@@ -46,8 +46,7 @@ export async function findWithdrawableOrder(input: { orderNumber: string; email:
         orderNumber: order.orderNumber,
         name: order.user.name,
         email,
-        shippingPrice: order.shippingPrice.toString(),
-        lines: remainingLines(order),
+        ...withdrawalBasis(order),
       },
     };
   } catch (error) {

@@ -25,9 +25,19 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight, Loader, Minus, Plus } from "lucide-react";
+import type { CartSummary } from "@/lib/data/cart-summary";
+import CouponForm from "./coupon-form";
 
 // cart page: table
-const CartTable = ({ cart }: { cart?: Cart }) => {
+const CartTable = ({
+  cart,
+  summary,
+  couponProblem,
+}: {
+  cart?: Cart;
+  summary: Omit<CartSummary, "couponProblem"> | null;
+  couponProblem: string | null;
+}) => {
   const router = useRouter();
   const t = useTranslations("Cart");
   const tp = useTranslations("Product");
@@ -148,11 +158,27 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                 {t("subtotal", { count: cart.items.reduce((a, c) => a + c.quantity, 0) })}{" "}
                 <span className="font-bold">{formatCurrency(cart.itemsPrice, locale)}</span>
               </div>
-              <p className="pb-3 text-sm text-muted-foreground">
-                {Number(cart.itemsPrice) >= FREE_SHIPPING_MIN_PRICE
-                  ? t("freeShippingReached")
-                  : t("freeShippingHint", { amount: formatCurrency(FREE_SHIPPING_MIN_PRICE - Number(cart.itemsPrice), locale) })}
-              </p>
+              {summary && summary.couponApplied && Number(summary.discountPrice) > 0 && (
+                <div className="flex justify-between pb-2 text-sm">
+                  <span>{t("discount")}</span>
+                  <span>−{formatCurrency(summary.discountPrice, locale)}</span>
+                </div>
+              )}
+              {summary && (
+                <p className="pb-3 text-sm text-muted-foreground">
+                  {Number(summary.shippingPrice) === 0
+                    ? t("freeShippingReached")
+                    : t("freeShippingHint", {
+                        amount: formatCurrency(
+                          FREE_SHIPPING_MIN_PRICE - (Number(summary.itemsPrice) - Number(summary.discountPrice)),
+                          locale,
+                        ),
+                      })}
+                </p>
+              )}
+              <div className="pb-4">
+                <CouponForm code={summary?.couponCode ?? null} problem={couponProblem} />
+              </div>
               <Button
                 className="w-full"
                 disabled={isPending}

@@ -198,6 +198,7 @@ async function getCurrentCart(
     data: {
       items: mergedItems,
       ...calcPrice(mergedItems),
+      couponCode: userCart.couponCode ?? anonymousCart.couponCode,
     },
   });
 

@@ -6,7 +6,7 @@ import { converToPlainObject } from "@/lib/utils";
 import { getSessionUser, requireAdminUser, requireUser } from "@/lib/auth-guard";
 import { expireUnpaidOrders } from "@/lib/orders/lifecycle";
 import { PAID_STATUSES } from "@/lib/orders/status";
-import { canWithdraw, remainingLines } from "@/lib/orders/withdrawal";
+import { canWithdraw, withdrawalBasis } from "@/lib/orders/withdrawal";
 
 // Order reads for Server Components (not Server Actions, so not callable from
 // the browser). Each checks who is asking, then cancels any unpaid orders in
@@ -193,8 +193,7 @@ export async function listMyWithdrawableOrders() {
     createdAt: order.createdAt,
     name: order.user.name,
     email: order.user.email,
-    shippingPrice: order.shippingPrice.toString(),
-    lines: remainingLines(order),
+    ...withdrawalBasis(order),
   }));
 }
 

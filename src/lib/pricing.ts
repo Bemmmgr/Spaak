@@ -1,9 +1,16 @@
 import type { CartItem } from "@/types";
 import { FREE_SHIPPING_MIN_PRICE, SHIPPING_PRICE, STANDARD_VAT_RATE } from "./constants";
-import { round2 } from "./utils";
 import { ShopperError } from "./i18n/messages";
+import type { CouponType } from "./coupons";
 
-type PricedLine = Pick<CartItem, "price" | "quantity"> & { vatRate?: number };
+/** A line to price; `onSale` items are left out of coupon discounts. */
+export type PricedLine = Pick<CartItem, "price" | "quantity"> & { vatRate?: number; onSale?: boolean };
+
+type Money = string | number | { toString(): string };
+export type CouponForPricing = { type: CouponType; value: Money } | null;
+
+const cents = (amount: Money) => Math.round(Number(amount.toString()) * 100);
+const euros = (amountInCents: number) => (amountInCents / 100).toFixed(2);
 
 /** Shipping for an order of this value: free from the threshold, none for an empty cart. */
 export function shippingFor(itemsPrice: number) {
@@ -12,32 +19,77 @@ export function shippingFor(itemsPrice: number) {
 }
 
 /**
- * Order totals for a list of lines, as two-decimal strings. Prices include
- * VAT, so the total is items plus shipping and `taxPrice` is the VAT already
- * inside it: per rate, gross × rate / (100 + rate). Shipping is taxed like the
- * goods it carries, split over the rates in proportion to their value.
+ * Splits `total` cents over `weights` in proportion, in whole cents that add
+ * up exactly: the cents left after rounding down go to the largest
+ * remainders.
  */
-export function calcPrice(items: PricedLine[]) {
-  const grossByRate = new Map<number, number>();
-  for (const item of items) {
-    const rate = item.vatRate ?? STANDARD_VAT_RATE;
-    grossByRate.set(rate, (grossByRate.get(rate) ?? 0) + Number(item.price) * item.quantity);
+export function allocateCents(total: number, weights: number[]) {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  if (total === 0 || sum === 0) return weights.map(() => 0);
+  const raw = weights.map((weight) => (total * weight) / sum);
+  const shares = raw.map(Math.floor);
+  let left = total - shares.reduce((a, b) => a + b, 0);
+  const byRemainder = raw.map((value, index) => ({ index, remainder: value - Math.floor(value) })).sort((a, b) => b.remainder - a.remainder);
+  for (const { index } of byRemainder) {
+    if (left-- <= 0) break;
+    shares[index] += 1;
   }
-  const itemsPrice = round2([...grossByRate.values()].reduce((a, b) => a + b, 0));
-  const shippingPrice = shippingFor(itemsPrice);
+  return shares;
+}
 
-  let taxPrice = 0;
+/**
+ * Order totals, as two-decimal strings, and each line's share of the coupon
+ * discount. Prices include VAT, so the total is items minus discount plus
+ * shipping, and `taxPrice` is the VAT already inside it: per rate,
+ * gross × rate / (100 + rate), after the discount. Shipping is taxed like the
+ * goods it carries, split over the rates in proportion to their value. Free
+ * shipping is judged on the value after the discount.
+ */
+export function priceOrder(items: PricedLine[], coupon: CouponForPricing = null) {
+  const lineCents = items.map((item) => cents(item.price) * item.quantity);
+  const itemsCents = lineCents.reduce((a, b) => a + b, 0);
+  const eligibleCents = items.reduce((sum, item, i) => (item.onSale ? sum : sum + lineCents[i]), 0);
+
+  let discountCents = 0;
+  if (coupon?.type === "PERCENT") discountCents = Math.round((eligibleCents * Number(coupon.value.toString())) / 100);
+  if (coupon?.type === "FIXED") discountCents = Math.min(cents(coupon.value), eligibleCents);
+  const lineDiscounts = allocateCents(
+    discountCents,
+    items.map((item, i) => (item.onSale ? 0 : lineCents[i])),
+  );
+
+  const netCents = itemsCents - discountCents;
+  // Nothing to ship for an empty cart; otherwise the threshold is judged on
+  // what the customer pays for the items
+  const shippingCents =
+    itemsCents === 0 || coupon?.type === "FREE_SHIPPING" || netCents >= cents(FREE_SHIPPING_MIN_PRICE) ? 0 : cents(SHIPPING_PRICE);
+
+  const grossByRate = new Map<number, number>();
+  items.forEach((item, i) => {
+    const rate = item.vatRate ?? STANDARD_VAT_RATE;
+    grossByRate.set(rate, (grossByRate.get(rate) ?? 0) + lineCents[i] - lineDiscounts[i]);
+  });
+  let taxCents = 0;
   for (const [rate, gross] of grossByRate) {
-    const share = itemsPrice === 0 ? 0 : gross / itemsPrice;
-    taxPrice += round2(((gross + shippingPrice * share) * rate) / (100 + rate));
+    const share = netCents === 0 ? 0 : gross / netCents;
+    taxCents += Math.round(((gross + shippingCents * share) * rate) / (100 + rate));
   }
 
   return {
-    itemsPrice: itemsPrice.toFixed(2),
-    shippingPrice: shippingPrice.toFixed(2),
-    taxPrice: round2(taxPrice).toFixed(2),
-    totalPrice: round2(itemsPrice + shippingPrice).toFixed(2),
+    itemsPrice: euros(itemsCents),
+    discountPrice: euros(discountCents),
+    shippingPrice: euros(shippingCents),
+    taxPrice: euros(taxCents),
+    totalPrice: euros(netCents + shippingCents),
+    eligibleCents,
+    lineDiscounts: lineDiscounts.map(euros),
   };
+}
+
+/** Totals without a coupon, as stored on the cart. */
+export function calcPrice(items: PricedLine[]) {
+  const { itemsPrice, shippingPrice, taxPrice, totalPrice } = priceOrder(items);
+  return { itemsPrice, shippingPrice, taxPrice, totalPrice };
 }
 
 /** A variant as read from the catalogue, with the product it belongs to. */

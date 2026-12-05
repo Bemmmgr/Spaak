@@ -9,7 +9,8 @@ import { getMyCart } from "./cart.actions";
 import { checkoutKeySchema, insertOrderSchema, shipOrderSchema } from "../validators";
 import { prisma } from "@/db/prisma";
 import { CartItem, PaymentResult } from "@/types";
-import { calcPrice, priceCartItems } from "../pricing";
+import { priceCartItems, priceOrder } from "../pricing";
+import { checkCoupon, CouponError } from "../coupons";
 import { paypal } from "../paypal";
 import { revalidatePath } from "next/cache";
 import { requireAdminUser, requireUser } from "../auth-guard";
@@ -131,7 +132,7 @@ export async function createOrder(input: { checkoutKey: string }): Promise<Check
         const placed = await tx.order.findFirst({ where: { checkoutKey, userId }, select: { id: true } });
         if (placed) return placed.id;
 
-        const locked = await tx.cart.findUnique({ where: { id: cart.id }, select: { items: true } });
+        const locked = await tx.cart.findUnique({ where: { id: cart.id }, select: { items: true, couponCode: true } });
         const cartItems = (locked?.items ?? []) as CartItem[];
         if (cartItems.length === 0) throw new ShopperError("cartEmpty", "Your cart is empty");
 
@@ -141,7 +142,19 @@ export async function createOrder(input: { checkoutKey: string }): Promise<Check
           include: { product: { select: { name: true, slug: true, images: true, price: true, vatRate: true } } },
         });
         const items = priceCartItems(cartItems, variants);
-        const totals = calcPrice(items);
+
+        // The discount code is checked again under a lock on the code, so its
+        // use limits hold when two customers check out at once
+        let coupon = null;
+        if (locked?.couponCode) {
+          await tx.$executeRaw`SELECT 1 FROM "Coupon" WHERE "code" = ${locked.couponCode} FOR UPDATE`;
+          coupon = await tx.coupon.findUnique({ where: { code: locked.couponCode } });
+          checkCoupon(coupon, {
+            eligibleCents: priceOrder(items).eligibleCents,
+            customerUses: coupon ? await tx.couponRedemption.count({ where: { couponId: coupon.id, userId } }) : 0,
+          });
+        }
+        const { lineDiscounts, eligibleCents: _eligible, ...totals } = priceOrder(items, coupon);
 
         try {
           await reserveStock(tx, items.map((item) => ({ variantId: item.variantId, qty: item.quantity })));
@@ -157,12 +170,13 @@ export async function createOrder(input: { checkoutKey: string }): Promise<Check
           shippingAddress: user.address,
           paymentMethod: user.paymentMethod,
           ...totals,
+          couponCode: coupon?.code ?? null,
         });
         const insertedOrder = await tx.order.create({
           data: { ...order, checkoutKey, expiresAt: paymentDeadline(PAYMENT_WINDOW_MINUTES) },
         });
 
-        for (const item of items) {
+        for (const [index, item] of items.entries()) {
           await tx.orderItem.create({
             data: {
               orderId: insertedOrder.id,
@@ -172,6 +186,7 @@ export async function createOrder(input: { checkoutKey: string }): Promise<Check
               sku: variants.find((v) => v.id === item.variantId)?.sku ?? "",
               qty: item.quantity,
               price: item.price,
+              discount: lineDiscounts[index],
               vatRate: item.vatRate,
               name: item.name,
               slug: item.slug,
@@ -184,6 +199,11 @@ export async function createOrder(input: { checkoutKey: string }): Promise<Check
           data: { orderId: insertedOrder.id, fromStatus: null, toStatus: "PENDING_PAYMENT", actor: "customer" },
         });
 
+        if (coupon) {
+          await tx.couponRedemption.create({ data: { couponId: coupon.id, orderId: insertedOrder.id, userId } });
+          await tx.coupon.update({ where: { id: coupon.id }, data: { usedCount: { increment: 1 } } });
+        }
+
         await tx.cart.update({
           where: { id: cart.id },
           data: {
@@ -192,6 +212,7 @@ export async function createOrder(input: { checkoutKey: string }): Promise<Check
             taxPrice: 0,
             shippingPrice: 0,
             itemsPrice: 0,
+            couponCode: null,
           },
         });
 
@@ -218,6 +239,8 @@ export async function createOrder(input: { checkoutKey: string }): Promise<Check
     return orderFor({ id: insertedOrderId });
   } catch (error) {
     if (isRedirectError(error)) throw error;
+    // A code that stopped applying: back to the cart, where it can be removed
+    if (error instanceof CouponError) return { success: false, message: m.error(error), redirectTo: "/cart" };
     return { success: false, message: m.error(error) };
   }
 }

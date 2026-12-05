@@ -36,6 +36,8 @@ export const db = {
   webhookEvent: model(),
   withdrawal: model(),
   refund: model(),
+  coupon: model(),
+  couponRedemption: model(),
   product: model(),
   productVariant: model(),
   productSpec: model(),

@@ -19,6 +19,8 @@ type FoundOrder = {
   name: string;
   email: string;
   shippingPrice: string;
+  orderItems: { variantId: string; qty: number; price: string; discount: string; name: string; variant: string }[];
+  withdrawn: { variantId: string; qty: number }[];
   lines: WithdrawalLine[];
 };
 
@@ -76,7 +78,13 @@ const WithdrawForm = ({
     if (!order || selection.length === 0) return null;
     try {
       return withdrawalAmounts(
-        { status: "PAID", deliveredAt: null, shippingPrice: order.shippingPrice, orderItems: order.lines, withdrawals: [] },
+        {
+          status: "PAID",
+          deliveredAt: null,
+          shippingPrice: order.shippingPrice,
+          orderItems: order.orderItems,
+          withdrawals: [{ items: order.withdrawn }],
+        },
         selection,
       );
     } catch {

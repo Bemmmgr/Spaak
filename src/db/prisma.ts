@@ -101,11 +101,23 @@ export function createPrismaClient() {
             return cart.totalPrice.toString();
           },
         },
+        discountPrice: {
+          needs: { discountPrice: true },
+          compute(order) {
+            return order.discountPrice.toString();
+          },
+        },
       },
       orderItem: {
         price: {
           compute(cart) {
             return cart.price.toString();
+          },
+        },
+        discount: {
+          needs: { discount: true },
+          compute(item) {
+            return item.discount.toString();
           },
         },
       },

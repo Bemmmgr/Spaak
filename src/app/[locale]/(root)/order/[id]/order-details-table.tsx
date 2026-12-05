@@ -244,6 +244,12 @@ const OrderDetailsTable = ({
                   <span>{tc("itemsPrice")}</span>
                   <span>{money(itemsPrice)}</span>
                 </div>
+                {Number(order.discountPrice) > 0 && (
+                  <div className="flex justify-between gap-4">
+                    <span>{tc("discount", { code: order.couponCode ?? "" })}</span>
+                    <span>−{money(order.discountPrice)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between gap-4">
                   <span>{tc("shippingPrice")}</span>
                   <span>{Number(shippingPrice) === 0 ? tc("free") : money(shippingPrice)}</span>

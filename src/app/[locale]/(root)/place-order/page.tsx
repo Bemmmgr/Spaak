@@ -5,6 +5,8 @@ import { Metadata } from "next";
 import { redirectLocalized } from "@/i18n/server";
 import { getMyCart } from "@/lib/actions/cart.actions";
 import { getMyCheckoutDetails } from "@/lib/data/users";
+import { getSessionUser } from "@/lib/auth-guard";
+import { cartSummary } from "@/lib/data/cart-summary";
 import { ShippingAddress } from "@/types";
 import CheckoutSteps from "@/components/shared/checkout-steps";
 
@@ -39,6 +41,10 @@ const PlaceOrderPage = async () => {
   if (!user.paymentMethod) return redirectLocalized("/payment-method");
 
   const userAddress = user.address as ShippingAddress;
+  const viewer = await getSessionUser();
+  const summary = await cartSummary(cart, viewer?.id);
+  const ta = await getTranslations("Actions");
+  const couponProblem = summary.couponProblem ? ta(summary.couponProblem.key, summary.couponProblem.values) : null;
   const t = await getTranslations("Checkout");
   const locale = (await getLocale()) as SiteLocale;
   const money = (amount: string | number) => formatCurrency(amount, locale);
@@ -127,27 +133,44 @@ const PlaceOrderPage = async () => {
             <CardContent className="p-4 space-y-4">
               <h2 className="text-xl">{t("summary")}</h2>
 
+              {/* The same totals the order will get, discount code included */}
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <div>{t("itemsPrice")}</div>
-                  <div>{money(cart.itemsPrice)}</div>
+                  <div>{money(summary.itemsPrice)}</div>
                 </div>
+
+                {summary.couponApplied && Number(summary.discountPrice) > 0 && (
+                  <div className="flex justify-between">
+                    <div>{t("discount", { code: summary.couponCode ?? "" })}</div>
+                    <div>−{money(summary.discountPrice)}</div>
+                  </div>
+                )}
 
                 <div className="flex justify-between">
                   <div>{t("shippingPrice")}</div>
-                  <div>{Number(cart.shippingPrice) === 0 ? t("free") : money(cart.shippingPrice)}</div>
+                  <div>{Number(summary.shippingPrice) === 0 ? t("free") : money(summary.shippingPrice)}</div>
                 </div>
 
                 <div className="flex justify-between font-bold">
                   <div>{t("totalPrice")}</div>
-                  <div>{money(cart.totalPrice)}</div>
+                  <div>{money(summary.totalPrice)}</div>
                 </div>
 
                 <div className="flex justify-between text-sm text-muted-foreground">
                   <div>{t("taxPrice")}</div>
-                  <div>{money(cart.taxPrice)}</div>
+                  <div>{money(summary.taxPrice)}</div>
                 </div>
               </div>
+
+              {couponProblem && (
+                <p role="alert" className="text-sm text-destructive">
+                  {couponProblem}{" "}
+                  <Link href="/cart" className="underline">
+                    {t("edit")}
+                  </Link>
+                </p>
+              )}
 
               <PlaceOrderForm checkoutKey={randomUUID()} />
             </CardContent>

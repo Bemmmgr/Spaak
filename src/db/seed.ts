@@ -7,6 +7,14 @@ import { products } from "./catalog/products";
 // Replaces the development database with the catalogue in src/db/catalog.
 const prisma = createPrismaClient();
 
+// Demo discount codes, including one that has expired
+const coupons = [
+  { code: "WELKOM10", type: "PERCENT", value: 10, minSpend: 25, oncePerCustomer: true },
+  { code: "FIETS5", type: "FIXED", value: 5, minSpend: 40, oncePerCustomer: false },
+  { code: "GRATISVERZENDING", type: "FREE_SHIPPING", value: 0, minSpend: 15, oncePerCustomer: false },
+  { code: "WINTER25", type: "PERCENT", value: 25, minSpend: 0, oncePerCustomer: true, endsAt: new Date("2026-02-28T23:59:59Z") },
+] as const;
+
 const users = [
   { name: "Steven", email: "admin@example.com", password: hashSync("123456", 10), role: "admin" },
   { name: "Max", email: "user@example.com", password: hashSync("123456", 10), role: "user" },
@@ -16,6 +24,7 @@ async function main() {
   // Children before parents: order lines, then orders, carts and reviews, then the catalogue
   await prisma.orderItem.deleteMany();
   await prisma.order.deleteMany();
+  await prisma.coupon.deleteMany();
   await prisma.cart.deleteMany();
   await prisma.review.deleteMany();
   await prisma.productTranslation.deleteMany();
@@ -82,8 +91,11 @@ async function main() {
   }
 
   await prisma.user.createMany({ data: users });
+  await prisma.coupon.createMany({ data: coupons.map((coupon) => ({ ...coupon })) });
 
-  console.log(`Seeded ${categories.length} categories with ${categoryIds.size} subcategories, ${products.length} products and ${users.length} users.`);
+  console.log(
+    `Seeded ${categories.length} categories with ${categoryIds.size} subcategories, ${products.length} products, ${users.length} users and ${coupons.length} coupons.`,
+  );
 }
 
 main()

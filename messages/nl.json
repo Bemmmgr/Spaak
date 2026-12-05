@@ -117,7 +117,11 @@
     "subtotal": "Subtotaal ({count, plural, one {# artikel} other {# artikelen}}):",
     "checkout": "Verder naar afrekenen",
     "freeShippingHint": "Nog {amount} tot gratis verzending",
-    "freeShippingReached": "Je bestelling wordt gratis verzonden"
+    "freeShippingReached": "Je bestelling wordt gratis verzonden",
+    "discount": "Korting",
+    "couponCode": "Kortingscode",
+    "couponApply": "Toepassen",
+    "couponRemove": "Verwijderen"
   },
   "Checkout": {
     "steps": {
@@ -154,7 +158,8 @@
     "totalPrice": "Totaal",
     "placeOrder": "Bestellen en betalen",
     "placeOrderFailed": "Je bestelling kon niet worden geplaatst",
-    "free": "Gratis"
+    "free": "Gratis",
+    "discount": "Korting ({code})"
   },
   "Order": {
     "orderTitle": "Bestelling",
@@ -307,7 +312,16 @@
     "withdrawalClosed": "Deze bestelling kan niet meer worden herroepen",
     "withdrawalNoItems": "Kies minstens één artikel om te herroepen",
     "withdrawalBadItem": "Een artikel of aantal kan niet worden herroepen",
-    "withdrawalDeclared": "Herroeping {number} ontvangen"
+    "withdrawalDeclared": "Herroeping {number} ontvangen",
+    "couponApplied": "Kortingscode {code} toegevoegd",
+    "couponRemoved": "Kortingscode verwijderd",
+    "couponNotFound": "Deze kortingscode bestaat niet",
+    "couponExpired": "Deze kortingscode is verlopen",
+    "couponNotStarted": "Deze kortingscode is nog niet geldig",
+    "couponUsedUp": "Deze kortingscode is op",
+    "couponAlreadyUsed": "Je hebt deze kortingscode al gebruikt",
+    "couponMinSpend": "Voor deze kortingscode heb je minimaal €{amount} nodig aan artikelen die niet in de aanbieding zijn",
+    "couponNoEligibleItems": "Deze kortingscode geldt niet voor artikelen in de aanbieding"
   },
   "Validation": {
     "emailInvalid": "Vul een geldig e-mailadres in",

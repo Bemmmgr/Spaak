@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COUPON_TYPES, normalizeCode } from "./coupons";
 import { formatNumberWithDecimal } from "./utils";
 import { CARRIERS, PAYMENT_METHODS, USER_ROLES, WITHDRAWAL_REASONS } from "./constants";
 
@@ -157,11 +158,40 @@ export const insertOrderSchema = z.object({
   shippingPrice: currency,
   taxPrice: currency,
   totalPrice: currency,
+  discountPrice: currency.default("0.00"),
+  couponCode: z.string().nullable().default(null),
   paymentMethod: z.string().refine((data) => PAYMENT_METHODS.includes(data), {
     message: "Invalid payment method",
   }),
   shippingAddress: shippingAddressSchema,
 });
+
+// A discount code as an admin creates it
+export const couponSchema = z
+  .object({
+    code: z
+      .string()
+      .transform(normalizeCode)
+      .pipe(z.string().regex(/^[A-Z0-9-]{3,30}$/, "Code must be 3-30 letters, digits or hyphens")),
+    type: z.enum(COUPON_TYPES),
+    value: z.coerce.number().min(0),
+    minSpend: z.coerce.number().min(0).default(0),
+    startsAt: z.coerce.date().nullable().default(null),
+    endsAt: z.coerce.date().nullable().default(null),
+    maxUses: z.coerce.number().int().positive().nullable().default(null),
+    oncePerCustomer: z.boolean().default(true),
+  })
+  .superRefine((coupon, ctx) => {
+    if (coupon.type === "PERCENT" && (!Number.isInteger(coupon.value) || coupon.value < 1 || coupon.value > 100)) {
+      ctx.addIssue({ code: "custom", path: ["value"], message: "A percentage must be a whole number from 1 to 100" });
+    }
+    if (coupon.type === "FIXED" && coupon.value <= 0) {
+      ctx.addIssue({ code: "custom", path: ["value"], message: "An amount off must be more than 0" });
+    }
+    if (coupon.startsAt && coupon.endsAt && coupon.endsAt <= coupon.startsAt) {
+      ctx.addIssue({ code: "custom", path: ["endsAt"], message: "The end must be after the start" });
+    }
+  });
 
 // The key the place-order form sends, so a repeated submit is recognised
 export const checkoutKeySchema = z.uuid();

@@ -117,7 +117,11 @@
     "subtotal": "Subtotal ({count, plural, one {# item} other {# items}}):",
     "checkout": "Proceed to checkout",
     "freeShippingHint": "Add {amount} more for free delivery",
-    "freeShippingReached": "Your order ships for free"
+    "freeShippingReached": "Your order ships for free",
+    "discount": "Discount",
+    "couponCode": "Discount code",
+    "couponApply": "Apply",
+    "couponRemove": "Remove"
   },
   "Checkout": {
     "steps": {
@@ -154,7 +158,8 @@
     "totalPrice": "Total",
     "placeOrder": "Place order and pay",
     "placeOrderFailed": "Your order could not be placed",
-    "free": "Free"
+    "free": "Free",
+    "discount": "Discount ({code})"
   },
   "Order": {
     "orderTitle": "Order details",
@@ -307,7 +312,16 @@
     "withdrawalClosed": "This order can no longer be withdrawn",
     "withdrawalNoItems": "Choose at least one item to withdraw",
     "withdrawalBadItem": "An item or quantity cannot be withdrawn",
-    "withdrawalDeclared": "Withdrawal {number} received"
+    "withdrawalDeclared": "Withdrawal {number} received",
+    "couponApplied": "Discount code {code} added",
+    "couponRemoved": "Discount code removed",
+    "couponNotFound": "This discount code does not exist",
+    "couponExpired": "This discount code has expired",
+    "couponNotStarted": "This discount code is not valid yet",
+    "couponUsedUp": "This discount code has been used up",
+    "couponAlreadyUsed": "You have already used this discount code",
+    "couponMinSpend": "This discount code needs at least €{amount} of items not on sale",
+    "couponNoEligibleItems": "This discount code does not apply to items on sale"
   },
   "Validation": {
     "emailInvalid": "Enter a valid email address",

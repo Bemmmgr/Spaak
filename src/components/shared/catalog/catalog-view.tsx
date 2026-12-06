@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { cn, formatCurrency, type SiteLocale } from "@/lib/utils";
 import { attributeName, attributeValue } from "@/lib/i18n/catalog-terms";
 import ProductCard from "@/components/shared/product/product-card";
+import FilterPanel from "./filter-panel";
 import {
   PRICE_BUCKETS,
   type CatalogResult,
@@ -102,7 +103,7 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
       )}
 
       <div className="grid gap-8 md:grid-cols-[240px_1fr] lg:gap-10">
-        <aside aria-label={t("filters")} className="h-fit text-sm">
+        <FilterPanel label={t("filters")} activeCount={active.length}>
           {result.facets.map((facet) =>
             facet.values.length === 0 ? null : (
               <details key={facet.key} open className="group border-b py-4 first:pt-0">
@@ -155,7 +156,7 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
               </details>
             ),
           )}
-        </aside>
+        </FilterPanel>
 
         <section className="min-w-0 space-y-5" aria-label={t("productsRegion")}>
           <div className="flex flex-wrap items-center justify-between gap-3">

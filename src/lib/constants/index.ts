@@ -3,8 +3,6 @@ export const APP_NAME = "Spaak";
 export const APP_DESCRIPTION = "Bike parts and accessories for Dutch city riding. A demo shop: no real orders are placed.";
 export const SERVER_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000";
-export const LATEST_PRODUCTS_LIMIT =
-  Number(process.env.LATEST_PRODUCTS_LIMIT) || 4;
 
 export const CART_COOKIE = "sessionCartId";
 export const CART_MAX_AGE = 60 * 60 * 24 * 30;

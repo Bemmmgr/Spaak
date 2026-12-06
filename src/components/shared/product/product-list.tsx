@@ -1,33 +1,32 @@
-import { useTranslations } from "next-intl";
-import ProductCard from "./product-card";
+import { Link } from "@/i18n/navigation";
 import { Product } from "@/types";
+import ProductCard from "./product-card";
 
-// Sample product & product list
+// A titled row of product tiles, with an optional link to see more
 const ProductList = ({
   data,
   title,
-  limit,
+  action,
 }: {
   data: Product[];
-  title?: string;
-  limit?: number;
-}) => {
-  const t = useTranslations("Home");
-  const limitedData = limit ? data.slice(0, limit) : data;
-  return (
-    <div className="my-10">
-      <h2 className="h2-bold mb-4">{title}</h2>
-      {data.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {limitedData.map((product: Product) => (
-            <ProductCard key={product.slug} product={product} />
-          ))}
-        </div>
-      ) : (
-        <div>{t("empty")}</div>
+  title: string;
+  action?: { href: string; label: string };
+}) => (
+  <section className="my-14">
+    <div className="mb-5 flex items-end justify-between gap-4">
+      <h2 className="h2-bold">{title}</h2>
+      {action && (
+        <Link href={action.href} className="text-sm font-medium underline-offset-4 hover:underline">
+          {action.label}
+        </Link>
       )}
     </div>
-  );
-};
+    <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+      {data.map((product) => (
+        <ProductCard key={product.id} product={product} />
+      ))}
+    </div>
+  </section>
+);
 
 export default ProductList;

@@ -2,7 +2,7 @@ import "server-only";
 import { withSales } from "./price-history";
 import { prisma } from "@/db/prisma";
 import { Prisma } from "@/generated/prisma/client";
-import { LATEST_PRODUCTS_LIMIT, PAGE_SIZE } from "@/lib/constants";
+import { PAGE_SIZE } from "@/lib/constants";
 import { converToPlainObject } from "@/lib/utils";
 import type { Product } from "@/types";
 
@@ -39,27 +39,6 @@ function toProducts(rows: Parameters<typeof toProduct>[0][]): Product[] {
 
 // Shop pages show products that are not archived
 const IN_SHOP = { archivedAt: null } satisfies Prisma.ProductWhereInput;
-
-export async function getLatestProducts() {
-  const rows = await prisma.product.findMany({
-    where: IN_SHOP,
-    take: LATEST_PRODUCTS_LIMIT,
-    orderBy: { createdAt: "desc" },
-    include: PRODUCT_INCLUDE,
-  });
-  return toProducts(rows);
-}
-
-export async function getFeaturedProducts() {
-  const rows = await prisma.product.findMany({
-    // The carousel shows the banner image, so a featured product without one is skipped
-    where: { ...IN_SHOP, isFeatured: true, banner: { not: null } },
-    orderBy: { createdAt: "desc" },
-    take: 4,
-    include: PRODUCT_INCLUDE,
-  });
-  return toProducts(rows);
-}
 
 /** A product page, archived ones included: links from past orders keep working. */
 export async function getProductBySlug(slug: string) {

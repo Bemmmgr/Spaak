@@ -46,6 +46,11 @@ export const signUpDefaultValue = {
   confirmpassword: "",
 };
 
+// Payment ids of the generated demo orders start with this. Those orders
+// were never paid through Stripe or PayPal, so refunding them is recorded
+// without calling a provider.
+export const DEMO_PAYMENT_PREFIX = "demo_";
+
 // A variant at or below this stock shows "only N left" and in the admin's low-stock list
 export const LOW_STOCK_THRESHOLD = 5;
 

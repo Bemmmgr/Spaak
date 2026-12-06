@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/db/prisma";
 import { paypal } from "@/lib/paypal";
+import { DEMO_PAYMENT_PREFIX } from "@/lib/constants";
 import { getStripe, toCents } from "./stripe";
 import type { PaymentResult } from "@/types";
 
@@ -39,6 +40,12 @@ type PaidOrder = {
 
 async function sendToProvider(order: PaidOrder, refund: { id: string; amount: { toString(): string } }) {
   const amount = refund.amount.toString();
+
+  // A generated demo order: there is no real payment to refund
+  const paymentId = order.stripePaymentIntentId ?? (order.paymentResult as PaymentResult | null)?.id ?? "";
+  if (paymentId.startsWith(DEMO_PAYMENT_PREFIX)) {
+    return { providerRefundId: `${DEMO_PAYMENT_PREFIX}refund_${refund.id}`, status: "SUCCEEDED" as const };
+  }
 
   if (order.paymentMethod === "Stripe") {
     const result = order.paymentResult as PaymentResult | null;

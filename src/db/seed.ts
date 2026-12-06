@@ -3,6 +3,7 @@ import { hashSync } from "bcrypt-ts-edge";
 import { createPrismaClient } from "./prisma";
 import { categories } from "./catalog/categories";
 import { products } from "./catalog/products";
+import { demoCreatedAt, demoStock, seedDemoData } from "./demo-data";
 
 // Replaces the development database with the catalogue in src/db/catalog.
 const prisma = createPrismaClient();
@@ -17,7 +18,7 @@ const coupons = [
 
 const users = [
   { name: "Steven", email: "admin@example.com", password: hashSync("123456", 10), role: "admin" },
-  { name: "Max", email: "user@example.com", password: hashSync("123456", 10), role: "user" },
+  { name: "Max de Jong", email: "user@example.com", password: hashSync("123456", 10), role: "user" },
 ];
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -96,13 +97,14 @@ async function main() {
         images: product.images,
         isFeatured: product.isFeatured ?? false,
         banner: product.banner ?? null,
+        createdAt: demoCreatedAt(index, product.isFeatured ?? false, now),
         variants: {
           create: product.variants.map((variant, position) => ({
             sku: variant.sku,
             option1: variant.option1 ?? "",
             option2: variant.option2 ?? "",
             price: variant.price ?? null,
-            stock: variant.stock,
+            stock: demoStock(index, position, variant.stock),
             position,
           })),
         },
@@ -132,8 +134,15 @@ async function main() {
   await prisma.user.createMany({ data: users });
   await prisma.coupon.createMany({ data: coupons.map((coupon) => ({ ...coupon })) });
 
+  // Customers, orders, returns and reviews, relative to today
+  const demoUser = await prisma.user.findFirstOrThrow({ where: { email: "user@example.com" }, select: { id: true, name: true } });
+  const demo = await seedDemoData(prisma, { now, demoUser });
+
   console.log(
     `Seeded ${categories.length} categories with ${categoryIds.size} subcategories, ${products.length} products, ${users.length} users and ${coupons.length} coupons; ${reduced} products are on offer.`,
+  );
+  console.log(
+    `Demo data: ${demo.customers} customers, ${demo.orders} orders, ${demo.withdrawals} returns, ${demo.reviews} reviews.`,
   );
 }
 

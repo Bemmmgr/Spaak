@@ -29,7 +29,7 @@ const HomePage = async () => {
   // The shop's terms as a short route: the same numbers checkout uses
   const rules = [
     {
-      title: t("shippingTitle", { min: formatCurrency(FREE_SHIPPING_MIN_PRICE, locale) }),
+      title: t("shippingTitle", { min: formatCurrency(FREE_SHIPPING_MIN_PRICE, locale).replace(/[.,]00$/, "") }),
       text: t("shippingText", { fee: formatCurrency(SHIPPING_PRICE, locale) }),
     },
     { title: t("withdrawTitle", { days: WITHDRAWAL_DAYS }), text: t("withdrawText") },

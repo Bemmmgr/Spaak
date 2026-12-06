@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useTransition } from "react";
 import { Cart } from "@/types";
 import { Plus, Minus, Loader } from "lucide-react";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { addItemToCart, removeItemFromCart } from "@/lib/actions/cart.actions";
 
@@ -51,33 +51,28 @@ const AddToCart = ({ cart, variantId }: { cart?: Cart; variantId: string }) => {
 
   const existItem = cart && cart.items.find((x) => x.variantId === variantId);
 
+  const spinner = <Loader className="size-4 animate-spin" />;
+
   return existItem ? (
-    <div>
-      <Button type="button" variant="outline" onClick={handleRemoveFromCart} aria-label={t("decrease")}>
-        {isPending ? (
-          <Loader className="h-4 w-4 animate-spin" />
-        ) : (
-          <Minus className="h-4 w-4" />
-        )}
-      </Button>
-
-      <span className="px-2">{existItem?.quantity}</span>
-
-      <Button type="button" variant="outline" onClick={handleAddToCart} aria-label={t("increase")}>
-        {isPending ? (
-          <Loader className="h-4 w-4 animate-spin" />
-        ) : (
-          <Plus className="h-4 w-4" />
-        )}
+    <div className="flex flex-wrap items-center gap-3">
+      <div className="flex items-center rounded-full border border-input bg-card">
+        <Button type="button" variant="ghost" size="icon-lg" onClick={handleRemoveFromCart} aria-label={t("decrease")}>
+          {isPending ? spinner : <Minus />}
+        </Button>
+        <span className="tabular min-w-6 text-center" aria-live="polite">
+          {existItem.quantity}
+        </span>
+        <Button type="button" variant="ghost" size="icon-lg" onClick={handleAddToCart} aria-label={t("increase")}>
+          {isPending ? spinner : <Plus />}
+        </Button>
+      </div>
+      <Button asChild size="lg" variant="outline" className="flex-1">
+        <Link href="/cart">{t("goToCart")}</Link>
       </Button>
     </div>
   ) : (
-    <Button className="w-full" type="button" onClick={handleAddToCart}>
-      {isPending ? (
-        <Loader className="h-4 w-4 animate-spin" />
-      ) : (
-        <Plus className="h-4 w-4" />
-      )}
+    <Button className="w-full" size="lg" type="button" onClick={handleAddToCart} disabled={isPending}>
+      {isPending && spinner}
       {t("addToCart")}
     </Button>
   );

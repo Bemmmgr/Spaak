@@ -25,16 +25,20 @@ const ReviewList = ({ productId, productSlug, rating, numReviews, data }: Props)
     <div className="grid gap-8 md:grid-cols-[16rem_1fr]">
       <aside className="space-y-4">
         <div>
-          <p className="text-4xl font-semibold">{numReviews ? rating.toFixed(1).replace(".", locale === "nl" ? "," : ".") : "–"}</p>
-          <Rating value={rating} />
+          {numReviews > 0 && (
+            <>
+              <p className="font-heading text-6xl leading-none font-bold">{rating.toFixed(1).replace(".", locale === "nl" ? "," : ".")}</p>
+              <Rating value={rating} />
+            </>
+          )}
           <p className="text-sm text-muted-foreground">{t("basedOn", { count: numReviews })}</p>
         </div>
         <ul className="space-y-1 text-sm" aria-label={t("breakdown")}>
           {perStar.map(({ stars, count }) => (
             <li key={stars} className="flex items-center gap-2">
               <span className="w-10">{t("starsShort", { stars })}</span>
-              <span className="h-2 flex-1 overflow-hidden rounded bg-muted" aria-hidden>
-                <span className="block h-full bg-yellow-500" style={{ width: numReviews ? `${(count / numReviews) * 100}%` : 0 }} />
+              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-border" aria-hidden>
+                <span className="block h-full rounded-full bg-foreground" style={{ width: numReviews ? `${(count / numReviews) * 100}%` : 0 }} />
               </span>
               <span className="w-6 text-right text-muted-foreground">{count}</span>
             </li>
@@ -72,7 +76,7 @@ const ReviewList = ({ productId, productSlug, rating, numReviews, data }: Props)
                   {review.author}
                 </span>
                 {review.isVerifiedPurchase && (
-                  <span className="flex items-center text-green-700 dark:text-green-400">
+                  <span className="flex items-center text-success">
                     <BadgeCheck className="mr-1 h-3 w-3" />
                     {t("verified")}
                   </span>

@@ -1,13 +1,11 @@
 import ReviewList from "./review-list";
 import { getProductReviews } from "@/lib/data/reviews";
-import SalePrice from "@/components/shared/product/sale-price";
 import { notFound } from "next/navigation";
 import { getMyCart } from "@/lib/actions/cart.actions";
 import { getProductBySlug } from "@/lib/data/catalog";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import VariantPicker from "@/components/shared/product/variant-picker";
-import ProductPrice from "@/components/shared/product/product-price";
 import { cardPrice, productDescription } from "@/lib/catalog";
 import { getLocale, getTranslations } from "next-intl/server";
 import { attributeName, attributeValue, categoryName } from "@/lib/i18n/catalog-terms";
@@ -40,77 +38,76 @@ const ProductDetailPage = async (props: {
     { name: product.name },
   ];
 
+  const specs = Object.entries(
+    product.specs.reduce<Record<string, string[]>>((acc, spec) => {
+      (acc[spec.key] ??= []).push(spec.value);
+      return acc;
+    }, {}),
+  );
+  const ratingText = Number(product.rating).toFixed(1).replace(".", locale === "nl" ? "," : ".");
+
   return (
     <>
       <Breadcrumbs items={crumbs} />
-      <section>
-        <div className="grid grid-cols-1 md:grid-cols-5">
-          {/* Images column */}
-          <div className="col-span-2">
-            <ProductImages images={product.images} name={product.name} categorySlug={category.parent?.slug ?? category.slug} />
-          </div>
-          <div className="col-span-2 p-5">
-            <div className="flex flex-col gap-6">
-              <p>
-                {product.brand} ·{" "}
-                <Link href={categoryHref} className="hover:underline">
-                  {categoryName(category.slug, category.name, locale)}
-                </Link>
-              </p>
-              <h1 className="h3-bold">{product.name}</h1>
-              <a href="#reviews" className="flex items-center gap-2 hover:underline">
-                <Rating value={Number(product.rating)} />
-                <span className="text-sm">{t("reviews", { count: product.numReviews })}</span>
-              </a>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                {price.min !== price.max && <span>{t("from")}</span>}
-                <ProductPrice value={price.min} sale={Boolean(price.wasPrice)} size="lg" />
-                {price.wasPrice && <SalePrice wasPrice={price.wasPrice} explain />}
-              </div>
-            </div>
-            <div className="mt-10">
-              <p className="font-semibold">{t("description")}</p>
-              <p>{productDescription(product, locale)}</p>
-            </div>
-            {product.specs.length > 0 && (
-              <div className="mt-6">
-                <p className="font-semibold">{t("specifications")}</p>
-                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
-                  {Object.entries(
-                    product.specs.reduce<Record<string, string[]>>((acc, spec) => {
-                      (acc[spec.key] ??= []).push(spec.value);
-                      return acc;
-                    }, {}),
-                  ).map(([key, values]) => (
-                    <div key={key} className="contents">
-                      <dt className="text-muted-foreground">{attributeName(key, locale)}</dt>
-                      <dd>{values.map((value) => attributeValue(value, locale)).join(", ")}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            )}
+      <section className="grid gap-10 md:grid-cols-[3fr_2fr] lg:gap-12">
+        <div className="relative">
+          <ProductImages images={product.images} name={product.name} categorySlug={category.parent?.slug ?? category.slug} />
+          {price.wasPrice && (
+            <Badge variant="tag" className="absolute top-4 left-4">
+              {t("percentOff", { percent: price.percentOff })}
+            </Badge>
+          )}
+        </div>
+
+        <div className="space-y-6">
+          <div className="space-y-2">
+            <Link
+              href={`/search?brand=${encodeURIComponent(product.brand)}`}
+              className="text-[13px] font-semibold tracking-[0.08em] text-muted-foreground uppercase hover:underline"
+              aria-label={t("brandLink", { brand: product.brand })}
+            >
+              {product.brand}
+            </Link>
+            <h1 className="font-heading text-4xl leading-[1.05] font-bold lg:text-5xl">{product.name}</h1>
+            <a href="#reviews" className="inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline">
+              {product.numReviews > 0 && <Rating value={Number(product.rating)} />}
+              {product.numReviews > 0 && <span className="tabular font-medium">{ratingText}</span>}
+              <span>{t("reviews", { count: product.numReviews })}</span>
+            </a>
           </div>
 
-          {/* Action column */}
-          <div>
-            <Card>
-              <CardContent className="p-4">
-                {product.archivedAt ? (
-                  <p role="status" className="text-sm text-muted-foreground">
-                    {t("archived")}
-                  </p>
-                ) : (
-                  <VariantPicker product={product} cart={cart} />
-                )}
-              </CardContent>
-            </Card>
-          </div>
+          {product.archivedAt ? (
+            <p role="status" className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">
+              {t("archived")}
+            </p>
+          ) : (
+            <VariantPicker product={product} cart={cart} />
+          )}
         </div>
       </section>
 
-      <section id="reviews" className="mt-10 scroll-mt-20 space-y-6">
-        <h2 className="h2-bold">{t("reviewsTitle")}</h2>
+      <section className="mt-16 grid gap-10 md:grid-cols-[3fr_2fr] lg:gap-12">
+        <div>
+          <h2 className="mb-3 text-3xl font-bold">{t("about")}</h2>
+          <p className="max-w-prose leading-relaxed">{productDescription(product, locale)}</p>
+        </div>
+        {specs.length > 0 && (
+          <div>
+            <h2 className="mb-3 text-3xl font-bold">{t("specifications")}</h2>
+            <dl className="border-t border-foreground text-sm">
+              {specs.map(([key, values]) => (
+                <div key={key} className="grid grid-cols-[minmax(8rem,40%)_1fr] gap-4 border-b py-2.5">
+                  <dt className="text-muted-foreground">{attributeName(key, locale)}</dt>
+                  <dd className="font-mono text-[13px]">{values.map((value) => attributeValue(value, locale)).join(", ")}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+      </section>
+
+      <section id="reviews" className="mt-16 scroll-mt-20 space-y-6">
+        <h2 className="text-3xl font-bold">{t("reviewsTitle")}</h2>
         <ReviewList
           productId={product.id}
           productSlug={product.slug}

@@ -123,7 +123,12 @@
     "percentOff": "-{percent}%",
     "wasPriceLabel": "Was {price}",
     "lowestPrice30": "Lowest price in the 30 days before the reduction",
-    "archived": "This product is no longer sold."
+    "archived": "This product is no longer sold.",
+    "inclVat": "incl. VAT",
+    "shippingNote": "Shipping {fee}, free from {min}",
+    "withdrawNote": "{days}-day cooling-off period, withdraw online",
+    "about": "About this product",
+    "brandLink": "More from {brand}"
   },
   "Auth": {
     "logo": "{app} home",

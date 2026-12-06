@@ -31,7 +31,7 @@ const DealsPage = async ({ searchParams }: Props) => {
   return (
     <>
       <Breadcrumbs items={[{ name: t("dealsTitle") }]} />
-      <h1 className="h2-bold mb-2">{t("dealsTitle")}</h1>
+      <h1 className="h1-bold mb-3">{t("dealsTitle")}</h1>
       <p className="mb-6 text-sm text-muted-foreground">{t("dealsIntro")}</p>
       <CatalogView
         basePath="/deals"

@@ -33,7 +33,7 @@ const SearchPage = async ({ searchParams }: Props) => {
   return (
     <>
       <Breadcrumbs items={[{ name: filters.q ? t("searchCrumb", { q: filters.q }) : t("allProducts") }]} />
-      <h1 className="h2-bold mb-6">{filters.q ? t("resultsFor", { q: filters.q }) : t("allProducts")}</h1>
+      <h1 className="h1-bold mb-6">{filters.q ? t("resultsFor", { q: filters.q }) : t("allProducts")}</h1>
       <CatalogView
         basePath="/search"
         filters={filters}

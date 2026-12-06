@@ -100,7 +100,8 @@
     "onSaleOnly": "In de aanbieding",
     "dealsTitle": "Aanbiedingen",
     "dealsIntro": "Nu in prijs verlaagd. De doorgestreepte prijs is steeds de laagste prijs van de 30 dagen vóór de verlaging.",
-    "ratingAtLeast": "{stars} sterren en meer"
+    "ratingAtLeast": "{stars} sterren en meer",
+    "filters": "Filters"
   },
   "Product": {
     "from": "Vanaf",

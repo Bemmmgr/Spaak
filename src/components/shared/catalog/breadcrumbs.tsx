@@ -1,6 +1,5 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ChevronRightIcon } from "lucide-react";
 
 export type Crumb = { name: string; href?: string };
 
@@ -8,11 +7,11 @@ export type Crumb = { name: string; href?: string };
 const Breadcrumbs = ({ items }: { items: Crumb[] }) => {
   const t = useTranslations("Catalog");
   return (
-  <nav aria-label={t("breadcrumb")} className="mb-4 text-sm text-muted-foreground">
+  <nav aria-label={t("breadcrumb")} className="mb-4 pt-2 text-[13px] text-muted-foreground">
     <ol className="flex flex-wrap items-center gap-1">
       {[{ name: t("home"), href: "/" }, ...items].map((crumb, index, all) => (
-        <li key={`${crumb.name}-${index}`} className="flex items-center gap-1">
-          {index > 0 && <ChevronRightIcon className="size-3.5" aria-hidden />}
+        <li key={`${crumb.name}-${index}`} className="flex items-center gap-2">
+          {index > 0 && <span aria-hidden>/</span>}
           {crumb.href && index < all.length - 1 ? (
             <Link href={crumb.href} className="hover:text-foreground hover:underline">
               {crumb.name}

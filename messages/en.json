@@ -100,7 +100,8 @@
     "onSaleOnly": "On sale",
     "dealsTitle": "Offers",
     "dealsIntro": "Reduced right now. Each crossed-out price is the lowest price in the 30 days before the reduction.",
-    "ratingAtLeast": "{stars} stars and up"
+    "ratingAtLeast": "{stars} stars and up",
+    "filters": "Filters"
   },
   "Product": {
     "from": "From",

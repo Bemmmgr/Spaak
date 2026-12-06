@@ -70,173 +70,183 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
   const active = result.facets.flatMap((facet) =>
     facet.values.filter((v) => v.selected).map((v) => ({ key: facet.key, label: facetLabel(facet), value: v.value, text: valueLabel(facet, v.value) })),
   );
-  const sorts: Sort[] = filters.q ? ["relevance", "newest", "price-asc", "price-desc"] : ["newest", "price-asc", "price-desc"];
+  const sorts: Sort[] = filters.q
+    ? ["relevance", "newest", "rating", "price-asc", "price-desc"]
+    : ["newest", "rating", "price-asc", "price-desc"];
+  const pill = "rounded-full px-3.5 py-1.5";
 
   return (
-    <div className="grid gap-6 md:grid-cols-[240px_1fr]">
-      <aside className="h-fit space-y-6 rounded-md border bg-card p-4 text-sm shadow-sm">
-        {subcategories && (
-          <nav aria-label={subcategories.title}>
-            <div className="mb-2 font-semibold">{subcategories.title}</div>
-            <ul className="space-y-1">
-              <li>
-                <Link href={subcategories.allHref} className={cn("block rounded px-2 py-1 hover:bg-muted", subcategories.allActive && "bg-muted font-medium")}>
-                  {t("all")}
+    <div className="space-y-7">
+      {subcategories && (
+        <nav aria-label={subcategories.title}>
+          <ul className="flex flex-wrap gap-2.5 text-sm">
+            {[{ name: t("all"), href: subcategories.allHref, count: undefined, active: subcategories.allActive }, ...subcategories.links].map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  aria-current={link.active ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-full border px-4 py-2 font-medium",
+                    link.active ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card hover:border-foreground",
+                  )}
+                >
+                  {link.name}
+                  {link.count !== undefined && (
+                    <span className={cn("tabular font-normal", link.active ? "text-primary-foreground/70" : "text-muted-foreground")}>{link.count}</span>
+                  )}
                 </Link>
               </li>
-              {subcategories.links.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    aria-current={link.active ? "page" : undefined}
-                    className={cn("flex justify-between rounded px-2 py-1 hover:bg-muted", link.active && "bg-muted font-medium")}
-                  >
-                    <span>{link.name}</span>
-                    <span className="text-muted-foreground">{link.count}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+            ))}
+          </ul>
+        </nav>
+      )}
 
-        {result.facets.map((facet) =>
-          facet.values.length === 0 ? null : (
-            <details key={facet.key} open className="border-t pt-4 first:border-t-0 first:pt-0">
-              <summary className="cursor-pointer font-semibold">{facetLabel(facet)}</summary>
-              <ul className="mt-2 space-y-1">
-                {facet.values.map((v) => {
-                  const content = (
-                    <>
-                      <span className="flex items-center gap-2">
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "flex size-4 shrink-0 items-center justify-center rounded-sm border",
-                            v.selected && "border-primary bg-primary text-primary-foreground",
-                          )}
-                        >
-                          {v.selected && <CheckIcon className="size-3" />}
+      <div className="grid gap-8 md:grid-cols-[240px_1fr] lg:gap-10">
+        <aside aria-label={t("filters")} className="h-fit text-sm">
+          {result.facets.map((facet) =>
+            facet.values.length === 0 ? null : (
+              <details key={facet.key} open className="group border-b py-4 first:pt-0">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
+                  {facetLabel(facet)}
+                  <span aria-hidden className="text-muted-foreground">
+                    <span className="group-open:hidden">+</span>
+                    <span className="hidden group-open:inline">−</span>
+                  </span>
+                </summary>
+                <ul className="mt-3 space-y-0.5">
+                  {facet.values.map((v) => {
+                    const content = (
+                      <>
+                        <span className="flex items-center gap-2.5">
+                          <span
+                            aria-hidden
+                            className={cn(
+                              "flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input bg-card",
+                              v.selected && "border-brand bg-brand text-brand-foreground",
+                            )}
+                          >
+                            {v.selected && <CheckIcon className="size-3" />}
+                          </span>
+                          {valueLabel(facet, v.value)}
                         </span>
-                        {valueLabel(facet, v.value)}
-                      </span>
-                      <span className="text-muted-foreground">{v.count}</span>
-                    </>
-                  );
-                  // A value no product would match is shown but not offered as a link
-                  return (
-                    <li key={v.value}>
-                      {v.count === 0 && !v.selected ? (
-                        <span className="flex justify-between px-2 py-1 text-muted-foreground/60">{content}</span>
-                      ) : (
-                        <Link
-                          href={href(toggleFilter(filters, facet.key, v.value))}
-                          scroll={false}
-                          rel="nofollow"
-                          aria-pressed={v.selected}
-                          className="flex justify-between rounded px-2 py-1 hover:bg-muted"
-                        >
-                          {content}
-                        </Link>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </details>
-          ),
-        )}
-      </aside>
+                        <span className="tabular text-muted-foreground">{v.count}</span>
+                      </>
+                    );
+                    // A value no product would match is shown but not offered as a link
+                    return (
+                      <li key={v.value}>
+                        {v.count === 0 && !v.selected ? (
+                          <span className="flex justify-between py-1 text-muted-foreground/70">{content}</span>
+                        ) : (
+                          <Link
+                            href={href(toggleFilter(filters, facet.key, v.value))}
+                            scroll={false}
+                            rel="nofollow"
+                            aria-pressed={v.selected}
+                            className="-mx-2 flex justify-between rounded-md px-2 py-1 hover:bg-secondary"
+                          >
+                            {content}
+                          </Link>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            ),
+          )}
+        </aside>
 
-      <section className="space-y-4" aria-label={t("productsRegion")}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground" aria-live="polite">
-            {t("products", { count: result.total })}
-          </p>
-          <div className="flex flex-wrap items-center gap-1 text-sm">
-            <span className="mr-1 text-muted-foreground">{t("sortBy")}</span>
-            {sorts.map((sort) => (
-              <Link
-                key={sort}
-                href={href({ ...filters, sort, page: 1 })}
-                scroll={false}
-                rel="nofollow"
-                aria-current={filters.sort === sort ? "true" : undefined}
-                className={cn("rounded-md px-3 py-1.5 hover:bg-muted", filters.sort === sort && "bg-primary text-primary-foreground hover:bg-primary/90")}
-              >
-                {t(`sort.${sort}`)}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {active.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            {active.map((a) => (
-              <Link
-                key={`${a.key}-${a.value}`}
-                href={href(toggleFilter(filters, a.key, a.value))}
-                scroll={false}
-                rel="nofollow"
-                className="flex items-center gap-1 rounded-full border px-3 py-1 hover:bg-muted"
-              >
-                <span className="text-muted-foreground">{a.label}:</span> {a.text}
-                <XIcon className="size-3.5" aria-label={t("removeFilter")} />
-              </Link>
-            ))}
-            {hasFilters(filters) && (
-              <Link href={href(clearFilters(filters))} scroll={false} className="font-medium text-primary hover:underline">
-                {t("clearAll")}
-              </Link>
-            )}
-          </div>
-        )}
-
-        {result.items.length === 0 ? (
-          <div className="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground">
-            {t("noMatch")}
-            {hasFilters(filters) && (
-              <>
-                {" "}
-                <Link href={href(clearFilters(filters))} className="text-primary hover:underline">
-                  {t("clearAllFilters")}
+        <section className="min-w-0 space-y-5" aria-label={t("productsRegion")}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {t("products", { count: result.total })}
+            </p>
+            <div className="flex flex-wrap items-center gap-1 text-sm">
+              <span className="mr-1 text-muted-foreground">{t("sortBy")}</span>
+              {sorts.map((sort) => (
+                <Link
+                  key={sort}
+                  href={href({ ...filters, sort, page: 1 })}
+                  scroll={false}
+                  rel="nofollow"
+                  aria-current={filters.sort === sort ? "true" : undefined}
+                  className={cn(pill, filters.sort === sort ? "bg-primary text-primary-foreground" : "hover:bg-secondary")}
+                >
+                  {t(`sort.${sort}`)}
                 </Link>
-              </>
-            )}
+              ))}
+            </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {result.items.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        )}
 
-        {result.pageCount > 1 && (
-          <nav aria-label={t("pages")} className="flex flex-wrap items-center justify-center gap-1 pt-4 text-sm">
-            {result.page > 1 && (
-              <Link href={href({ ...filters, page: result.page - 1 })} className="rounded-md px-3 py-1.5 hover:bg-muted">
-                {t("previous")}
-              </Link>
-            )}
-            {Array.from({ length: result.pageCount }, (_, i) => i + 1).map((page) => (
-              <Link
-                key={page}
-                href={href({ ...filters, page })}
-                aria-current={page === result.page ? "page" : undefined}
-                className={cn("rounded-md px-3 py-1.5 hover:bg-muted", page === result.page && "bg-primary text-primary-foreground hover:bg-primary/90")}
-              >
-                {page}
-              </Link>
-            ))}
-            {result.page < result.pageCount && (
-              <Link href={href({ ...filters, page: result.page + 1 })} className="rounded-md px-3 py-1.5 hover:bg-muted">
-                {t("next")}
-              </Link>
-            )}
-          </nav>
-        )}
-      </section>
+          {active.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              {active.map((a) => (
+                <Link
+                  key={`${a.key}-${a.value}`}
+                  href={href(toggleFilter(filters, a.key, a.value))}
+                  scroll={false}
+                  rel="nofollow"
+                  className="flex items-center gap-1.5 rounded-full border border-input bg-card px-3 py-1 hover:border-foreground"
+                >
+                  <span className="text-muted-foreground">{a.label}:</span> {a.text}
+                  <XIcon className="size-3.5" aria-label={t("removeFilter")} />
+                </Link>
+              ))}
+              {hasFilters(filters) && (
+                <Link href={href(clearFilters(filters))} scroll={false} className="px-1 font-medium underline underline-offset-4">
+                  {t("clearAll")}
+                </Link>
+              )}
+            </div>
+          )}
+
+          {result.items.length === 0 ? (
+            <div className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">
+              {t("noMatch")}
+              {hasFilters(filters) && (
+                <>
+                  {" "}
+                  <Link href={href(clearFilters(filters))} className="font-medium text-foreground underline underline-offset-4">
+                    {t("clearAllFilters")}
+                  </Link>
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-3 lg:gap-x-5">
+              {result.items.map((product, index) => (
+                <ProductCard key={product.id} product={product} priority={index < 3} />
+              ))}
+            </div>
+          )}
+
+          {result.pageCount > 1 && (
+            <nav aria-label={t("pages")} className="flex flex-wrap items-center justify-center gap-1 pt-6 text-sm">
+              {result.page > 1 && (
+                <Link href={href({ ...filters, page: result.page - 1 })} className={cn(pill, "hover:bg-secondary")}>
+                  {t("previous")}
+                </Link>
+              )}
+              {Array.from({ length: result.pageCount }, (_, i) => i + 1).map((page) => (
+                <Link
+                  key={page}
+                  href={href({ ...filters, page })}
+                  aria-current={page === result.page ? "page" : undefined}
+                  className={cn(pill, "tabular", page === result.page ? "bg-primary text-primary-foreground" : "hover:bg-secondary")}
+                >
+                  {page}
+                </Link>
+              ))}
+              {result.page < result.pageCount && (
+                <Link href={href({ ...filters, page: result.page + 1 })} className={cn(pill, "hover:bg-secondary")}>
+                  {t("next")}
+                </Link>
+              )}
+            </nav>
+          )}
+        </section>
+      </div>
     </div>
   );
 };

@@ -36,7 +36,7 @@ const CategoryPage = async ({ params, searchParams }: Props) => {
   return (
     <>
       <Breadcrumbs items={sub ? [{ name: name(top), href: topHref }, { name: name(sub) }] : [{ name: name(top) }]} />
-      <h1 className="h2-bold mb-6">{name(sub ?? top)}</h1>
+      <h1 className="h1-bold mb-6">{name(sub ?? top)}</h1>
       <CatalogView
         basePath={basePath}
         filters={filters}

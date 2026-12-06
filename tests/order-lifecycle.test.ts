@@ -180,7 +180,7 @@ describe("checkout", () => {
       (args as { where: { userId?: string | null } }).where.userId === "user-1" ? cart : null,
     );
     db.cart.findUnique.mockResolvedValue({ items });
-    db.user.findUnique.mockResolvedValue({ id: "user-1", address, paymentMethod: "Stripe" });
+    db.user.findUnique.mockResolvedValue({ id: "user-1", addresses: [address], paymentMethod: "Stripe" });
     db.productVariant.findMany.mockResolvedValue([light]);
     db.productVariant.updateMany.mockResolvedValue({ count: 1 });
     db.order.findFirst.mockResolvedValue(null);

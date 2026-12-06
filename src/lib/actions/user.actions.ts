@@ -6,7 +6,6 @@ import { ShopperError } from "@/lib/i18n/messages";
 import z from "zod";
 import { signIn, signOut } from "@/auth";
 import {
-  shippingAddressSchema,
   signInFormSchema,
   signUpFormSchema,
   paymentMethodSchema,
@@ -17,7 +16,6 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { hashSync } from "bcrypt-ts-edge";
 import { prisma } from "@/db/prisma";
 import { formatError } from "../utils";
-import { ShippingAddress } from "@/types";
 import { revalidatePath } from "next/cache";
 import { requireAdminUser, requireUser } from "../auth-guard";
 
@@ -97,30 +95,6 @@ export async function signUpUser(prevState: unknown, formData: FormData) {
   }
 }
 
-// update user address
-export async function updateUserAddress(data: ShippingAddress) {
-  const m = await shopperMessages();
-  try {
-    const currentUser = await requireUser();
-
-    const address = shippingAddressSchema.parse(data);
-
-    await prisma.user.update({
-      where: { id: currentUser.id },
-      data: { address },
-    });
-
-    return {
-      success: true,
-      message: m.t("addressSaved"),
-    };
-  } catch (error) {
-    return {
-      success: false,
-      message: m.error(error),
-    };
-  }
-}
 
 // payment method action - update user's payment method
 export async function updateUserPaymentMethod(

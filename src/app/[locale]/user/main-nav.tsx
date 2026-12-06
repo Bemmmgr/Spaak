@@ -10,6 +10,7 @@ import { usePathname } from "@/i18n/navigation";
 const links = [
   { key: "profile", href: "/user/profile" },
   { key: "orders", href: "/user/orders" },
+  { key: "addresses", href: "/user/addresses" },
 ] as const;
 
 const MainNav = ({

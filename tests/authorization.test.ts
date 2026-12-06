@@ -14,7 +14,8 @@ jest.mock("@/email", () => ({ sendPurchaseReceipt: jest.fn() }));
 jest.mock("query-string", () => ({ __esModule: true, default: {} }));
 jest.mock("bcrypt-ts-edge", () => ({ hashSync: jest.fn(), compareSync: jest.fn() }));
 
-import { deleteUser, updateProfile, updateUser, updateUserAddress } from "@/lib/actions/user.actions";
+import { deleteUser, updateProfile, updateUser } from "@/lib/actions/user.actions";
+import { saveAddress } from "@/lib/actions/address.actions";
 import { createProduct, deleteProduct, updateProduct } from "@/lib/actions/product.actions";
 import { createPayPalOrder, deleteOrder, deliverOrder, shipOrder } from "@/lib/actions/order.actions";
 import { getOrderForViewer, getOrderSummary, listOrdersForAdmin } from "@/lib/data/orders";
@@ -58,11 +59,9 @@ describe("account actions require a signed-in user", () => {
   });
 
   test("an anonymous address update changes nothing", async () => {
-    const result = await updateUserAddress({
-      fullName: "A", streetAddress: "Kade 1", city: "Leiden", postalCode: "2311AA", country: "NL",
-    } as never);
+    const result = await saveAddress({ fullName: "Anna", streetAddress: "Kade 1", city: "Leiden", postalCode: "2311AA", country: "NL" });
     expect(result.success).toBe(false);
-    expect(db.user.update).not.toHaveBeenCalled();
+    expect(db.address.create).not.toHaveBeenCalled();
   });
 });
 

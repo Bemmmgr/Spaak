@@ -46,6 +46,9 @@ export const signUpDefaultValue = {
   confirmpassword: "",
 };
 
+// Saved addresses per customer
+export const MAX_ADDRESSES = 10;
+
 export const shippingAddressDefaultValues = {
   fullName: "",
   streetAddress: "",

@@ -21,10 +21,18 @@ export async function getMyCheckoutDetails() {
   const { id } = await requireUser();
   const user = await prisma.user.findUnique({
     where: { id },
-    select: { id: true, name: true, email: true, address: true, paymentMethod: true },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      paymentMethod: true,
+      addresses: { where: { isDefault: true }, take: 1, select: { fullName: true, streetAddress: true, city: true, postalCode: true, country: true } },
+    },
   });
   if (!user) throw new Error("User not found");
-  return user;
+  const { addresses, ...rest } = user;
+  // The default address is the one the order will be sent to
+  return { ...rest, address: addresses[0] ?? null };
 }
 
 export async function getUserForAdmin(id: string) {

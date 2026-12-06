@@ -11,16 +11,6 @@ const currency = z
     "Price must have exactly two decimal places ",
   );
 
-const optionalCoordinate = (min: number, max: number, label: string) =>
-  z.preprocess(
-    (value) => (value === "" || value == null ? undefined : value),
-    z.coerce
-      .number()
-      .min(min, `${label} must be at least ${min}`)
-      .max(max, `${label} must be at most ${max}`)
-      .optional(),
-  );
-
 // A sellable version of a product. option1/option2 mean what the product's
 // category says they mean (for example size and colour); "" when unused.
 export const variantInputSchema = z.object({
@@ -112,35 +102,48 @@ export const insertCartSchema = z.object({
 });
 
 // schema for shipping address
-export const shippingAddressSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(3, "Validation.nameMin")
-    .max(50, "Validation.nameMax"),
-  streetAddress: z
-    .string()
-    .trim()
-    .min(3, "Validation.streetMin")
-    .max(100, "Validation.streetMax"),
-  city: z
-    .string()
-    .trim()
-    .min(2, "Validation.cityMin")
-    .max(50, "Validation.cityMax"),
-  postalCode: z
-    .string()
-    .trim()
-    .min(3, "Validation.postalCodeMin")
-    .max(20, "Validation.postalCodeMax"),
-  country: z
-    .string()
-    .trim()
-    .min(2, "Validation.countryMin")
-    .max(60, "Validation.countryMax"),
-  lat: optionalCoordinate(-90, 90, "Latitude"),
-  lng: optionalCoordinate(-180, 180, "Longitude"),
-});
+const DUTCH_POSTCODE = /^[1-9][0-9]{3}\s?[A-Za-z]{2}$/;
+const isNetherlands = (country: string) => ["nl", "nederland", "netherlands", "the netherlands"].includes(country.trim().toLowerCase());
+
+export const shippingAddressSchema = z
+  .object({
+    fullName: z
+      .string()
+      .trim()
+      .min(3, "Validation.nameMin")
+      .max(50, "Validation.nameMax"),
+    streetAddress: z
+      .string()
+      .trim()
+      .min(3, "Validation.streetMin")
+      .max(100, "Validation.streetMax"),
+    city: z
+      .string()
+      .trim()
+      .min(2, "Validation.cityMin")
+      .max(50, "Validation.cityMax"),
+    postalCode: z
+      .string()
+      .trim()
+      .min(3, "Validation.postalCodeMin")
+      .max(20, "Validation.postalCodeMax"),
+    country: z
+      .string()
+      .trim()
+      .min(2, "Validation.countryMin")
+      .max(60, "Validation.countryMax"),
+  })
+  // A Dutch postcode is four digits and two letters; stored as "1234 AB"
+  .superRefine((address, ctx) => {
+    if (isNetherlands(address.country) && !DUTCH_POSTCODE.test(address.postalCode)) {
+      ctx.addIssue({ code: "custom", path: ["postalCode"], message: "Validation.postalCodeNl" });
+    }
+  })
+  .transform((address) =>
+    isNetherlands(address.country)
+      ? { ...address, postalCode: address.postalCode.replace(/\s+/g, "").toUpperCase().replace(/^(\d{4})/, "$1 ") }
+      : address,
+  );
 
 // payment method: must be one of PAYMENT_METHODS; the error is attached to "type"
 export const paymentMethodSchema = z

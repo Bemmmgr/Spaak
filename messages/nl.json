@@ -167,7 +167,10 @@
     "placeOrder": "Bestellen en betalen",
     "placeOrderFailed": "Je bestelling kon niet worden geplaatst",
     "free": "Gratis",
-    "discount": "Korting ({code})"
+    "discount": "Korting ({code})",
+    "chooseAddress": "Kies een bezorgadres",
+    "deliverHere": "Op dit adres bezorgen",
+    "newAddress": "Nieuw adres gebruiken"
   },
   "Order": {
     "orderTitle": "Bestelling",
@@ -252,7 +255,16 @@
     "name": "Naam",
     "saving": "Opslaan…",
     "saveProfile": "Profiel opslaan",
-    "status": "Status"
+    "status": "Status",
+    "addresses": "Adressen",
+    "addAddress": "Adres toevoegen",
+    "editAddress": "Wijzigen",
+    "deleteAddress": "Verwijderen",
+    "makeDefault": "Als standaard instellen",
+    "defaultAddress": "Standaard",
+    "noAddresses": "Je hebt nog geen opgeslagen adressen.",
+    "saveAddress": "Adres opslaan",
+    "cancel": "Annuleren"
   },
   "Reviews": {
     "noReviews": "Nog geen beoordelingen",
@@ -329,7 +341,11 @@
     "couponUsedUp": "Deze kortingscode is op",
     "couponAlreadyUsed": "Je hebt deze kortingscode al gebruikt",
     "couponMinSpend": "Voor deze kortingscode heb je minimaal €{amount} nodig aan artikelen die niet in de aanbieding zijn",
-    "couponNoEligibleItems": "Deze kortingscode geldt niet voor artikelen in de aanbieding"
+    "couponNoEligibleItems": "Deze kortingscode geldt niet voor artikelen in de aanbieding",
+    "addressDeleted": "Adres verwijderd",
+    "addressLimit": "Je kunt maximaal {max} adressen opslaan",
+    "addressNotFound": "Adres niet gevonden",
+    "defaultAddressSet": "Standaardadres gewijzigd"
   },
   "Validation": {
     "emailInvalid": "Vul een geldig e-mailadres in",
@@ -350,7 +366,8 @@
     "reviewTitleMin": "De titel moet minstens 3 tekens hebben",
     "reviewTextMin": "Je beoordeling moet minstens 3 tekens hebben",
     "ratingRange": "Kies een waardering van 1 tot 5",
-    "orderNumber": "Vul een bestelnummer in zoals SPK-7KQ4M2XD"
+    "orderNumber": "Vul een bestelnummer in zoals SPK-7KQ4M2XD",
+    "postalCodeNl": "Vul een Nederlandse postcode in zoals 1234 AB"
   },
   "NotFound": {
     "title": "Pagina niet gevonden",

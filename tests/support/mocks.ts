@@ -38,6 +38,7 @@ export const db = {
   refund: model(),
   coupon: model(),
   priceHistory: model(),
+  address: model(),
   couponRedemption: model(),
   product: model(),
   productVariant: model(),

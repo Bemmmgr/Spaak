@@ -93,9 +93,15 @@ export async function createOrder(input: { checkoutKey: string }): Promise<Check
     const cart = await getMyCart();
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, address: true, paymentMethod: true },
+      select: {
+        id: true,
+        paymentMethod: true,
+        // The default address; the order keeps a copy
+        addresses: { where: { isDefault: true }, take: 1, select: { fullName: true, streetAddress: true, city: true, postalCode: true, country: true } },
+      },
     });
     if (!user) throw new ShopperError("signInRequired", "User not found");
+    const address = user.addresses[0];
 
     if (!cart || cart.items.length === 0) {
       return {
@@ -105,7 +111,7 @@ export async function createOrder(input: { checkoutKey: string }): Promise<Check
       };
     }
 
-    if (!user.address) {
+    if (!address) {
       return {
         success: false,
         message: m.t("noShippingAddress"),
@@ -171,7 +177,7 @@ export async function createOrder(input: { checkoutKey: string }): Promise<Check
         const order = insertOrderSchema.parse({
           orderNumber,
           userId: user.id,
-          shippingAddress: user.address,
+          shippingAddress: address,
           paymentMethod: user.paymentMethod,
           ...totals,
           couponCode: coupon?.code ?? null,

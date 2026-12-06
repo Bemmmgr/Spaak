@@ -152,7 +152,7 @@ describe("the browser cannot set prices", () => {
     });
     db.cart.findUnique.mockResolvedValue({ items: storedItems });
     db.order.findFirst.mockResolvedValue(null);
-    db.user.findUnique.mockResolvedValue({ id: "user-1", address: { fullName: "Anna Jansen", streetAddress: "Kade 1", city: "Leiden", postalCode: "2311AA", country: "NL" }, paymentMethod: "Stripe" });
+    db.user.findUnique.mockResolvedValue({ id: "user-1", addresses: [{ fullName: "Anna Jansen", streetAddress: "Kade 1", city: "Leiden", postalCode: "2311AA", country: "NL" }], paymentMethod: "Stripe" });
     db.productVariant.findMany.mockResolvedValue([light]);
     db.productVariant.updateMany.mockResolvedValue({ count: 1 });
     db.order.create.mockResolvedValue({ id: "o9" });

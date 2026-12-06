@@ -206,7 +206,7 @@ describe("using a coupon", () => {
       db.cart.findUnique.mockResolvedValue({ items, couponCode: "WELKOM10" });
       db.user.findUnique.mockResolvedValue({
         id: "user-1",
-        address: { fullName: "Anna Jansen", streetAddress: "Kade 1", city: "Leiden", postalCode: "2311AA", country: "NL" },
+        addresses: [{ fullName: "Anna Jansen", streetAddress: "Kade 1", city: "Leiden", postalCode: "2311AA", country: "NL" }],
         paymentMethod: "Stripe",
       });
       db.productVariant.findMany.mockResolvedValue([light]);

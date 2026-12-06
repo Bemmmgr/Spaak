@@ -167,7 +167,10 @@
     "placeOrder": "Place order and pay",
     "placeOrderFailed": "Your order could not be placed",
     "free": "Free",
-    "discount": "Discount ({code})"
+    "discount": "Discount ({code})",
+    "chooseAddress": "Choose a delivery address",
+    "deliverHere": "Deliver to this address",
+    "newAddress": "Use a new address"
   },
   "Order": {
     "orderTitle": "Order details",
@@ -252,7 +255,16 @@
     "name": "Name",
     "saving": "Saving…",
     "saveProfile": "Save profile",
-    "status": "Status"
+    "status": "Status",
+    "addresses": "Addresses",
+    "addAddress": "Add an address",
+    "editAddress": "Edit",
+    "deleteAddress": "Delete",
+    "makeDefault": "Make default",
+    "defaultAddress": "Default",
+    "noAddresses": "You have no saved addresses yet.",
+    "saveAddress": "Save address",
+    "cancel": "Cancel"
   },
   "Reviews": {
     "noReviews": "No reviews yet",
@@ -329,7 +341,11 @@
     "couponUsedUp": "This discount code has been used up",
     "couponAlreadyUsed": "You have already used this discount code",
     "couponMinSpend": "This discount code needs at least €{amount} of items not on sale",
-    "couponNoEligibleItems": "This discount code does not apply to items on sale"
+    "couponNoEligibleItems": "This discount code does not apply to items on sale",
+    "addressDeleted": "Address deleted",
+    "addressLimit": "You can save up to {max} addresses",
+    "addressNotFound": "Address not found",
+    "defaultAddressSet": "Default address changed"
   },
   "Validation": {
     "emailInvalid": "Enter a valid email address",
@@ -350,7 +366,8 @@
     "reviewTitleMin": "Title must be at least 3 characters",
     "reviewTextMin": "Review must be at least 3 characters",
     "ratingRange": "Choose a rating from 1 to 5",
-    "orderNumber": "Enter an order number like SPK-7KQ4M2XD"
+    "orderNumber": "Enter an order number like SPK-7KQ4M2XD",
+    "postalCodeNl": "Enter a Dutch postcode like 1234 AB"
   },
   "NotFound": {
     "title": "Page not found",

@@ -102,7 +102,6 @@ model User {
   image         String?
   password      String?
   role          String    @default("user")
-  address       Json?     @db.Json
   paymentMethod String?
   createdAt     DateTime  @default(now()) @db.Timestamp(6)
   updatedAt     DateTime  @updatedAt
@@ -111,6 +110,25 @@ model User {
   carts         Cart[]
   orders        Order[]
   reviews       Review[]
+  addresses     Address[]
+}
+
+// A customer's saved delivery addresses. One is the default: checkout
+// preselects it and the order copies it, so editing an address later never
+// changes an order.
+model Address {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String   @db.Uuid
+  fullName      String
+  streetAddress String
+  city          String
+  postalCode    String
+  country       String
+  isDefault     Boolean  @default(false)
+  createdAt     DateTime @default(now()) @db.Timestamp(6)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Account {

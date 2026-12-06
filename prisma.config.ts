@@ -9,7 +9,10 @@ export default defineConfig({
     path: "prisma/migrations",
     seed: "tsx src/db/seed.ts",
   },
+  // The CLI (migrate, seed) prefers a direct connection: Neon's pooler
+  // (PgBouncer) can keep a migration's advisory lock alive after the command
+  // was interrupted. The app itself keeps using DATABASE_URL.
   datasource: {
-    url: process.env["DATABASE_URL"],
+    url: process.env["DIRECT_URL"] ?? process.env["DATABASE_URL"],
   },
 });

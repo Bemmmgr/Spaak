@@ -163,7 +163,16 @@
     "discount": "Discount",
     "couponCode": "Discount code",
     "couponApply": "Apply",
-    "couponRemove": "Remove"
+    "couponRemove": "Remove",
+    "summaryTitle": "Summary",
+    "subtotalRow": "Subtotal ({count, plural, one {# item} other {# items}})",
+    "shipping": "Shipping",
+    "free": "Free",
+    "total": "Total",
+    "vat": "Including VAT",
+    "saleNote": "Reduced items don't count towards discount codes.",
+    "perItem": "{price} each",
+    "demoNote": "Demo shop: pay with a Stripe test card."
   },
   "Checkout": {
     "steps": {

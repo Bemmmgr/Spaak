@@ -7,7 +7,12 @@ import CategoryIcon from "./category-icon";
  * Until each product has its own packshot, show a neutral tile with the
  * category's icon instead of repeating the same photo across a whole grid.
  */
+const SHARED_PHOTO = /^\/images\/categories\/([a-z-]+)\.jpg$/;
+
 export const isOwnPhoto = (src: string | undefined) => Boolean(src) && !src!.startsWith("/images/categories/");
+
+/** The category a shared category photo belongs to, e.g. "lights"; used where only the image path is stored (cart, orders). */
+export const categoryOfPhoto = (src: string) => SHARED_PHOTO.exec(src)?.[1] ?? "";
 
 type ProductVisualProps = {
   src?: string;

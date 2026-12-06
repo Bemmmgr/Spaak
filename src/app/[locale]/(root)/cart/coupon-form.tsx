@@ -50,7 +50,7 @@ const CouponForm = ({ code, problem }: { code: string | null; problem: string | 
 
   return (
     <form
-      className="space-y-1"
+      className="space-y-2"
       onSubmit={(event) => {
         event.preventDefault();
         if (value.trim()) run(() => applyCoupon({ code: value }));
@@ -60,7 +60,7 @@ const CouponForm = ({ code, problem }: { code: string | null; problem: string | 
         {t("couponCode")}
       </Label>
       <div className="flex gap-2">
-        <Input id="coupon" value={value} onChange={(event) => setValue(event.target.value)} autoComplete="off" />
+        <Input id="coupon" value={value} onChange={(event) => setValue(event.target.value)} autoComplete="off" className="rounded-full font-mono uppercase" />
         <Button type="submit" variant="outline" disabled={isPending || !value.trim()}>
           {t("couponApply")}
         </Button>

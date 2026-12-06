@@ -163,7 +163,16 @@
     "discount": "Korting",
     "couponCode": "Kortingscode",
     "couponApply": "Toepassen",
-    "couponRemove": "Verwijderen"
+    "couponRemove": "Verwijderen",
+    "summaryTitle": "Overzicht",
+    "subtotalRow": "Subtotaal ({count, plural, one {# artikel} other {# artikelen}})",
+    "shipping": "Verzending",
+    "free": "Gratis",
+    "total": "Totaal",
+    "vat": "Waarvan btw",
+    "saleNote": "Artikelen in de aanbieding tellen niet mee voor kortingscodes.",
+    "perItem": "{price} per stuk",
+    "demoNote": "Demowinkel: betaal met een testkaart van Stripe."
   },
   "Checkout": {
     "steps": {

@@ -1,34 +1,22 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { variantLabelFor } from "@/lib/i18n/catalog-terms";
-import type { SiteLocale } from "@/lib/utils";
-import { FREE_SHIPPING_MIN_PRICE } from "@/lib/constants";
-
-import { Cart } from "@/types";
-import { toast } from "sonner";
 import { useTransition } from "react";
-import { useRouter } from "@/i18n/navigation";
-import {
-  Table,
-  TableBody,
-  TableHead,
-  TableHeader,
-  TableRow,
-  TableCell,
-} from "@/components/ui/table";
+import { useLocale, useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { Loader, Minus, Plus } from "lucide-react";
+import { Link, useRouter } from "@/i18n/navigation";
+import { Cart } from "@/types";
+import { variantLabelFor } from "@/lib/i18n/catalog-terms";
+import { cn, formatCurrency, type SiteLocale } from "@/lib/utils";
+import { FREE_SHIPPING_MIN_PRICE } from "@/lib/constants";
 import { addItemToCart, removeItemFromCart } from "@/lib/actions/cart.actions";
-import { formatCurrency } from "@/lib/utils";
-
-import { Link } from "@/i18n/navigation";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, Loader, Minus, Plus } from "lucide-react";
 import type { CartSummary } from "@/lib/data/cart-summary";
+import { Button } from "@/components/ui/button";
+import CheckoutSteps from "@/components/shared/checkout-steps";
+import ProductVisual, { categoryOfPhoto } from "@/components/shared/product/product-visual";
 import CouponForm from "./coupon-form";
 
-// cart page: table
+// Cart page: the lines with quantity steppers, and the order summary with the discount code
 const CartTable = ({
   cart,
   summary,
@@ -43,160 +31,152 @@ const CartTable = ({
   const tp = useTranslations("Product");
   const locale = useLocale() as SiteLocale;
   const [isPending, startTransition] = useTransition();
+  const money = (amount: number | string) => formatCurrency(amount, locale);
+
+  const change = (action: () => Promise<{ success: boolean; message: string }>, fallback: string) =>
+    startTransition(async () => {
+      const response = await action();
+      if (!response.success) {
+        toast.error(response.message || fallback);
+        return;
+      }
+      toast.success(response.message);
+    });
+
+  if (!cart || cart.items.length === 0 || !summary) {
+    return (
+      <>
+        <CheckoutSteps current={0} className="mt-4" />
+        <h1 className="h1-bold mb-4">{t("title")}</h1>
+        <p>
+          {t("empty")}{" "}
+          <Link href="/" className="font-medium underline underline-offset-4">
+            {t("goShopping")}
+          </Link>
+        </p>
+      </>
+    );
+  }
+
+  const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+  const hasSaleItems = cart.items.some((item) => item.onSale);
+  const shipping = Number(summary.shippingPrice);
+  const toFree = FREE_SHIPPING_MIN_PRICE - (Number(summary.itemsPrice) - Number(summary.discountPrice));
 
   return (
     <>
-      <h1 className="py-4 h2-bold">{t("title")}</h1>
-      {!cart || cart.items.length === 0 ? (
-        <div>
-          {t("empty")} <Link href="/" className="link">{t("goShopping")}</Link>
-        </div>
-      ) : (
-        <div className="grid md:grid-cols-4 md:gap-5">
-          <div className="overflow-x-auto md:col-span-3">
-            {/* shadcn ui table */}
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("item")}</TableHead>
-                  <TableHead className="text-center">{t("quantity")}</TableHead>
-                  <TableHead className="text-right">{t("price")}</TableHead>
-                </TableRow>
-              </TableHeader>
+      <CheckoutSteps current={0} className="mt-4" />
+      <h1 className="h1-bold mb-6">{t("title")}</h1>
 
-              <TableBody>
-                {cart.items.map((item) => (
-                  <TableRow key={item.variantId}>
-                    <TableCell>
-                      <Link
-                        href={`/product/${item.slug}`}
-                        className="flex items-center"
-                      >
-                        <Image
-                          src={item.image}
-                          alt={item.name}
-                          width={50}
-                          height={50}
-                        />
-                        <span className="px-2">
-                          {item.name}
-                          {item.variant && <span className="block text-xs text-muted-foreground">{variantLabelFor(item.variant, locale)}</span>}
-                        </span>
-                      </Link>
-                    </TableCell>
-
-                    <TableCell className="flex-center gap-2">
-                      <Button
-                        disabled={isPending}
-                        variant="outline"
-                        type="button"
-                        aria-label={tp("decrease")}
-                        onClick={() =>
-                          startTransition(async () => {
-                            const response = await removeItemFromCart(
-                              item.variantId,
-                            );
-
-                            if (!response.success) {
-                              toast.error(
-                                response.message || tp("removeFailed"),
-                              );
-                              return;
-                            }
-                            toast.success(response.message);
-                          })
-                        }
-                      >
-                        {isPending ? (
-                          <Loader className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Minus className="h-4 w-4" />
-                        )}
-                      </Button>
-
-                      <span>{item.quantity}</span>
-
-                      <Button
-                        disabled={isPending}
-                        variant="outline"
-                        type="button"
-                        aria-label={tp("increase")}
-                        onClick={() =>
-                          startTransition(async () => {
-                            const response = await addItemToCart({ variantId: item.variantId, quantity: 1 });
-
-                            if (!response.success) {
-                              toast.error(
-                                response.message || tp("addFailed"),
-                              );
-                              return;
-                            }
-
-                            toast.success(response.message);
-                          })
-                        }
-                      >
-                        {isPending ? (
-                          <Loader className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Plus className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </TableCell>
-
-                    <TableCell className="text-right">{formatCurrency(item.price, locale)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* subtotal card */}
-          <Card>
-            <CardContent className="p-4 gap-4">
-              <div className="pb-3 text-xl">
-                {t("subtotal", { count: cart.items.reduce((a, c) => a + c.quantity, 0) })}{" "}
-                <span className="font-bold">{formatCurrency(cart.itemsPrice, locale)}</span>
-              </div>
-              {summary && summary.couponApplied && Number(summary.discountPrice) > 0 && (
-                <div className="flex justify-between pb-2 text-sm">
-                  <span>{t("discount")}</span>
-                  <span>−{formatCurrency(summary.discountPrice, locale)}</span>
+      <div className="grid items-start gap-10 lg:grid-cols-[3fr_2fr]">
+        <section aria-label={t("item")} className="border-t border-foreground">
+          <ul>
+            {cart.items.map((item) => (
+              <li key={item.variantId} className="flex gap-4 border-b py-5 sm:gap-5">
+                <ProductVisual
+                  src={item.image}
+                  alt=""
+                  categorySlug={categoryOfPhoto(item.image)}
+                  sizes="112px"
+                  className="size-20 shrink-0 rounded-xl sm:size-28"
+                  iconClassName="size-8"
+                />
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <Link href={`/product/${item.slug}`} className="font-medium hover:underline">
+                    {item.name}
+                  </Link>
+                  {item.variant && <span className="text-[13px] text-muted-foreground">{variantLabelFor(item.variant, locale)}</span>}
+                  <div className="mt-auto flex items-center rounded-full border border-input bg-card self-start">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={isPending}
+                      aria-label={`${tp("decrease")}: ${item.name}`}
+                      onClick={() => change(() => removeItemFromCart(item.variantId), tp("removeFailed"))}
+                    >
+                      {isPending ? <Loader className="animate-spin" /> : <Minus />}
+                    </Button>
+                    <span className="tabular min-w-6 text-center text-sm">{item.quantity}</span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={isPending}
+                      aria-label={`${tp("increase")}: ${item.name}`}
+                      onClick={() => change(() => addItemToCart({ variantId: item.variantId, quantity: 1 }), tp("addFailed"))}
+                    >
+                      {isPending ? <Loader className="animate-spin" /> : <Plus />}
+                    </Button>
+                  </div>
                 </div>
-              )}
-              {summary && (
-                <p className="pb-3 text-sm text-muted-foreground">
-                  {Number(summary.shippingPrice) === 0
-                    ? t("freeShippingReached")
-                    : t("freeShippingHint", {
-                        amount: formatCurrency(
-                          FREE_SHIPPING_MIN_PRICE - (Number(summary.itemsPrice) - Number(summary.discountPrice)),
-                          locale,
-                        ),
-                      })}
-                </p>
-              )}
-              <div className="pb-4">
-                <CouponForm code={summary?.couponCode ?? null} problem={couponProblem} />
+                <div className="flex flex-col items-end gap-1 text-right">
+                  <span
+                    className={cn(
+                      "tabular font-semibold",
+                      item.onSale && "rounded-sm bg-tag px-2 py-0.5 font-bold text-tag-foreground",
+                    )}
+                  >
+                    {money(Number(item.price) * item.quantity)}
+                  </span>
+                  {item.quantity > 1 && <span className="text-[13px] text-muted-foreground">{t("perItem", { price: money(item.price) })}</span>}
+                </div>
+              </li>
+            ))}
+          </ul>
+          {hasSaleItems && <p className="pt-3 text-[13px] text-muted-foreground">{t("saleNote")}</p>}
+        </section>
+
+        <aside aria-labelledby="summary-title" className="space-y-5 rounded-3xl border bg-card p-6">
+          <h2 id="summary-title" className="text-3xl font-bold">
+            {t("summaryTitle")}
+          </h2>
+
+          <CouponForm code={summary.couponCode ?? null} problem={couponProblem} />
+
+          <dl className="tabular space-y-2 border-t pt-4 text-sm">
+            <div className="flex justify-between">
+              <dt>{t("subtotalRow", { count })}</dt>
+              <dd>{money(summary.itemsPrice)}</dd>
+            </div>
+            {summary.couponApplied && Number(summary.discountPrice) > 0 && (
+              <div className="flex justify-between text-success">
+                <dt>
+                  {t("discount")} <span className="font-mono">{summary.couponCode}</span>
+                </dt>
+                <dd>−{money(summary.discountPrice)}</dd>
               </div>
-              <Button
-                className="w-full"
-                disabled={isPending}
-                onClick={() =>
-                  startTransition(() => router.push("/shipping-address"))
-                }
-              >
-                {isPending ? (
-                  <Loader className="w-4 h-4 animate-spin" />
-                ) : (
-                  <ArrowRight className="w-4 h-4" />
-                )}{" "}
-                {t("checkout")}
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+            )}
+            <div className="flex justify-between">
+              <dt>{t("shipping")}</dt>
+              <dd>{shipping === 0 ? t("free") : money(shipping)}</dd>
+            </div>
+            <div className="mt-1 flex justify-between border-t border-foreground pt-3 text-lg font-bold">
+              <dt>{t("total")}</dt>
+              <dd>{money(summary.totalPrice)}</dd>
+            </div>
+            <div className="flex justify-between text-[13px] text-muted-foreground">
+              <dt>{t("vat")}</dt>
+              <dd>{money(summary.taxPrice)}</dd>
+            </div>
+          </dl>
+
+          <p className="text-[13px] text-muted-foreground">
+            {shipping === 0 ? t("freeShippingReached") : t("freeShippingHint", { amount: money(toFree) })}
+          </p>
+
+          <Button
+            size="lg"
+            className="w-full"
+            disabled={isPending}
+            onClick={() => startTransition(() => router.push("/shipping-address"))}
+          >
+            {isPending && <Loader className="animate-spin" />}
+            {t("checkout")}
+          </Button>
+          <p className="text-center text-[13px] text-muted-foreground">{t("demoNote")}</p>
+        </aside>
+      </div>
     </>
   );
 };

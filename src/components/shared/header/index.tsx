@@ -1,48 +1,45 @@
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import Menu from "./menu";
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { APP_NAME } from "@/lib/constants";
+import Logo from "@/components/shared/brand/logo";
 import CategoryDrawer from "./category-drawer";
+import CategoryNav from "./category-nav";
 import Search from "./search";
 import LanguageSwitcher from "./language-switcher";
-import { Suspense } from "react";
+import UserButton from "./user-button";
+import CartLink from "./cart-link";
 
-// Header & Footer components
 const Header = async () => {
   const t = await getTranslations("Header");
   return (
-    <header className="w-full border-b">
-      <div className="wrapper flex-between">
-        <div className="flex-start">
-          <CategoryDrawer />
-          <Link href="/" className="flex-start ml-4" aria-label={t("logo", { app: APP_NAME })}>
-            <Image
-              src="/images/logo.svg"
-              alt=""
-              height={48}
-              width={48}
-              priority={true}
-            />
-
-            <span className="hidden lg:block font-bold text-2xl ml-3">
-              {APP_NAME}
-            </span>
+    <header className="border-b bg-background">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4 md:px-10">
+        <div className="flex items-center gap-2">
+          <div className="md:hidden">
+            <CategoryDrawer />
+          </div>
+          <Link href="/" aria-label={t("logo", { app: APP_NAME })} className="rounded-sm">
+            <Logo />
           </Link>
         </div>
-        <div className="hidden md:block">
+
+        <div className="order-last w-full md:order-none md:w-auto md:flex-1">
           <Search />
         </div>
-        <div className="flex items-center gap-2">
-          <Link href="/deals" className="hidden px-2 text-sm font-medium text-destructive sm:block">
+
+        <div className="ml-auto flex items-center gap-2 text-sm sm:gap-4">
+          <Link href="/deals" className="hidden font-semibold text-brand hover:underline sm:block">
             {t("deals")}
           </Link>
           <Suspense>
             <LanguageSwitcher />
           </Suspense>
-          <Menu />
+          <UserButton />
+          <CartLink />
         </div>
       </div>
+      <CategoryNav />
     </header>
   );
 };

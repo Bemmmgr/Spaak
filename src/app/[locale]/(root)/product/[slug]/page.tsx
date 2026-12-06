@@ -47,7 +47,7 @@ const ProductDetailPage = async (props: {
         <div className="grid grid-cols-1 md:grid-cols-5">
           {/* Images column */}
           <div className="col-span-2">
-            <ProductImages images={product.images} />
+            <ProductImages images={product.images} name={product.name} categorySlug={category.parent?.slug ?? category.slug} />
           </div>
           <div className="col-span-2 p-5">
             <div className="flex flex-col gap-6">
@@ -64,10 +64,7 @@ const ProductDetailPage = async (props: {
               </a>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 {price.min !== price.max && <span>{t("from")}</span>}
-                <ProductPrice
-                  value={price.min}
-                  className={price.wasPrice ? "text-destructive" : "w-24 rounded-full bg-green-100 text-green-700 px-5 py-2"}
-                />
+                <ProductPrice value={price.min} sale={Boolean(price.wasPrice)} size="lg" />
                 {price.wasPrice && <SalePrice wasPrice={price.wasPrice} explain />}
               </div>
             </div>

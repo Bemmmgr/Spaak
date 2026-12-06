@@ -21,7 +21,7 @@ const Rating = ({ value, caption, className }: RatingProps) => {
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <div className="flex gap-1" role="img" aria-label={t("stars", { rating })}>
+      <div className="flex gap-0.5" role="img" aria-label={t("stars", { rating })}>
         {Array.from({ length: 5 }, (_, index) => {
           const position = index + 1;
           const starType = getStarType(rating, position);
@@ -30,7 +30,7 @@ const Rating = ({ value, caption, className }: RatingProps) => {
             return (
               <StarHalfIcon
                 key={`star-${position}`}
-                className="size-4 fill-yellow-500 text-yellow-500"
+                className="size-4 fill-foreground text-foreground"
               />
             );
           }
@@ -39,8 +39,8 @@ const Rating = ({ value, caption, className }: RatingProps) => {
             <StarIcon
               key={`star-${position}`}
               className={cn(
-                "size-4 text-yellow-500",
-                starType === "full" && "fill-yellow-500",
+                "size-4",
+                starType === "full" ? "fill-foreground text-foreground" : "text-muted-foreground/50",
               )}
             />
           );

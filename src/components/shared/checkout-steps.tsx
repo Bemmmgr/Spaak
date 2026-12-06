@@ -1,25 +1,31 @@
-import React from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import RouteNode, { RouteLine } from "./route-node";
 
-const STEPS = ["signIn", "shipping", "payment", "review"] as const;
+const STEPS = ["cart", "shipping", "payment", "review"] as const;
 
-// Progress through checkout; `current` is the index of the active step
-const CheckoutSteps = ({ current = 0 }) => {
-  const t = useTranslations("Checkout.steps");
+// Progress through checkout as a short cycle route; `current` is the index of the active step
+const CheckoutSteps = ({ current = 0, className }: { current?: number; className?: string }) => {
+  const t = useTranslations("Checkout");
   return (
-    <ol className="flex-between flex-col md:flex-row space-x-2 space-y-2 mb-10">
-      {STEPS.map((step, index) => (
-        <React.Fragment key={step}>
+    <ol aria-label={t("stepsLabel")} className={cn("mb-8 flex w-full max-w-2xl items-center", className)}>
+      {STEPS.map((step, index) => {
+        const state = index < current ? "done" : index === current ? "active" : "todo";
+        const last = index === STEPS.length - 1;
+        return (
           <li
+            key={step}
             aria-current={index === current ? "step" : undefined}
-            className={cn("p-2 w-56 rounded-full text-center text-sm list-none", index === current ? "bg-secondary" : "")}
+            className={cn("flex items-center gap-2.5 text-sm", !last && "flex-1")}
           >
-            {t(step)}
+            <RouteNode n={index + 1} state={state} />
+            <span className={cn(index === current ? "font-semibold" : "hidden text-muted-foreground sm:inline")}>
+              {t(`steps.${step}`)}
+            </span>
+            {!last && <RouteLine travelled={index < current} className="mr-2.5 min-w-4" />}
           </li>
-          {index < STEPS.length - 1 && <hr aria-hidden className="w-16 border-t border-gray-300 mx-2" />}
-        </React.Fragment>
-      ))}
+        );
+      })}
     </ol>
   );
 };

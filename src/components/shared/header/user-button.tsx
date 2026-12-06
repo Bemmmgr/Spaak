@@ -21,12 +21,10 @@ const UserButton = async () => {
 
   if (!session)
     return (
-      <Button asChild>
-        <Link href="/sign-in">
-          <UserIcon />
-          {t("signIn")}
-        </Link>
-      </Button>
+      <Link href="/sign-in" className="flex items-center gap-1.5 p-1 hover:underline">
+        <UserIcon aria-hidden className="size-5" />
+        <span className="sr-only sm:not-sr-only">{t("signIn")}</span>
+      </Link>
     );
 
   const firstInitial =
@@ -42,7 +40,7 @@ const UserButton = async () => {
             variant="ghost"
             size="icon"
             aria-label={t("userMenu")}
-            className="ml-2 size-8 shrink-0 rounded-full bg-gray-200 text-sm font-medium"
+            className="size-8 shrink-0 rounded-full bg-secondary text-sm font-medium"
           >
             {firstInitial}
           </Button>

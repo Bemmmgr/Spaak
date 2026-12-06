@@ -1,7 +1,8 @@
 import { APP_NAME } from "@/lib/constants";
 import { Link } from "@/i18n/navigation";
-import Image from "next/image";
-import Menu from "@/components/shared/header/menu";
+import Logo from "@/components/shared/brand/logo";
+import UserButton from "@/components/shared/header/user-button";
+import CartLink from "@/components/shared/header/cart-link";
 import MainNav from "./main-nav";
 
 // user layout & menu
@@ -15,17 +16,13 @@ export default function UserLayout({
       <div className="flex flex-col">
         <div className="border-b container mx-auto">
           <div className="flex items-center h-16 px-4">
-            <Link href="/" className="w-22">
-              <Image
-                src="/images/logo.svg"
-                height={48}
-                width={48}
-                alt={APP_NAME}
-              />
+            <Link href="/" aria-label={APP_NAME}>
+              <Logo />
             </Link>
             <MainNav className="mx-6" />
-            <div className="ml-auto flex space-x-4">
-              <Menu />
+            <div className="ml-auto flex items-center gap-4 text-sm">
+              <UserButton />
+              <CartLink />
             </div>
           </div>
         </div>

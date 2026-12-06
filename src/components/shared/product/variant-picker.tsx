@@ -79,7 +79,8 @@ const VariantPicker = ({ product, cart }: { product: Product; cart?: Cart }) => 
         <div className="text-right">
           <ProductPrice
             value={variant ? variantPrice(product, variant) : Number(product.price)}
-            className={variant?.wasPrice ? "text-destructive" : undefined}
+            sale={Boolean(variant?.wasPrice)}
+            size="lg"
           />
           {variant?.wasPrice && <SalePrice wasPrice={Number(variant.wasPrice)} explain />}
         </div>

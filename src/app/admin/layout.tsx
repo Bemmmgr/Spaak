@@ -1,8 +1,8 @@
 import Link from "next/link";
-import Image from "next/image";
+import Logo from "@/components/shared/brand/logo";
 import MainNav from "./main-nav";
 import { APP_NAME } from "@/lib/constants";
-import Menu from "@/components/shared/header/menu";
+import UserButton from "@/components/shared/header/user-button";
 import AdminSearch from "@/components/admin/admin-search";
 import { requireAdmin } from "@/lib/auth-guard";
 
@@ -23,18 +23,13 @@ export default async function AdminLayout({
       <div className="flex flex-col">
         <div className="border-b container mx-auto">
           <div className="flex items-center h-16 px-4">
-            <Link href="/" className="w-22">
-              <Image
-                src="/images/logo.svg"
-                height={48}
-                width={48}
-                alt={APP_NAME}
-              />
+            <Link href="/" aria-label={APP_NAME}>
+              <Logo />
             </Link>
             <MainNav className="mx-6" />
-            <div className="ml-auto flex space-x-4">
+            <div className="ml-auto flex items-center gap-4 text-sm">
               <AdminSearch />
-              <Menu />
+              <UserButton />
             </div>
           </div>
         </div>

@@ -6,7 +6,7 @@
     "categories": "Categories",
     "chooseCategory": "Choose a category",
     "allCategories": "All",
-    "searchPlaceholder": "Search…",
+    "searchPlaceholder": "Search by product, brand or size",
     "search": "Search",
     "cart": "Cart",
     "menu": "Menu",
@@ -18,12 +18,21 @@
     "userMenu": "Account menu",
     "language": "Language",
     "logo": "{app} home",
-    "deals": "Offers"
+    "deals": "Offers",
+    "cartCount": "Cart, {count, plural, =0 {empty} one {# item} other {# items}}",
+    "mainNav": "Product categories",
+    "allProducts": "All products"
   },
   "Footer": {
     "demo": "{app} is a demo shop. No real orders are placed, and it is not affiliated with any of the brands shown.",
     "photos": "Product names belong to their brands; photos are generic.",
-    "withdraw": "Withdraw from contract here"
+    "withdraw": "Withdraw from contract here",
+    "shop": "Shop",
+    "service": "Service",
+    "allProducts": "All products",
+    "deals": "Offers",
+    "myOrders": "My orders",
+    "payments": "Pay with iDEAL | Wero, card or PayPal"
   },
   "Home": {
     "title": "Home",
@@ -133,7 +142,7 @@
   },
   "Checkout": {
     "steps": {
-      "signIn": "Sign in",
+      "cart": "Cart",
       "shipping": "Shipping address",
       "payment": "Payment method",
       "review": "Review and pay"
@@ -170,7 +179,8 @@
     "discount": "Discount ({code})",
     "chooseAddress": "Choose a delivery address",
     "deliverHere": "Deliver to this address",
-    "newAddress": "Use a new address"
+    "newAddress": "Use a new address",
+    "stepsLabel": "Checkout"
   },
   "Order": {
     "orderTitle": "Order details",

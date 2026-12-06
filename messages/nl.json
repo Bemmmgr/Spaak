@@ -6,7 +6,7 @@
     "categories": "Categorieën",
     "chooseCategory": "Kies een categorie",
     "allCategories": "Alles",
-    "searchPlaceholder": "Zoeken…",
+    "searchPlaceholder": "Zoek op product, merk of maat",
     "search": "Zoeken",
     "cart": "Winkelwagen",
     "menu": "Menu",
@@ -18,12 +18,21 @@
     "userMenu": "Accountmenu",
     "language": "Taal",
     "logo": "Naar de homepage van {app}",
-    "deals": "Aanbiedingen"
+    "deals": "Aanbiedingen",
+    "cartCount": "Winkelwagen, {count, plural, =0 {leeg} one {# artikel} other {# artikelen}}",
+    "mainNav": "Productcategorieën",
+    "allProducts": "Alle producten"
   },
   "Footer": {
     "demo": "{app} is een demowinkel. Er worden geen echte bestellingen geplaatst en de winkel is niet verbonden aan de getoonde merken.",
     "photos": "Productnamen horen bij hun merken; de foto's zijn algemeen.",
-    "withdraw": "Hier de overeenkomst herroepen"
+    "withdraw": "Hier de overeenkomst herroepen",
+    "shop": "Winkelen",
+    "service": "Service",
+    "allProducts": "Alle producten",
+    "deals": "Aanbiedingen",
+    "myOrders": "Mijn bestellingen",
+    "payments": "Betalen met iDEAL | Wero, kaart of PayPal"
   },
   "Home": {
     "title": "Home",
@@ -133,7 +142,7 @@
   },
   "Checkout": {
     "steps": {
-      "signIn": "Inloggen",
+      "cart": "Winkelwagen",
       "shipping": "Bezorgadres",
       "payment": "Betaalmethode",
       "review": "Controleren en betalen"
@@ -170,7 +179,8 @@
     "discount": "Korting ({code})",
     "chooseAddress": "Kies een bezorgadres",
     "deliverHere": "Op dit adres bezorgen",
-    "newAddress": "Nieuw adres gebruiken"
+    "newAddress": "Nieuw adres gebruiken",
+    "stepsLabel": "Afrekenen"
   },
   "Order": {
     "orderTitle": "Bestelling",

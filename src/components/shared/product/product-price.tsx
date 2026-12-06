@@ -1,25 +1,39 @@
-import { cn, LOCALE_TAGS, type SiteLocale } from "@/lib/utils";
-import { CURRENCY } from "@/lib/constants";
 import { useLocale } from "next-intl";
+import { cn, formatCurrency, type SiteLocale } from "@/lib/utils";
 
-// Price with the currency symbol and cents set small, in the site's number format
-const ProductPrice = ({ value, className }: { value: number; className?: string }) => {
+const SIZES = {
+  sm: "text-base",
+  md: "text-lg",
+  lg: "text-3xl",
+} as const;
+
+/**
+ * A price in the site's number format. A reduced price sits on the yellow
+ * price tag; the struck-through earlier price is shown next to it by SalePrice.
+ */
+const ProductPrice = ({
+  value,
+  sale = false,
+  size = "md",
+  className,
+}: {
+  value: number;
+  sale?: boolean;
+  size?: keyof typeof SIZES;
+  className?: string;
+}) => {
   const locale = useLocale() as SiteLocale;
-  const parts = new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "currency", currency: CURRENCY }).formatToParts(value);
-  const pick = (type: Intl.NumberFormatPartTypes) => parts.filter((p) => p.type === type).map((p) => p.value).join("");
-
   return (
-    <p className={cn("text-2xl", className)}>
-      <span className="sr-only">{parts.map((p) => p.value).join("")}</span>
-      <span aria-hidden>
-        <span className="text-xs align-super">{pick("currency")}</span>
-        {pick("integer") + pick("group")}
-        <span className="text-xs align-super">
-          {pick("decimal")}
-          {pick("fraction")}
-        </span>
-      </span>
-    </p>
+    <span
+      className={cn(
+        "tabular inline-block leading-tight",
+        SIZES[size],
+        sale ? "rounded-sm bg-tag px-2 py-0.5 font-bold text-tag-foreground" : "font-semibold",
+        className,
+      )}
+    >
+      {formatCurrency(value, locale)}
+    </span>
   );
 };
 

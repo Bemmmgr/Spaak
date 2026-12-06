@@ -22,7 +22,7 @@ const CategoryDrawer = async () => {
   return (
     <Drawer direction="left">
       <DrawerTrigger asChild>
-        <Button variant="outline" aria-label={t("categories")}>
+        <Button variant="ghost" size="icon" aria-label={t("categories")}>
           <MenuIcon />
         </Button>
       </DrawerTrigger>
@@ -30,6 +30,11 @@ const CategoryDrawer = async () => {
         <DrawerHeader>
           <DrawerTitle>{t("chooseCategory")}</DrawerTitle>
           <div className="space-y-1">
+            <Button variant="ghost" className="w-full justify-start font-semibold text-brand" asChild>
+              <DrawerClose asChild>
+                <Link href="/deals">{t("deals")}</Link>
+              </DrawerClose>
+            </Button>
             {categories
               .flatMap((parent) => [
                 { ...parent, href: `/category/${parent.slug}`, top: true },

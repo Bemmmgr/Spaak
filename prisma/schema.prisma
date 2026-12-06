@@ -40,6 +40,9 @@ model Product {
   numReviews  Int              @default(0)
   isFeatured  Boolean
   banner      String?
+  // Set when the product is taken out of the shop. Archived products keep
+  // their order history and reviews; they are only hidden from the catalogue.
+  archivedAt  DateTime?        @db.Timestamp(6)
   createdAt   DateTime         @default(now()) @db.Timestamp(6)
   category    Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   variants    ProductVariant[]
@@ -50,6 +53,7 @@ model Product {
   reviews     Review[]
 
   @@index([categoryId])
+  @@index([archivedAt])
 }
 
 // Every product has at least one variant; a product without options has one

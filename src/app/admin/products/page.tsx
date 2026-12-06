@@ -18,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import DeleteDialog from "@/components/shared/delete-dialog";
+import ArchiveButton from "./archive-button";
 
 // get products for admin page
 const AdminProductsPage = async (props: {
@@ -120,6 +121,11 @@ const AdminProductsPage = async (props: {
                         <div className="min-w-0">
                           <p className="font-medium leading-5">
                             {product.name}
+                            {product.archivedAt && (
+                              <Badge variant="outline" className="ml-2">
+                                Archived
+                              </Badge>
+                            )}
                           </p>
                           <p className="text-xs text-muted-foreground">
                             {product.brand}
@@ -150,7 +156,9 @@ const AdminProductsPage = async (props: {
                         <Link href={`/admin/products/${product.id}`}>Edit</Link>
                       </Button>
 
-                      {/* Delete */}
+                      <ArchiveButton id={product.id} archived={Boolean(product.archivedAt)} />
+
+                      {/* Only products that were never ordered can be deleted */}
                       <DeleteDialog id={product.id} action={deleteProduct} />
                     </TableCell>
                   </TableRow>

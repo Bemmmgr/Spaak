@@ -146,7 +146,7 @@ export async function createOrder(input: { checkoutKey: string }): Promise<Check
         const variants = await tx.productVariant.findMany({
           where: { id: { in: cartItems.map((item) => item.variantId) } },
           include: {
-            product: { select: { name: true, slug: true, images: true, price: true, vatRate: true } },
+            product: { select: { name: true, slug: true, images: true, price: true, vatRate: true, archivedAt: true } },
             // Reduced items get no coupon discount
             priceHistory: { select: { price: true, effectiveFrom: true } },
           },

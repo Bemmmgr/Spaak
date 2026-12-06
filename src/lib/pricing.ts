@@ -102,7 +102,14 @@ export type CatalogVariant = {
   option2: string;
   price: string | number | { toString(): string } | null;
   stock: number;
-  product: { name: string; slug: string; images: string[]; price: string | number | { toString(): string }; vatRate?: number };
+  product: {
+    name: string;
+    slug: string;
+    images: string[];
+    price: string | number | { toString(): string };
+    vatRate?: number;
+    archivedAt?: Date | string | null;
+  };
   /** When given, a current reduction marks the line as on sale */
   priceHistory?: PricePoint[];
 };
@@ -141,7 +148,10 @@ export function priceCartItems(items: Pick<CartItem, "variantId" | "name" | "qua
   const byId = new Map(variants.map((variant) => [variant.id, variant]));
   return items.map((item) => {
     const variant = byId.get(item.variantId);
-    if (!variant) throw new ShopperError("noLongerAvailable", `${item.name} is no longer available`, { name: item.name });
+    // A variant that is gone, or whose product was taken out of the shop
+    if (!variant || variant.product.archivedAt) {
+      throw new ShopperError("noLongerAvailable", `${item.name} is no longer available`, { name: item.name });
+    }
     const label = [variant.product.name, variantLabel(variant)].filter(Boolean).join(", ");
     if (variant.stock < item.quantity) {
       throw variant.stock > 0

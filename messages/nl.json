@@ -97,7 +97,8 @@
     "reviewsTitle": "Beoordelingen",
     "percentOff": "-{percent}%",
     "wasPriceLabel": "Van {price}",
-    "lowestPrice30": "Laagste prijs in de 30 dagen vóór de verlaging"
+    "lowestPrice30": "Laagste prijs in de 30 dagen vóór de verlaging",
+    "archived": "Dit product wordt niet meer verkocht."
   },
   "Auth": {
     "logo": "Naar de homepage van {app}",

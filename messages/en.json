@@ -97,7 +97,8 @@
     "reviewsTitle": "Customer reviews",
     "percentOff": "-{percent}%",
     "wasPriceLabel": "Was {price}",
-    "lowestPrice30": "Lowest price in the 30 days before the reduction"
+    "lowestPrice30": "Lowest price in the 30 days before the reduction",
+    "archived": "This product is no longer sold."
   },
   "Auth": {
     "logo": "{app} home",

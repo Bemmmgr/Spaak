@@ -16,7 +16,7 @@ jest.mock("bcrypt-ts-edge", () => ({ hashSync: jest.fn(), compareSync: jest.fn()
 
 import { deleteUser, updateProfile, updateUser } from "@/lib/actions/user.actions";
 import { saveAddress } from "@/lib/actions/address.actions";
-import { createProduct, deleteProduct, updateProduct } from "@/lib/actions/product.actions";
+import { createProduct, deleteProduct, setProductArchived, updateProduct } from "@/lib/actions/product.actions";
 import { createPayPalOrder, deleteOrder, deliverOrder, shipOrder } from "@/lib/actions/order.actions";
 import { getOrderForViewer, getOrderSummary, listLowStockForAdmin, listOrdersForAdmin } from "@/lib/data/orders";
 import { getUserForAdmin, listUsersForAdmin } from "@/lib/data/users";
@@ -72,6 +72,7 @@ describe("admin actions refuse everyone else", () => {
     ["create a product", () => createProduct(product as never)],
     ["update a product", () => updateProduct({ ...product, id: "p1" } as never)],
     ["delete a product", () => deleteProduct("p1")],
+    ["archive a product", () => setProductArchived("p1", true)],
     ["delete an order", () => deleteOrder("o1")],
     ["mark an order delivered", () => deliverOrder("o1")],
     ["ship an order", () => shipOrder("o1", { carrier: "PostNL", trackingNumber: "3SABCD1234567" })],

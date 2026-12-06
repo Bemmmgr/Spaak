@@ -28,7 +28,7 @@ function findVariant(variantId: string) {
   return prisma.productVariant.findUnique({
     where: { id: variantId },
     include: {
-      product: { select: { name: true, slug: true, images: true, price: true, vatRate: true } },
+      product: { select: { name: true, slug: true, images: true, price: true, vatRate: true, archivedAt: true } },
       priceHistory: { select: { price: true, effectiveFrom: true } },
     },
   });
@@ -50,7 +50,8 @@ export async function addItemToCart(data: { variantId: string; quantity: number 
     }
 
     const variant = await findVariant(item.variantId);
-    if (!variant) throw new ShopperError("productNotFound", "Product not found");
+    // Archived products stay visible on their page but cannot be bought
+    if (!variant || variant.product.archivedAt) throw new ShopperError("productNotFound", "Product not found");
 
     // get Cart, merging an anonymous cart into the user cart when needed
     const cart = await getCurrentCart(sessionCartId, userId);

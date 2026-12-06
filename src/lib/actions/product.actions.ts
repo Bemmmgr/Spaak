@@ -43,7 +43,7 @@ export async function deleteProduct(id: string) {
     if (!productExist) throw new Error("Product not found");
     // Order history must stay intact (the database also refuses this)
     if (productExist._count.orderItems > 0) {
-      throw new Error("This product has been ordered and cannot be deleted. Set its stock to 0 instead.");
+      throw new Error("This product has been ordered and cannot be deleted. Archive it instead.");
     }
 
     await prisma.product.delete({ where: { id } });
@@ -53,6 +53,24 @@ export async function deleteProduct(id: string) {
       success: true,
       message: "Product deleted successfully",
     };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// Take a product out of the shop, or put it back. Its page, order history
+// and reviews stay; carts can no longer check it out.
+export async function setProductArchived(id: string, archived: boolean) {
+  try {
+    await requireAdminUser();
+    const product = await prisma.product.update({
+      where: { id },
+      data: { archivedAt: archived ? new Date() : null },
+      select: { slug: true },
+    });
+    revalidatePath("/admin/products");
+    revalidatePath(`/product/${product.slug}`);
+    return { success: true, message: archived ? "Product archived" : "Product restored" };
   } catch (error) {
     return { success: false, message: formatError(error) };
   }

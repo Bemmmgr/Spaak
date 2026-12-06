@@ -99,7 +99,13 @@ const ProductDetailPage = async (props: {
           <div>
             <Card>
               <CardContent className="p-4">
-                <VariantPicker product={product} cart={cart} />
+                {product.archivedAt ? (
+                  <p role="status" className="text-sm text-muted-foreground">
+                    {t("archived")}
+                  </p>
+                ) : (
+                  <VariantPicker product={product} cart={cart} />
+                )}
               </CardContent>
             </Card>
           </div>

@@ -37,8 +37,12 @@ function toProducts(rows: Parameters<typeof toProduct>[0][]): Product[] {
   return rows.map(toProduct);
 }
 
+// Shop pages show products that are not archived
+const IN_SHOP = { archivedAt: null } satisfies Prisma.ProductWhereInput;
+
 export async function getLatestProducts() {
   const rows = await prisma.product.findMany({
+    where: IN_SHOP,
     take: LATEST_PRODUCTS_LIMIT,
     orderBy: { createdAt: "desc" },
     include: PRODUCT_INCLUDE,
@@ -49,7 +53,7 @@ export async function getLatestProducts() {
 export async function getFeaturedProducts() {
   const rows = await prisma.product.findMany({
     // The carousel shows the banner image, so a featured product without one is skipped
-    where: { isFeatured: true, banner: { not: null } },
+    where: { ...IN_SHOP, isFeatured: true, banner: { not: null } },
     orderBy: { createdAt: "desc" },
     take: 4,
     include: PRODUCT_INCLUDE,
@@ -57,6 +61,7 @@ export async function getFeaturedProducts() {
   return toProducts(rows);
 }
 
+/** A product page, archived ones included: links from past orders keep working. */
 export async function getProductBySlug(slug: string) {
   const row = await prisma.product.findFirst({ where: { slug }, include: PRODUCT_INCLUDE });
   return row ? toProduct(row) : null;
@@ -134,6 +139,7 @@ export async function searchProducts({
 export async function listProductsInScope({ categorySlug, q }: { categorySlug?: string; q?: string }) {
   const rows = await prisma.product.findMany({
     where: {
+      ...IN_SHOP,
       ...(categorySlug ? inCategory(categorySlug) : {}),
       ...(q
         ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { brand: { contains: q, mode: "insensitive" } }] }
@@ -151,7 +157,7 @@ export type CategoryNode = { id: string; slug: string; name: string; count: numb
 export async function listCategories(): Promise<CategoryNode[]> {
   const categories = await prisma.category.findMany({
     orderBy: [{ position: "asc" }, { name: "asc" }],
-    select: { id: true, slug: true, name: true, parentId: true, _count: { select: { products: true } } },
+    select: { id: true, slug: true, name: true, parentId: true, _count: { select: { products: { where: IN_SHOP } } } },
   });
 
   const nodes = new Map<string, CategoryNode>(

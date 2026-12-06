@@ -120,6 +120,11 @@ describe("pricing", () => {
     );
   });
 
+  test("a product taken out of the shop can no longer be checked out", () => {
+    const archived = { ...light, product: { ...lightProduct, archivedAt: new Date() } };
+    expect(() => priceCartItems([{ variantId: "v1", name: "Rear light", quantity: 1 }], [archived])).toThrow("Rear light is no longer available");
+  });
+
   test("payment amounts are compared to the cent", () => {
     expect(amountMatches("10.10", 10.1)).toBe(true);
     expect(amountMatches(10.09, "10.10")).toBe(false);

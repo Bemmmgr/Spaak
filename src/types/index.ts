@@ -57,6 +57,8 @@ export type Product = {
   banner: string | null;
   createdAt: Date;
   category: CategoryRef;
+  /** Set when the product was taken out of the shop */
+  archivedAt?: string | null;
   variants: ProductVariant[];
   specs: ProductSpec[];
   /** Descriptions in other languages; English is in `description` */

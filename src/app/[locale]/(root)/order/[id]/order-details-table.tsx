@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Order } from "@/types";
-import Image from "next/image";
+import ProductVisual, { categoryOfPhoto } from "@/components/shared/product/product-visual";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { formatCurrency, formatDateTime, type SiteLocale } from "@/lib/utils";
@@ -122,7 +122,7 @@ const OrderDetailsTable = ({
   return (
     <>
       <div className="flex flex-wrap items-center gap-3 py-4">
-        <h1 className="text-2xl">{t("heading", { id: order.orderNumber })}</h1>
+        <h1 className="h2-bold">{t("heading", { id: order.orderNumber })}</h1>
         <OrderStatusBadge status={status} label={ts(status)} />
       </div>
 
@@ -203,12 +203,13 @@ const OrderDetailsTable = ({
                           href={`/product/${item.slug}`}
                           className="flex min-w-72 items-center gap-4"
                         >
-                          <Image
+                          <ProductVisual
                             src={item.image}
-                            alt={item.name}
-                            width={64}
-                            height={64}
-                            className="rounded object-cover"
+                            alt=""
+                            categorySlug={categoryOfPhoto(item.image)}
+                            sizes="64px"
+                            className="size-16 shrink-0 rounded-xl"
+                            iconClassName="size-6"
                           />
                           <span className="whitespace-normal">
                             {item.name}

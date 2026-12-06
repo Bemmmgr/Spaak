@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SpokeWheel } from "@/components/shared/brand/logo";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,8 @@ const NotFound = () => {
   const t = useTranslations("NotFound");
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-      <Image src="/images/logo.svg" width={48} height={48} alt="" priority />
-      <h1 className="text-3xl font-bold">{t("title")}</h1>
+      <SpokeWheel className="size-12 text-brand" />
+      <h1 className="text-5xl font-bold">{t("title")}</h1>
       <p className="text-muted-foreground">{t("description")}</p>
       <Button asChild variant="outline">
         <Link href="/">{t("home")}</Link>

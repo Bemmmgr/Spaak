@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useTheme } from "next-themes";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { useLocale, useTranslations } from "next-intl";
@@ -80,9 +79,7 @@ const StripeForm = ({ amountInCents, orderId }: Props) => {
 };
 
 const StripePayment = ({ amountInCents, orderId }: Props) => {
-  const { theme, systemTheme } = useTheme();
   const locale = useLocale() as SiteLocale;
-  const dark = theme === "dark" || (theme !== "light" && systemTheme === "dark");
 
   return (
     <Elements
@@ -93,7 +90,19 @@ const StripePayment = ({ amountInCents, orderId }: Props) => {
         amount: amountInCents,
         currency: CURRENCY.toLowerCase(),
         locale,
-        appearance: { theme: dark ? "night" : "stripe" },
+        // Stripe renders in its own frame, so the shop's tokens are repeated here as plain values
+        appearance: {
+          theme: "stripe",
+          variables: {
+            colorPrimary: "#1a1a1a",
+            colorText: "#1a1a1a",
+            colorTextSecondary: "#5e5d58",
+            colorBackground: "#ffffff",
+            colorDanger: "#b3261e",
+            borderRadius: "8px",
+            fontFamily: "Inter, system-ui, sans-serif",
+          },
+        },
       }}
     >
       <StripeForm amountInCents={amountInCents} orderId={orderId} />

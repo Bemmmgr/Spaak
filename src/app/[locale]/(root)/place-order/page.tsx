@@ -22,7 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import Image from "next/image";
+import ProductVisual, { categoryOfPhoto } from "@/components/shared/product/product-visual";
 import PlaceOrderForm from "./place-order-form";
 import { randomUUID } from "node:crypto";
 
@@ -52,7 +52,7 @@ const PlaceOrderPage = async () => {
   return (
     <>
       <CheckoutSteps current={3} />
-      <h1 className="py-4 text-2xl">{t("reviewTitle")}</h1>
+      <h1 className="h2-bold py-4">{t("reviewTitle")}</h1>
       <div className="grid md:grid-cols-3 md:gap-5">
         <div className="md:col-span-2 overflow-x-auto space-y-4">
           <Card className="border py-0">
@@ -100,12 +100,13 @@ const PlaceOrderPage = async () => {
                           href={`/product/${item.slug}`}
                           className="flex items-center gap-4"
                         >
-                          <Image
+                          <ProductVisual
                             src={item.image}
-                            alt={item.name}
-                            width={64}
-                            height={64}
-                            className="rounded object-cover"
+                            alt=""
+                            categorySlug={categoryOfPhoto(item.image)}
+                            sizes="64px"
+                            className="size-16 shrink-0 rounded-xl"
+                            iconClassName="size-6"
                           />
                           <span>
                             {item.name}

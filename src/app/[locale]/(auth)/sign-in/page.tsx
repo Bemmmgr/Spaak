@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
-import Image from "next/image";
+import Logo from "@/components/shared/brand/logo";
 import { APP_NAME } from "@/lib/constants";
 import {
   Card,
@@ -37,17 +37,11 @@ const SignInPage = async (props: {
     <div className="w-full max-w-md mx-auto">
       <Card>
         <CardHeader className="space-y-4">
-          <Link href="/" className="flex-center">
-            <Image
-              src="/images/logo.svg"
-              width={100}
-              height={100}
-              alt={t("logo", { app: APP_NAME })}
-              priority={true}
-            />
+          <Link href="/" className="flex-center" aria-label={t("logo", { app: APP_NAME })}>
+            <Logo className="text-4xl" wheelClassName="size-9" />
           </Link>
 
-          <CardTitle className="text-center">{t("signInTitle")}</CardTitle>
+          <CardTitle className="text-center font-heading text-3xl font-bold">{t("signInTitle")}</CardTitle>
           <CardDescription className="text-center">
             {t("signInDescription")}
           </CardDescription>

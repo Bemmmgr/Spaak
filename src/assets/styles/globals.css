@@ -126,6 +126,8 @@
   }
   html {
     @apply font-sans;
+    /* Native radios and checkboxes in the brand colour */
+    accent-color: var(--brand);
   }
   body {
     @apply bg-background text-foreground;

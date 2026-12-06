@@ -50,7 +50,7 @@ const AddressPicker = ({ addresses }: { addresses: SavedAddress[] }) => {
               <label
                 key={address.id}
                 className={cn(
-                  "flex cursor-pointer gap-3 rounded-lg border p-4",
+                  "flex cursor-pointer gap-3 rounded-2xl border bg-card p-4",
                   selected === address.id && "border-primary ring-1 ring-primary",
                 )}
               >

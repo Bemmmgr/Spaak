@@ -78,7 +78,7 @@ const PaymentMethodForm = ({
                       <Field
                         key={paymentMethod}
                         orientation="horizontal"
-                        className="rounded-md border p-4"
+                        className="rounded-2xl border bg-card p-4"
                       >
                         <RadioGroupItem
                           value={paymentMethod}

@@ -25,6 +25,8 @@ function model() {
     delete: fn(),
     deleteMany: fn(),
     aggregate: fn(),
+    upsert: fn(),
+    groupBy: fn(),
   };
 }
 

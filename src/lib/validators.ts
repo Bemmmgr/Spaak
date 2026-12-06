@@ -260,8 +260,8 @@ export const updateUserSchema = updateProfileSchema.extend({
 // review prisma schema, zod & type
 // schema to insert reviews
 export const insertReviewSchema = z.object({
-  title: z.string().min(3, "Validation.reviewTitleMin"),
-  description: z.string().min(3, "Validation.reviewTextMin"),
+  title: z.string().trim().min(3, "Validation.reviewTitleMin").max(80, "Validation.reviewTitleMax"),
+  description: z.string().trim().min(3, "Validation.reviewTextMin").max(2000, "Validation.reviewTextMax"),
   productId: z.string().min(1, "Product is required"),
   userId: z.string().min(1, "User is required"),
   rating: z.coerce

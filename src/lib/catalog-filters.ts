@@ -9,7 +9,7 @@ import { OPTION_NAMES, SPEC_NAMES, optionName, variantPrice } from "./catalog";
 
 export const CATALOG_PAGE_SIZE = 24;
 
-export const SORTS = ["relevance", "newest", "price-asc", "price-desc"] as const;
+export const SORTS = ["relevance", "newest", "price-asc", "price-desc", "rating"] as const;
 export type Sort = (typeof SORTS)[number];
 
 /** Price buckets in whole euros: min inclusive, max exclusive. */
@@ -22,7 +22,10 @@ export const PRICE_BUCKETS = [
 ] as const;
 
 /** Parameters with a fixed meaning; every other parameter filters on a spec or variant option. */
-const RESERVED = new Set(["q", "category", "brand", "price", "stock", "sale", "sort", "page"]);
+/** Rating thresholds offered as filters: "4 stars and up", "3 stars and up" */
+export const RATING_STEPS = [4, 3] as const;
+
+const RESERVED = new Set(["q", "category", "brand", "price", "stock", "sale", "rating", "sort", "page"]);
 const FACET_KEY = /^[a-zA-Z][a-zA-Z0-9]*$/;
 
 export type Filters = {
@@ -34,6 +37,8 @@ export type Filters = {
   inStock: boolean;
   /** Only variants that are reduced right now */
   onSale: boolean;
+  /** Average rating at least this many stars; 0 for any */
+  minRating: number;
   /** Spec or option key → accepted values */
   facets: Record<string, string[]>;
   sort: Sort;
@@ -66,6 +71,7 @@ export function parseFilters(params: SearchParams): Filters {
     prices: values(params.price).filter((p) => PRICE_BUCKETS.some((b) => b.value === p)),
     inStock: first(params.stock) === "1",
     onSale: first(params.sale) === "1",
+    minRating: (RATING_STEPS as readonly number[]).includes(Number(first(params.rating))) ? Number(first(params.rating)) : 0,
     facets,
     sort,
     page: Number.isFinite(page) && page > 1 ? page : 1,
@@ -81,6 +87,7 @@ export function filtersToQuery(filters: Filters): string {
   for (const price of filters.prices) params.append("price", price);
   if (filters.inStock) params.set("stock", "1");
   if (filters.onSale) params.set("sale", "1");
+  if (filters.minRating) params.set("rating", String(filters.minRating));
   for (const key of Object.keys(filters.facets).sort()) {
     for (const value of filters.facets[key]) params.append(key, value);
   }
@@ -99,6 +106,7 @@ export function toggleFilter(filters: Filters, key: string, value: string): Filt
   else if (key === "price") next.prices = toggled(filters.prices, value);
   else if (key === "stock") next.inStock = !filters.inStock;
   else if (key === "sale") next.onSale = !filters.onSale;
+  else if (key === "rating") next.minRating = filters.minRating === Number(value) ? 0 : Number(value);
   else if (key === "category") next.category = filters.category === value ? "" : value;
   else {
     const list = toggled(filters.facets[key] ?? [], value);
@@ -110,13 +118,13 @@ export function toggleFilter(filters: Filters, key: string, value: string): Filt
 
 export function hasFilters(filters: Filters) {
   return Boolean(
-    filters.category || filters.brands.length || filters.prices.length || filters.inStock || filters.onSale || Object.keys(filters.facets).length,
+    filters.category || filters.brands.length || filters.prices.length || filters.inStock || filters.onSale || filters.minRating || Object.keys(filters.facets).length,
   );
 }
 
 /** Keeps the search text and sort order, drops every filter. */
 export function clearFilters(filters: Filters): Filters {
-  return { ...filters, category: "", brands: [], prices: [], inStock: false, onSale: false, facets: {}, page: 1 };
+  return { ...filters, category: "", brands: [], prices: [], inStock: false, onSale: false, minRating: 0, facets: {}, page: 1 };
 }
 
 // --- matching -------------------------------------------------------------
@@ -166,6 +174,7 @@ export function matchingVariants(product: Product, filters: Filters): ProductVar
   if (!matchesText(product, filters.q)) return [];
   if (filters.category && topCategorySlug(product) !== filters.category) return [];
   if (filters.brands.length && !filters.brands.includes(product.brand)) return [];
+  if (filters.minRating && Number(product.rating) < filters.minRating) return [];
   for (const [key, accepted] of Object.entries(filters.facets)) {
     if (optionSlot(product, key)) continue;
     if (!product.specs.some((spec) => spec.key === key && accepted.includes(spec.value))) return [];
@@ -242,6 +251,8 @@ export function buildFacets(products: Product[], filters: Filters, options: Face
     if (facet.key === "stock") return facet.values[0].count < countWith(products, filters);
     // Offered only when some, but not all, of the results are reduced
     if (facet.key === "sale") return facet.values[0].count > 0 && facet.values[0].count < countWith(products, filters);
+    // Hidden until some products have been rated
+    if (facet.key === "rating") return facet.values.some((v) => v.count > 0);
     return facet.values.length > 1;
   });
 }
@@ -270,6 +281,14 @@ function buildAllFacets(products: Product[], filters: Filters, options: FacetOpt
 
   facets.push(facet(products, filters, "stock", "Availability", ["1"], filters.inStock ? ["1"] : [], () => ({ ...filters, inStock: true })));
   facets.push(facet(products, filters, "sale", "Offers", ["1"], filters.onSale ? ["1"] : [], () => ({ ...filters, onSale: true })));
+
+  // "4 stars and up": one threshold at a time
+  facets.push(
+    facet(products, filters, "rating", "Rating", RATING_STEPS.map(String), filters.minRating ? [String(filters.minRating)] : [], (value) => ({
+      ...filters,
+      minRating: Number(value),
+    })),
+  );
 
   if (options.detailed) {
     const keys = new Set<string>();
@@ -329,6 +348,8 @@ export function queryCatalog(products: Product[], filters: Filters, options: Fac
         return lowest(b) - lowest(a) || newest(a, b);
       case "relevance":
         return relevance(b.product, filters.q) - relevance(a.product, filters.q) || newest(a, b);
+      case "rating":
+        return Number(b.product.rating) - Number(a.product.rating) || b.product.numReviews - a.product.numReviews || newest(a, b);
       default:
         return newest(a, b);
     }

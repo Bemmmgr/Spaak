@@ -50,14 +50,16 @@
       "relevance": "Relevantie",
       "newest": "Nieuwste",
       "price-asc": "Prijs: laag naar hoog",
-      "price-desc": "Prijs: hoog naar laag"
+      "price-desc": "Prijs: hoog naar laag",
+      "rating": "Best beoordeeld"
     },
     "facet": {
       "category": "Categorie",
       "brand": "Merk",
       "price": "Prijs",
       "stock": "Beschikbaarheid",
-      "sale": "Aanbiedingen"
+      "sale": "Aanbiedingen",
+      "rating": "Beoordeling"
     },
     "inStockOnly": "Alleen op voorraad",
     "priceUnder": "Tot {max}",
@@ -73,7 +75,8 @@
     "pageOf": "Pagina {page} van {total}",
     "onSaleOnly": "In de aanbieding",
     "dealsTitle": "Aanbiedingen",
-    "dealsIntro": "Nu in prijs verlaagd. De doorgestreepte prijs is steeds de laagste prijs van de 30 dagen vóór de verlaging."
+    "dealsIntro": "Nu in prijs verlaagd. De doorgestreepte prijs is steeds de laagste prijs van de 30 dagen vóór de verlaging.",
+    "ratingAtLeast": "{stars} sterren en meer"
   },
   "Product": {
     "from": "Vanaf",
@@ -287,7 +290,13 @@
     },
     "submit": "Versturen",
     "submitting": "Versturen…",
-    "stars": "{rating} van 5 sterren"
+    "stars": "{rating} van 5 sterren",
+    "edit": "Je review wijzigen",
+    "basedOn": "{count, plural, =0 {Nog geen reviews} one {Op basis van # review} other {Op basis van # reviews}}",
+    "breakdown": "Reviews per aantal sterren",
+    "starsShort": "{stars} ★",
+    "onlyBuyers": "Alleen klanten die dit product hebben ontvangen, kunnen een review schrijven.",
+    "verified": "Geverifieerde aankoop"
   },
   "Actions": {
     "signInRequired": "Log in om verder te gaan",
@@ -345,7 +354,8 @@
     "addressDeleted": "Adres verwijderd",
     "addressLimit": "Je kunt maximaal {max} adressen opslaan",
     "addressNotFound": "Adres niet gevonden",
-    "defaultAddressSet": "Standaardadres gewijzigd"
+    "defaultAddressSet": "Standaardadres gewijzigd",
+    "reviewNotReceived": "Alleen klanten die dit product hebben ontvangen, kunnen een review schrijven"
   },
   "Validation": {
     "emailInvalid": "Vul een geldig e-mailadres in",
@@ -367,7 +377,9 @@
     "reviewTextMin": "Je beoordeling moet minstens 3 tekens hebben",
     "ratingRange": "Kies een waardering van 1 tot 5",
     "orderNumber": "Vul een bestelnummer in zoals SPK-7KQ4M2XD",
-    "postalCodeNl": "Vul een Nederlandse postcode in zoals 1234 AB"
+    "postalCodeNl": "Vul een Nederlandse postcode in zoals 1234 AB",
+    "reviewTitleMax": "De titel mag maximaal 80 tekens zijn",
+    "reviewTextMax": "De review mag maximaal 2000 tekens zijn"
   },
   "NotFound": {
     "title": "Pagina niet gevonden",

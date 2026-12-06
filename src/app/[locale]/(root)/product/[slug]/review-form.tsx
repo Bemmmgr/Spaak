@@ -35,93 +35,59 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  createUpdateReview,
-  getReviewByProductId,
-} from "@/lib/actions/review.actions";
+import { saveReview } from "@/lib/actions/review.actions";
+import { useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
 
 const RATINGS = ["5", "4", "3", "2", "1"] as const;
 
+// The form leaves the customer out: the server takes it from the session
+const reviewFormSchema = insertReviewSchema.omit({ userId: true });
+type ReviewFormValues = z.input<typeof reviewFormSchema>;
+
 type ReviewFormProps = {
-  userId: string;
   productId: string;
-  onReviewSubmitted: () => void;
+  /** The customer's own review, to edit */
+  mine: { title: string; description: string; rating: number } | null;
 };
 
-const ReviewForm = ({
-  userId,
-  productId,
-  onReviewSubmitted,
-}: ReviewFormProps) => {
+const ReviewForm = ({ productId, mine }: ReviewFormProps) => {
   const [open, setOpen] = useState(false);
   const t = useTranslations("Reviews");
+  const router = useRouter();
+  const start: ReviewFormValues = { ...reviewFormDefaultValues, ...(mine ?? {}), productId };
 
-  const form = useForm<
-    z.input<typeof insertReviewSchema>,
-    unknown,
-    z.output<typeof insertReviewSchema>
-  >({
-    resolver: zodResolver(insertReviewSchema),
-    defaultValues: {
-      ...reviewFormDefaultValues,
-      productId,
-      userId,
-    },
+  const form = useForm<ReviewFormValues, unknown, z.output<typeof reviewFormSchema>>({
+    resolver: zodResolver(reviewFormSchema),
+    defaultValues: start,
   });
 
-  // open form handler
-  const handleOpenChange = async (isOpen: boolean) => {
+  const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
-
-    if (!isOpen) return;
-
-    form.reset({
-      ...reviewFormDefaultValues,
-      productId,
-      userId,
-    });
-
-    const review = await getReviewByProductId({ productId });
-
-    if (review) {
-      form.reset({
-        title: review.title,
-        description: review.description,
-        rating: review.rating,
-        productId,
-        userId,
-      });
-    }
+    if (isOpen) form.reset(start);
   };
 
-  // submit form handler
-  const onSubmit: SubmitHandler<z.infer<typeof insertReviewSchema>> = async (
-    values,
-  ) => {
-    const response = await createUpdateReview({ ...values, productId });
-
+  const onSubmit: SubmitHandler<z.output<typeof reviewFormSchema>> = async (values) => {
+    const response = await saveReview({ ...values, productId });
     if (!response.success) {
       toast.error(response.message);
       return;
     }
-
     toast.success(response.message);
     setOpen(false);
-
-    onReviewSubmitted();
+    router.refresh();
   };
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="default">{t("write")}</Button>
+        <Button variant="default">{mine ? t("edit") : t("write")}</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <Form {...form}>
           <form method="post" onSubmit={form.handleSubmit(onSubmit)}>
             <DialogHeader>
-              <DialogTitle>{t("write")}</DialogTitle>
+              <DialogTitle>{mine ? t("edit") : t("write")}</DialogTitle>
               <DialogDescription>
                 {t("writeDescription")}
               </DialogDescription>

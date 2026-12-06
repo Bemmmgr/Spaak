@@ -1,5 +1,6 @@
-import { auth } from "@/auth";
 import ReviewList from "./review-list";
+import { getProductReviews } from "@/lib/data/reviews";
+import SalePrice from "@/components/shared/product/sale-price";
 import { notFound } from "next/navigation";
 import { getMyCart } from "@/lib/actions/cart.actions";
 import { getProductBySlug } from "@/lib/data/catalog";
@@ -7,7 +8,7 @@ import { getProductBySlug } from "@/lib/data/catalog";
 import { Card, CardContent } from "@/components/ui/card";
 import VariantPicker from "@/components/shared/product/variant-picker";
 import ProductPrice from "@/components/shared/product/product-price";
-import { priceRange, productDescription } from "@/lib/catalog";
+import { cardPrice, productDescription } from "@/lib/catalog";
 import { getLocale, getTranslations } from "next-intl/server";
 import { attributeName, attributeValue, categoryName } from "@/lib/i18n/catalog-terms";
 import ProductImages from "@/components/shared/product/product-image";
@@ -24,8 +25,8 @@ const ProductDetailPage = async (props: {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const session = await auth();
-  const userId = session?.user?.id;
+  const reviews = await getProductReviews(product.id);
+  const price = cardPrice(product);
 
   const cart = await getMyCart();
   const locale = await getLocale();
@@ -57,14 +58,17 @@ const ProductDetailPage = async (props: {
                 </Link>
               </p>
               <h1 className="h3-bold">{product.name}</h1>
-              <Rating value={Number(product.rating)} />
-              <p>{t("reviews", { count: product.numReviews })}</p>
+              <a href="#reviews" className="flex items-center gap-2 hover:underline">
+                <Rating value={Number(product.rating)} />
+                <span className="text-sm">{t("reviews", { count: product.numReviews })}</span>
+              </a>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                {priceRange(product).min !== priceRange(product).max && <span>{t("from")}</span>}
+                {price.min !== price.max && <span>{t("from")}</span>}
                 <ProductPrice
-                  value={priceRange(product).min}
-                  className="w-24 rounded-full bg-green-100 text-green-700 px-5 py-2"
+                  value={price.min}
+                  className={price.wasPrice ? "text-destructive" : "w-24 rounded-full bg-green-100 text-green-700 px-5 py-2"}
                 />
+                {price.wasPrice && <SalePrice wasPrice={price.wasPrice} explain />}
               </div>
             </div>
             <div className="mt-10">
@@ -102,12 +106,14 @@ const ProductDetailPage = async (props: {
         </div>
       </section>
 
-      <section className="mt-10">
+      <section id="reviews" className="mt-10 scroll-mt-20 space-y-6">
         <h2 className="h2-bold">{t("reviewsTitle")}</h2>
         <ReviewList
-          userId={userId || ""}
           productId={product.id}
           productSlug={product.slug}
+          rating={Number(product.rating)}
+          numReviews={product.numReviews}
+          data={reviews}
         />
       </section>
     </>

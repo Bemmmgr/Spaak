@@ -18,7 +18,7 @@ import { deleteUser, updateProfile, updateUser } from "@/lib/actions/user.action
 import { saveAddress } from "@/lib/actions/address.actions";
 import { createProduct, deleteProduct, updateProduct } from "@/lib/actions/product.actions";
 import { createPayPalOrder, deleteOrder, deliverOrder, shipOrder } from "@/lib/actions/order.actions";
-import { getOrderForViewer, getOrderSummary, listOrdersForAdmin } from "@/lib/data/orders";
+import { getOrderForViewer, getOrderSummary, listLowStockForAdmin, listOrdersForAdmin } from "@/lib/data/orders";
 import { getUserForAdmin, listUsersForAdmin } from "@/lib/data/users";
 
 const customer = { id: "user-1" };
@@ -214,5 +214,41 @@ describe("sales summary", () => {
     });
     const sql = (db.$queryRaw.mock.calls[0][0] as string[]).join("?");
     expect(sql).toContain(`WHERE "status" IN ('PAID', 'SHIPPED', 'DELIVERED')`);
+  });
+});
+
+describe("fulfilment", () => {
+  test("the shipping queue lists paid orders, oldest first, with counts per status", async () => {
+    setSession(admin);
+    db.order.findMany.mockResolvedValue([]);
+    db.order.count.mockResolvedValue(0);
+    db.order.groupBy.mockResolvedValue([{ status: "PAID", _count: { _all: 4 } }, { status: "DELIVERED", _count: { _all: 20 } }]);
+
+    const result = await listOrdersForAdmin({ page: 1, status: "PAID" });
+
+    expect(db.order.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({ where: { status: "PAID" }, orderBy: { createdAt: "asc" } }),
+    );
+    expect(result.perStatus).toEqual({ PAID: 4, DELIVERED: 20 });
+  });
+
+  test("the dashboard counts what is waiting: orders to ship, open returns, low stock", async () => {
+    setSession(admin);
+    db.order.count.mockResolvedValue(3);
+    db.withdrawal.count.mockResolvedValue(2);
+    db.productVariant.count.mockResolvedValue(7);
+    db.order.aggregate.mockResolvedValue({ _sum: { totalPrice: "100.00" } });
+    db.$queryRaw.mockResolvedValue([]);
+
+    const summary = await getOrderSummary();
+
+    expect(summary).toMatchObject({ toShip: 3, openReturns: 2, lowStock: 7 });
+    expect(db.withdrawal.count).toHaveBeenCalledWith({ where: { status: { in: ["REQUESTED", "RECEIVED"] } } });
+    expect(db.productVariant.count).toHaveBeenCalledWith({ where: { stock: { lte: 5 } } });
+  });
+
+  test("customers cannot see the low-stock list", async () => {
+    setSession(customer);
+    await expect(listLowStockForAdmin()).rejects.toThrow("Only admins can do this");
   });
 });

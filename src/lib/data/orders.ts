@@ -1,11 +1,11 @@
 import "server-only";
 import { prisma } from "@/db/prisma";
 import { Prisma } from "@/generated/prisma/client";
-import { PAGE_SIZE } from "@/lib/constants";
+import { LOW_STOCK_THRESHOLD, PAGE_SIZE } from "@/lib/constants";
 import { converToPlainObject } from "@/lib/utils";
 import { getSessionUser, requireAdminUser, requireUser } from "@/lib/auth-guard";
 import { expireUnpaidOrders } from "@/lib/orders/lifecycle";
-import { PAID_STATUSES } from "@/lib/orders/status";
+import { PAID_STATUSES, type OrderStatus } from "@/lib/orders/status";
 import { canWithdraw, withdrawalBasis } from "@/lib/orders/withdrawal";
 
 // Order reads for Server Components (not Server Actions, so not callable from
@@ -76,10 +76,17 @@ type SalesDataType = {
 export async function getOrderSummary() {
   await requireAdminUser();
 
-  // get counts for each resource
-  const ordersCount = await prisma.order.count();
+  // Paid orders only; unpaid and cancelled orders are not sales
+  const ordersCount = await prisma.order.count({ where: { status: { in: [...PAID_STATUSES] } } });
   const productsCount = await prisma.product.count();
-  const usersCount = await prisma.user.count();
+  const usersCount = await prisma.user.count({ where: { role: "user" } });
+
+  // Work waiting for the shop
+  const [toShip, openReturns, lowStock] = await Promise.all([
+    prisma.order.count({ where: { status: "PAID" } }),
+    prisma.withdrawal.count({ where: { status: { in: ["REQUESTED", "RECEIVED"] } } }),
+    prisma.productVariant.count({ where: { stock: { lte: LOW_STOCK_THRESHOLD } } }),
+  ]);
 
   // calculate total sales
   // Sales count paid orders only (PAID_STATUSES); unpaid and cancelled orders are not revenue
@@ -118,6 +125,9 @@ export async function getOrderSummary() {
     ordersCount,
     productsCount,
     usersCount,
+    toShip,
+    openReturns,
+    lowStock,
     totalSales,
     latestSales,
     salesData,
@@ -127,10 +137,13 @@ export async function getOrderSummary() {
 // admin orders
 export async function listOrdersForAdmin({
   query = "",
+  status,
   limit = PAGE_SIZE,
   page,
 }: {
   query?: string;
+  /** One status only, e.g. PAID for the orders waiting to be shipped */
+  status?: OrderStatus;
   limit?: number;
   page: number;
 }) {
@@ -155,23 +168,23 @@ export async function listOrdersForAdmin({
           }
       : {};
 
-  const data = await prisma.order.findMany({
-    where: {
-      ...queryFilter,
-    },
-    orderBy: { createdAt: "desc" },
-    take: limit,
-    skip: (page - 1) * limit,
-    include: { user: { select: { name: true } } },
-  });
+  const where: Prisma.OrderWhereInput = { ...queryFilter, ...(status ? { status } : {}) };
 
-  const dataCount = await prisma.order.count({
-    where: {
-      ...queryFilter,
-    },
-  });
+  const [data, dataCount, counts] = await Promise.all([
+    prisma.order.findMany({
+      where,
+      // Orders to ship are handled first in, first out
+      orderBy: { createdAt: status === "PAID" ? "asc" : "desc" },
+      take: limit,
+      skip: (page - 1) * limit,
+      include: { user: { select: { name: true } } },
+    }),
+    prisma.order.count({ where }),
+    prisma.order.groupBy({ by: ["status"], where: queryFilter, _count: { _all: true } }),
+  ]);
 
-  return { data, totalPages: Math.ceil(dataCount / limit) };
+  const perStatus = Object.fromEntries(counts.map((c) => [c.status, c._count._all])) as Partial<Record<OrderStatus, number>>;
+  return { data, totalPages: Math.ceil(dataCount / limit), perStatus };
 }
 
 /** The signed-in customer's orders that can still be withdrawn from. */
@@ -212,4 +225,21 @@ export async function listWithdrawalsForAdmin({ page, limit = PAGE_SIZE }: { pag
     skip: (page - 1) * limit,
   });
   return { data, open, totalPages: Math.ceil((open + closed) / limit) };
+}
+
+/** Variants running low or sold out, the emptiest first. */
+export async function listLowStockForAdmin() {
+  await requireAdminUser();
+  return prisma.productVariant.findMany({
+    where: { stock: { lte: LOW_STOCK_THRESHOLD } },
+    orderBy: [{ stock: "asc" }, { sku: "asc" }],
+    select: {
+      id: true,
+      sku: true,
+      option1: true,
+      option2: true,
+      stock: true,
+      product: { select: { id: true, name: true, brand: true } },
+    },
+  });
 }

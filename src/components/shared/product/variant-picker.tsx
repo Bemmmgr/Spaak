@@ -8,6 +8,7 @@ import AddToCart from "./add-to-cart";
 import ProductPrice from "./product-price";
 import SalePrice from "./sale-price";
 import { variantPrice } from "@/lib/catalog";
+import { LOW_STOCK_THRESHOLD } from "@/lib/constants";
 import { useLocale, useTranslations } from "next-intl";
 import { attributeName, attributeValue } from "@/lib/i18n/catalog-terms";
 
@@ -87,7 +88,7 @@ const VariantPicker = ({ product, cart }: { product: Product; cart?: Cart }) => 
       <div className="flex justify-between">
         <div>{t("status")}</div>
         {variant && variant.stock > 0 ? (
-          <Badge variant="outline">{variant.stock <= 5 ? t("onlyLeft", { count: variant.stock }) : t("inStock")}</Badge>
+          <Badge variant="outline">{variant.stock <= LOW_STOCK_THRESHOLD ? t("onlyLeft", { count: variant.stock }) : t("inStock")}</Badge>
         ) : (
           <Badge variant="destructive">{t("outOfStock")}</Badge>
         )}

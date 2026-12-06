@@ -8,6 +8,7 @@ import { formatCurrency, formatDateTime } from "@/lib/utils";
 import Link from "next/link";
 import OrderStatusBadge from "@/components/shared/order-status-badge";
 import { getTranslations } from "next-intl/server";
+import { ORDER_STATUSES, type OrderStatus } from "@/lib/orders/status";
 import { Button } from "@/components/ui/button";
 import Pagination from "@/components/shared/pagination";
 import {
@@ -19,15 +20,25 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+const TABS: OrderStatus[] = ["PAID", "SHIPPED", "DELIVERED", "PENDING_PAYMENT", "CANCELLED"];
+const TAB_LABEL: Record<OrderStatus, string> = {
+  PAID: "To ship",
+  SHIPPED: "Shipped",
+  DELIVERED: "Delivered",
+  PENDING_PAYMENT: "Awaiting payment",
+  CANCELLED: "Cancelled",
+};
+
 export const metadata: Metadata = {
   title: "Admin Orders",
 };
 
 // admin orders page
 const AdminOrdersPage = async (props: {
-  searchParams: Promise<{ page: string; query: string }>;
+  searchParams: Promise<{ page?: string; query?: string; status?: string }>;
 }) => {
-  const { page = "1", query: searchText } = await props.searchParams;
+  const { page = "1", query: searchText, status: statusParam } = await props.searchParams;
+  const status = (ORDER_STATUSES as readonly string[]).includes(statusParam ?? "") ? (statusParam as OrderStatus) : undefined;
   const session = await auth();
 
   if (session?.user?.role !== "admin")
@@ -36,9 +47,17 @@ const AdminOrdersPage = async (props: {
   const ts = await getTranslations("OrderStatus");
   const orders = await listOrdersForAdmin({
     query: searchText,
-    page: Number(page),
-    limit: 2,
+    status,
+    page: Number(page) || 1,
   });
+  const total = Object.values(orders.perStatus).reduce((a, b) => a + (b ?? 0), 0);
+  const tabHref = (value?: OrderStatus) => {
+    const params = new URLSearchParams();
+    if (value) params.set("status", value);
+    if (searchText) params.set("query", searchText);
+    const query = params.toString();
+    return `/admin/orders${query ? `?${query}` : ""}`;
+  };
 
   return (
     <div className="space-y-4">
@@ -55,6 +74,17 @@ const AdminOrdersPage = async (props: {
           </div>
         )}
       </div>
+
+      {/* The shipping queue first: paid orders, oldest at the top */}
+      <nav className="flex flex-wrap gap-2" aria-label="Order status">
+        {[undefined, ...TABS].map((value) => (
+          <Button key={value ?? "all"} asChild size="sm" variant={status === value ? "default" : "outline"}>
+            <Link href={tabHref(value)}>
+              {value ? TAB_LABEL[value] : "All"} ({value ? (orders.perStatus[value] ?? 0) : total})
+            </Link>
+          </Button>
+        ))}
+      </nav>
 
       {orders.data.length === 0 ? (
         <div className="rounded-md border p-6 text-sm text-muted-foreground">

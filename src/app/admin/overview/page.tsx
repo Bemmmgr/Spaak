@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth-guard";
 import type { LucideIcon } from "lucide-react";
 import { getOrderSummary } from "@/lib/data/orders";
 
-import { BadgeDollarSign, Barcode, CreditCard, Users } from "lucide-react";
+import { BadgeDollarSign, Barcode, CreditCard, PackageX, Truck, Undo2, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, formatDateTime, formatNumber } from "@/lib/utils";
 import {
@@ -68,19 +68,19 @@ const AdminOverviewPage = async () => {
         <StatCard
           title="Total Revenue"
           value={formatCurrency(totalRevenue)}
-          description="All-time paid and unpaid order value"
+          description="Paid orders, including VAT"
           icon={BadgeDollarSign}
         />
         <StatCard
           title="Sales"
           value={formatNumber(summary.ordersCount)}
-          description="Total orders created"
+          description="Paid orders"
           icon={CreditCard}
         />
         <StatCard
           title="Customers"
           value={formatNumber(summary.usersCount)}
-          description="Registered customer accounts"
+          description="Customer accounts"
           icon={Users}
         />
         <StatCard
@@ -90,6 +90,19 @@ const AdminOverviewPage = async () => {
           icon={Barcode}
         />
       </div>
+      {/* Work waiting for the shop */}
+      <div className="grid gap-4 md:grid-cols-3">
+        <Link href="/admin/orders?status=PAID">
+          <StatCard title="To ship" value={formatNumber(summary.toShip)} description="Paid orders waiting for a carrier" icon={Truck} />
+        </Link>
+        <Link href="/admin/withdrawals">
+          <StatCard title="Open returns" value={formatNumber(summary.openReturns)} description="Withdrawals to receive or refund" icon={Undo2} />
+        </Link>
+        <Link href="/admin/stock">
+          <StatCard title="Low stock" value={formatNumber(summary.lowStock)} description="Variants with 5 or fewer left" icon={PackageX} />
+        </Link>
+      </div>
+
       <div className="grid gap-4 lg:grid-cols-7">
         <Card className="lg:col-span-4">
           <CardHeader className="border-b pb-4">

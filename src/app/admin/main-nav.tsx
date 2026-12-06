@@ -19,6 +19,10 @@ const links = [
     href: "/admin/orders",
   },
   {
+    title: "Stock",
+    href: "/admin/stock",
+  },
+  {
     title: "Coupons",
     href: "/admin/coupons",
   },

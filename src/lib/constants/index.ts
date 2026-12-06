@@ -46,6 +46,9 @@ export const signUpDefaultValue = {
   confirmpassword: "",
 };
 
+// A variant at or below this stock shows "only N left" and in the admin's low-stock list
+export const LOW_STOCK_THRESHOLD = 5;
+
 // Saved addresses per customer
 export const MAX_ADDRESSES = 10;
 

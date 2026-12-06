@@ -37,6 +37,7 @@ export const db = {
   withdrawal: model(),
   refund: model(),
   coupon: model(),
+  priceHistory: model(),
   couponRedemption: model(),
   product: model(),
   productVariant: model(),

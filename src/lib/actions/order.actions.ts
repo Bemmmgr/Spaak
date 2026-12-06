@@ -139,7 +139,11 @@ export async function createOrder(input: { checkoutKey: string }): Promise<Check
         // Price the order from the catalogue, not from the stored cart amounts
         const variants = await tx.productVariant.findMany({
           where: { id: { in: cartItems.map((item) => item.variantId) } },
-          include: { product: { select: { name: true, slug: true, images: true, price: true, vatRate: true } } },
+          include: {
+            product: { select: { name: true, slug: true, images: true, price: true, vatRate: true } },
+            // Reduced items get no coupon discount
+            priceHistory: { select: { price: true, effectiveFrom: true } },
+          },
         });
         const items = priceCartItems(cartItems, variants);
 

@@ -85,6 +85,17 @@ export function priceRange(product: Pick<Product, "price" | "variants">) {
   return { min: Math.min(...prices), max: Math.max(...prices) };
 }
 
+/**
+ * The price a product card shows: the cheapest variant, with its "was" price
+ * when that variant is reduced.
+ */
+export function cardPrice(product: Pick<Product, "price" | "variants">) {
+  const { min, max } = priceRange(product);
+  const cheapest = product.variants.find((v) => variantPrice(product, v) === min);
+  const wasPrice = cheapest?.wasPrice ? Number(cheapest.wasPrice) : null;
+  return { min, max, wasPrice, percentOff: wasPrice ? Math.round(((wasPrice - min) / wasPrice) * 100) : 0 };
+}
+
 export function totalStock(product: Pick<Product, "variants">) {
   return product.variants.reduce((sum, v) => sum + v.stock, 0);
 }

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import AddToCart from "./add-to-cart";
 import ProductPrice from "./product-price";
+import SalePrice from "./sale-price";
 import { variantPrice } from "@/lib/catalog";
 import { useLocale, useTranslations } from "next-intl";
 import { attributeName, attributeValue } from "@/lib/i18n/catalog-terms";
@@ -72,9 +73,15 @@ const VariantPicker = ({ product, cart }: { product: Product; cart?: Cart }) => 
         </fieldset>
       ))}
 
-      <div className="flex justify-between">
+      <div className="flex justify-between gap-4">
         <div>{t("price")}</div>
-        <ProductPrice value={variant ? variantPrice(product, variant) : Number(product.price)} />
+        <div className="text-right">
+          <ProductPrice
+            value={variant ? variantPrice(product, variant) : Number(product.price)}
+            className={variant?.wasPrice ? "text-destructive" : undefined}
+          />
+          {variant?.wasPrice && <SalePrice wasPrice={Number(variant.wasPrice)} explain />}
+        </div>
       </div>
 
       <div className="flex justify-between">

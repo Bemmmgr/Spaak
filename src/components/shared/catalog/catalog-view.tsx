@@ -30,7 +30,7 @@ type Props = {
 };
 
 /** Filters with a fixed meaning; any other key is a spec or variant option */
-const FIXED_FACETS = ["category", "brand", "price", "stock"] as const;
+const FIXED_FACETS = ["category", "brand", "price", "stock", "sale"] as const;
 
 const CatalogView = ({ basePath, filters, result, subcategories, categoryNames = {} }: Props) => {
   const t = useTranslations("Catalog");
@@ -54,6 +54,8 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
         return priceLabel(value);
       case "stock":
         return t("inStockOnly");
+      case "sale":
+        return t("onSaleOnly");
       case "category":
         return categoryNames[value] ?? value;
       case "brand":

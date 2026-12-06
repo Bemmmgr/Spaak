@@ -97,6 +97,8 @@ export const cartItemSchema = z.object({
   price: currency,
   // VAT rate the price includes; carts saved before rates were stored count as standard
   vatRate: z.number().int().default(21),
+  // Reduced items are left out of coupon discounts; checkout works it out again
+  onSale: z.boolean().optional(),
 });
 
 export const insertCartSchema = z.object({

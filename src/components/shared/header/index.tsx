@@ -34,6 +34,9 @@ const Header = async () => {
           <Search />
         </div>
         <div className="flex items-center gap-2">
+          <Link href="/deals" className="hidden px-2 text-sm font-medium text-destructive sm:block">
+            {t("deals")}
+          </Link>
           <Suspense>
             <LanguageSwitcher />
           </Suspense>

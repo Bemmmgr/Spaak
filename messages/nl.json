@@ -21,7 +21,8 @@
     "dark": "Donker",
     "light": "Licht",
     "language": "Taal",
-    "logo": "Naar de homepage van {app}"
+    "logo": "Naar de homepage van {app}",
+    "deals": "Aanbiedingen"
   },
   "Footer": {
     "demo": "{app} is een demowinkel. Er worden geen echte bestellingen geplaatst en de winkel is niet verbonden aan de getoonde merken.",
@@ -55,7 +56,8 @@
       "category": "Categorie",
       "brand": "Merk",
       "price": "Prijs",
-      "stock": "Beschikbaarheid"
+      "stock": "Beschikbaarheid",
+      "sale": "Aanbiedingen"
     },
     "inStockOnly": "Alleen op voorraad",
     "priceUnder": "Tot {max}",
@@ -68,7 +70,10 @@
     "pages": "Pagina's",
     "previous": "Vorige",
     "next": "Volgende",
-    "pageOf": "Pagina {page} van {total}"
+    "pageOf": "Pagina {page} van {total}",
+    "onSaleOnly": "In de aanbieding",
+    "dealsTitle": "Aanbiedingen",
+    "dealsIntro": "Nu in prijs verlaagd. De doorgestreepte prijs is steeds de laagste prijs van de 30 dagen vóór de verlaging."
   },
   "Product": {
     "from": "Vanaf",
@@ -86,7 +91,10 @@
     "goToCart": "Naar winkelwagen",
     "increase": "Eén meer",
     "decrease": "Eén minder",
-    "reviewsTitle": "Beoordelingen"
+    "reviewsTitle": "Beoordelingen",
+    "percentOff": "-{percent}%",
+    "wasPriceLabel": "Van {price}",
+    "lowestPrice30": "Laagste prijs in de 30 dagen vóór de verlaging"
   },
   "Auth": {
     "logo": "Naar de homepage van {app}",

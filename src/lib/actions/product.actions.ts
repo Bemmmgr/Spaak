@@ -1,5 +1,7 @@
 "use server";
 
+import { recordPriceChanges } from "../data/price-history";
+
 import z from "zod";
 import { prisma } from "@/db/prisma";
 import { revalidatePath } from "next/cache";
@@ -63,14 +65,18 @@ export async function createProduct(data: z.input<typeof insetProductsSchema>) {
     const product = insetProductsSchema.parse(data);
     await assertVariantsFitCategory(product);
 
-    await prisma.product.create({
-      data: {
-        ...productFields(product),
-        variants: {
-          create: product.variants.map(({ id: _id, ...variant }, position) => ({ ...variant, position })),
+    await prisma.$transaction(async (tx) => {
+      const created = await tx.product.create({
+        data: {
+          ...productFields(product),
+          variants: {
+            create: product.variants.map(({ id: _id, ...variant }, position) => ({ ...variant, position })),
+          },
+          specs: { create: product.specs },
         },
-        specs: { create: product.specs },
-      },
+      });
+      // Start each variant's price history
+      await recordPriceChanges(tx, created.id);
     });
 
     revalidatePath("/admin/products");
@@ -122,6 +128,9 @@ export async function updateProduct(data: z.input<typeof updateProductSchema>) {
       if (product.specs.length) {
         await tx.productSpec.createMany({ data: product.specs.map((spec) => ({ ...spec, productId: id })), skipDuplicates: true });
       }
+      // A changed price (product or variant) starts a new history entry; a
+      // lower one shows as a reduction against the 30 days before
+      await recordPriceChanges(tx, id);
     });
 
     revalidatePath("/admin/products");

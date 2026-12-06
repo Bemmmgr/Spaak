@@ -22,7 +22,7 @@ export const PRICE_BUCKETS = [
 ] as const;
 
 /** Parameters with a fixed meaning; every other parameter filters on a spec or variant option. */
-const RESERVED = new Set(["q", "category", "brand", "price", "stock", "sort", "page"]);
+const RESERVED = new Set(["q", "category", "brand", "price", "stock", "sale", "sort", "page"]);
 const FACET_KEY = /^[a-zA-Z][a-zA-Z0-9]*$/;
 
 export type Filters = {
@@ -32,6 +32,8 @@ export type Filters = {
   brands: string[];
   prices: string[];
   inStock: boolean;
+  /** Only variants that are reduced right now */
+  onSale: boolean;
   /** Spec or option key → accepted values */
   facets: Record<string, string[]>;
   sort: Sort;
@@ -63,6 +65,7 @@ export function parseFilters(params: SearchParams): Filters {
     brands: values(params.brand),
     prices: values(params.price).filter((p) => PRICE_BUCKETS.some((b) => b.value === p)),
     inStock: first(params.stock) === "1",
+    onSale: first(params.sale) === "1",
     facets,
     sort,
     page: Number.isFinite(page) && page > 1 ? page : 1,
@@ -77,6 +80,7 @@ export function filtersToQuery(filters: Filters): string {
   for (const brand of filters.brands) params.append("brand", brand);
   for (const price of filters.prices) params.append("price", price);
   if (filters.inStock) params.set("stock", "1");
+  if (filters.onSale) params.set("sale", "1");
   for (const key of Object.keys(filters.facets).sort()) {
     for (const value of filters.facets[key]) params.append(key, value);
   }
@@ -94,6 +98,7 @@ export function toggleFilter(filters: Filters, key: string, value: string): Filt
   if (key === "brand") next.brands = toggled(filters.brands, value);
   else if (key === "price") next.prices = toggled(filters.prices, value);
   else if (key === "stock") next.inStock = !filters.inStock;
+  else if (key === "sale") next.onSale = !filters.onSale;
   else if (key === "category") next.category = filters.category === value ? "" : value;
   else {
     const list = toggled(filters.facets[key] ?? [], value);
@@ -104,12 +109,14 @@ export function toggleFilter(filters: Filters, key: string, value: string): Filt
 }
 
 export function hasFilters(filters: Filters) {
-  return Boolean(filters.category || filters.brands.length || filters.prices.length || filters.inStock || Object.keys(filters.facets).length);
+  return Boolean(
+    filters.category || filters.brands.length || filters.prices.length || filters.inStock || filters.onSale || Object.keys(filters.facets).length,
+  );
 }
 
 /** Keeps the search text and sort order, drops every filter. */
 export function clearFilters(filters: Filters): Filters {
-  return { ...filters, category: "", brands: [], prices: [], inStock: false, facets: {}, page: 1 };
+  return { ...filters, category: "", brands: [], prices: [], inStock: false, onSale: false, facets: {}, page: 1 };
 }
 
 // --- matching -------------------------------------------------------------
@@ -149,6 +156,7 @@ function variantMatches(product: Product, variant: ProductVariant, filters: Filt
     if (slot && !accepted.includes(variant[slot])) return false;
   }
   if (filters.inStock && variant.stock <= 0) return false;
+  if (filters.onSale && !variant.wasPrice) return false;
   if (filters.prices.length && !inBuckets(variantPrice(product, variant), filters.prices)) return false;
   return true;
 }
@@ -232,6 +240,8 @@ export function buildFacets(products: Product[], filters: Filters, options: Face
   return buildAllFacets(products, filters, options).filter((facet) => {
     if (facet.values.some((v) => v.selected)) return true;
     if (facet.key === "stock") return facet.values[0].count < countWith(products, filters);
+    // Offered only when some, but not all, of the results are reduced
+    if (facet.key === "sale") return facet.values[0].count > 0 && facet.values[0].count < countWith(products, filters);
     return facet.values.length > 1;
   });
 }
@@ -259,6 +269,7 @@ function buildAllFacets(products: Product[], filters: Filters, options: FacetOpt
   facets.push(facet(products, filters, "price", "Price", prices, filters.prices, (value) => ({ ...filters, prices: [value] })));
 
   facets.push(facet(products, filters, "stock", "Availability", ["1"], filters.inStock ? ["1"] : [], () => ({ ...filters, inStock: true })));
+  facets.push(facet(products, filters, "sale", "Offers", ["1"], filters.onSale ? ["1"] : [], () => ({ ...filters, onSale: true })));
 
   if (options.detailed) {
     const keys = new Set<string>();

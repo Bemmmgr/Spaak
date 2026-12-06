@@ -20,6 +20,29 @@ const users = [
   { name: "Max", email: "user@example.com", password: hashSync("123456", 10), role: "user" },
 ];
 
+const DAY = 24 * 60 * 60 * 1000;
+/** The next price ending in ,95 at or above the amount, e.g. 49.94 → 49.95. */
+const to95 = (amount: number) => {
+  const cents = Math.round(amount * 100);
+  return (cents + ((95 - (cents % 100) + 100) % 100)) / 100;
+};
+
+/**
+ * Past prices for a variant whose price today is `current`:
+ * - steady: the same price for four months
+ * - cut: a normal price, reduced by about 20% four days ago
+ * - raise-then-cut: raised 12 days ago, then cut 3 days ago. The raise does
+ *   not count as the "was" price: the page shows the lower price before it.
+ */
+function priceHistory(current: number, kind: "steady" | "cut" | "raise-then-cut", now: number) {
+  const at = (daysAgo: number) => new Date(now - daysAgo * DAY);
+  const normal = to95(current / 0.8);
+  const point = (price: number, daysAgo: number) => ({ price: price.toFixed(2), effectiveFrom: at(daysAgo) });
+  if (kind === "steady") return [point(current, 120)];
+  if (kind === "cut") return [point(normal, 120), point(current, 4)];
+  return [point(normal, 120), point(to95(normal * 1.1), 12), point(current, 3)];
+}
+
 async function main() {
   // Children before parents: order lines, then orders, carts and reviews, then the catalogue
   await prisma.orderItem.deleteMany();
@@ -56,10 +79,12 @@ async function main() {
     }
   }
 
-  for (const product of products) {
+  const now = Date.now();
+  let reduced = 0;
+  for (const [index, product] of products.entries()) {
     const categoryId = categoryIds.get(product.category);
     if (!categoryId) throw new Error(`Unknown category ${product.category} for ${product.slug}`);
-    await prisma.product.create({
+    const created = await prisma.product.create({
       data: {
         slug: product.slug,
         name: product.name,
@@ -87,6 +112,20 @@ async function main() {
           ),
         },
       },
+      include: { variants: true },
+    });
+
+    // Price history relative to today, so a fresh seed always has current
+    // offers. The catalogue price is the price now; about one product in six
+    // was reduced a few days ago.
+    const onSale = index % 6 === 0;
+    if (onSale) reduced++;
+    await prisma.priceHistory.createMany({
+      data: created.variants.flatMap((variant) =>
+        priceHistory(Number(variant.price ?? product.price), onSale ? (index % 12 === 0 ? "raise-then-cut" : "cut") : "steady", now).map(
+          (point) => ({ variantId: variant.id, ...point }),
+        ),
+      ),
     });
   }
 
@@ -94,7 +133,7 @@ async function main() {
   await prisma.coupon.createMany({ data: coupons.map((coupon) => ({ ...coupon })) });
 
   console.log(
-    `Seeded ${categories.length} categories with ${categoryIds.size} subcategories, ${products.length} products, ${users.length} users and ${coupons.length} coupons.`,
+    `Seeded ${categories.length} categories with ${categoryIds.size} subcategories, ${products.length} products, ${users.length} users and ${coupons.length} coupons; ${reduced} products are on offer.`,
   );
 }
 

@@ -2,6 +2,7 @@ import type { CartItem } from "@/types";
 import { FREE_SHIPPING_MIN_PRICE, SHIPPING_PRICE, STANDARD_VAT_RATE } from "./constants";
 import { ShopperError } from "./i18n/messages";
 import type { CouponType } from "./coupons";
+import { saleFrom, type PricePoint } from "./price-history";
 
 /** A line to price; `onSale` items are left out of coupon discounts. */
 export type PricedLine = Pick<CartItem, "price" | "quantity"> & { vatRate?: number; onSale?: boolean };
@@ -102,6 +103,8 @@ export type CatalogVariant = {
   price: string | number | { toString(): string } | null;
   stock: number;
   product: { name: string; slug: string; images: string[]; price: string | number | { toString(): string }; vatRate?: number };
+  /** When given, a current reduction marks the line as on sale */
+  priceHistory?: PricePoint[];
 };
 
 /** "28 x 1.50 / Black", or "" for a product without options. */
@@ -126,6 +129,7 @@ export function cartLine(variant: CatalogVariant, quantity: number): CartItem {
     price: unitPrice(variant),
     vatRate: variant.product.vatRate ?? STANDARD_VAT_RATE,
     quantity,
+    onSale: variant.priceHistory ? saleFrom(variant.priceHistory) !== null : false,
   };
 }
 

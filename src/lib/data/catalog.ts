@@ -1,4 +1,5 @@
 import "server-only";
+import { withSales } from "./price-history";
 import { prisma } from "@/db/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { LATEST_PRODUCTS_LIMIT, PAGE_SIZE } from "@/lib/constants";
@@ -18,13 +19,22 @@ const CATEGORY_FIELDS = {
 
 export const PRODUCT_INCLUDE = {
   category: { select: { ...CATEGORY_FIELDS, parent: { select: { slug: true, name: true } } } },
-  variants: { orderBy: { position: "asc" } },
+  variants: {
+    orderBy: { position: "asc" },
+    include: { priceHistory: { select: { price: true, effectiveFrom: true }, orderBy: { effectiveFrom: "asc" } } },
+  },
   specs: { orderBy: [{ key: "asc" }, { value: "asc" }] },
   translations: { select: { locale: true, description: true } },
 } satisfies Prisma.ProductInclude;
 
-function toProducts(rows: unknown): Product[] {
-  return converToPlainObject(rows) as Product[];
+// The raw price history stays on the server; pages get each variant's
+// current reduction (wasPrice) instead
+function toProduct(row: { variants: { priceHistory?: { price: { toString(): string }; effectiveFrom: Date }[] }[] }): Product {
+  return converToPlainObject(withSales(row)) as unknown as Product;
+}
+
+function toProducts(rows: Parameters<typeof toProduct>[0][]): Product[] {
+  return rows.map(toProduct);
 }
 
 export async function getLatestProducts() {
@@ -49,12 +59,12 @@ export async function getFeaturedProducts() {
 
 export async function getProductBySlug(slug: string) {
   const row = await prisma.product.findFirst({ where: { slug }, include: PRODUCT_INCLUDE });
-  return row ? (converToPlainObject(row) as Product) : null;
+  return row ? toProduct(row) : null;
 }
 
 export async function getProductById(productId: string) {
   const row = await prisma.product.findFirst({ where: { id: productId }, include: PRODUCT_INCLUDE });
-  return row ? (converToPlainObject(row) as Product) : null;
+  return row ? toProduct(row) : null;
 }
 
 /** A category matches itself and, for a top-level category, its children. */

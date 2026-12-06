@@ -103,6 +103,7 @@ describe("pricing", () => {
       price: "19.95",
       vatRate: 21,
       quantity: 2,
+      onSale: false,
     });
   });
 

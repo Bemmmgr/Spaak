@@ -21,7 +21,8 @@
     "dark": "Dark",
     "light": "Light",
     "language": "Language",
-    "logo": "{app} home"
+    "logo": "{app} home",
+    "deals": "Offers"
   },
   "Footer": {
     "demo": "{app} is a demo shop. No real orders are placed, and it is not affiliated with any of the brands shown.",
@@ -55,7 +56,8 @@
       "category": "Category",
       "brand": "Brand",
       "price": "Price",
-      "stock": "Availability"
+      "stock": "Availability",
+      "sale": "Offers"
     },
     "inStockOnly": "In stock only",
     "priceUnder": "Under {max}",
@@ -68,7 +70,10 @@
     "pages": "Pages",
     "previous": "Previous",
     "next": "Next",
-    "pageOf": "Page {page} of {total}"
+    "pageOf": "Page {page} of {total}",
+    "onSaleOnly": "On sale",
+    "dealsTitle": "Offers",
+    "dealsIntro": "Reduced right now. Each crossed-out price is the lowest price in the 30 days before the reduction."
   },
   "Product": {
     "from": "From",
@@ -86,7 +91,10 @@
     "goToCart": "Go to cart",
     "increase": "One more",
     "decrease": "One less",
-    "reviewsTitle": "Customer reviews"
+    "reviewsTitle": "Customer reviews",
+    "percentOff": "-{percent}%",
+    "wasPriceLabel": "Was {price}",
+    "lowestPrice30": "Lowest price in the 30 days before the reduction"
   },
   "Auth": {
     "logo": "{app} home",

@@ -5,13 +5,21 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import ProductPrice from "./product-price";
 import { Product } from "@/types";
 import Rating from "./rating";
-import { priceRange, totalStock } from "@/lib/catalog";
+import { cardPrice, totalStock } from "@/lib/catalog";
+import { Badge } from "@/components/ui/badge";
+import SalePrice from "./sale-price";
 
 // product card component
 const ProductCard = ({ product }: { product: Product }) => {
   const t = useTranslations("Product");
+  const price = cardPrice(product);
   return (
-    <Card>
+    <Card className="relative">
+      {price.wasPrice && (
+        <Badge className="absolute top-2 left-2 z-10" variant="destructive">
+          {t("percentOff", { percent: price.percentOff })}
+        </Badge>
+      )}
       <CardHeader className="p-0 items-center">
         <Link href={`/product/${product.slug}`}>
           <Image
@@ -32,9 +40,12 @@ const ProductCard = ({ product }: { product: Product }) => {
         <div className="flex-between gap-4">
           <Rating value={Number(product.rating)} />
           {totalStock(product) > 0 ? (
-            <div className="flex items-baseline gap-1">
-              {priceRange(product).min !== priceRange(product).max && <span className="text-xs">{t("from")}</span>}
-              <ProductPrice value={priceRange(product).min} />
+            <div className="flex flex-col items-end">
+              <div className="flex items-baseline gap-1">
+                {price.min !== price.max && <span className="text-xs">{t("from")}</span>}
+                <ProductPrice value={price.min} className={price.wasPrice ? "text-destructive" : undefined} />
+              </div>
+              {price.wasPrice && <SalePrice wasPrice={price.wasPrice} />}
             </div>
           ) : (
             <p className="text-destructive">{t("outOfStock")}</p>

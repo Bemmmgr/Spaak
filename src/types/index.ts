@@ -23,6 +23,9 @@ export type ProductVariant = {
   price: string | null;
   stock: number;
   position: number;
+  /** Set while the variant is reduced: the lowest price of the 30 days before (Omnibus) */
+  wasPrice?: string | null;
+  saleSince?: string | null;
 };
 
 export type ProductSpec = { key: string; value: string };

@@ -12,7 +12,7 @@ const CreateProductPage = async () => {
 
   return (
     <>
-      <h2 className="h2-bold">Create Product</h2>
+      <h1 className="h2-bold">Create Product</h1>
       <div className="my-8">
         <ProductForm type="Create" categories={categories} />
       </div>

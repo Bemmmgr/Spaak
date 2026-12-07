@@ -23,7 +23,7 @@ const ReviewList = ({ productId, productSlug, rating, numReviews, data }: Props)
 
   return (
     <div className="grid gap-8 md:grid-cols-[16rem_1fr]">
-      <aside className="space-y-4">
+      <div className="space-y-4">
         <div>
           {numReviews > 0 && (
             <>
@@ -58,7 +58,7 @@ const ReviewList = ({ productId, productSlug, rating, numReviews, data }: Props)
             })}
           </p>
         )}
-      </aside>
+      </div>
 
       <div className="flex flex-col gap-3">
         {reviews.length === 0 && <p>{t("noReviews")}</p>}

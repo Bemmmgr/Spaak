@@ -137,16 +137,16 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
                     return (
                       <li key={v.value}>
                         {v.count === 0 && !v.selected ? (
-                          <span className="flex justify-between py-1 text-muted-foreground/70">{content}</span>
+                          <span className="flex justify-between py-1 text-muted-foreground [&_[aria-hidden]]:opacity-50">{content}</span>
                         ) : (
                           <Link
                             href={href(toggleFilter(filters, facet.key, v.value))}
                             scroll={false}
                             rel="nofollow"
-                            aria-pressed={v.selected}
                             className="-mx-2 flex justify-between rounded-md px-2 py-1 hover:bg-secondary"
                           >
                             {content}
+                            {v.selected && <span className="sr-only"> ({t("selected")})</span>}
                           </Link>
                         )}
                       </li>
@@ -202,6 +202,7 @@ const CatalogView = ({ basePath, filters, result, subcategories, categoryNames =
             </div>
           )}
 
+          <h2 className="sr-only">{t("productsRegion")}</h2>
           {result.items.length === 0 ? (
             <div className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">
               {t("noMatch")}

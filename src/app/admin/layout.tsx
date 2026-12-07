@@ -21,7 +21,7 @@ export default async function AdminLayout({
   return (
     <>
       <div className="flex flex-col">
-        <div className="border-b container mx-auto">
+        <header className="border-b container mx-auto">
           <div className="flex items-center h-16 px-4">
             <Link href="/" aria-label={APP_NAME}>
               <Logo />
@@ -32,11 +32,11 @@ export default async function AdminLayout({
               <UserButton />
             </div>
           </div>
-        </div>
+        </header>
 
-        <div className="flex-1 space-y-4 p-8 pt-6 container mx-auto">
+        <main className="flex-1 space-y-4 p-8 pt-6 container mx-auto">
           {children}
-        </div>
+        </main>
       </div>
     </>
   );

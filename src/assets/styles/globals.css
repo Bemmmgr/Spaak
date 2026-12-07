@@ -136,6 +136,14 @@
   h2 {
     @apply font-heading;
   }
+  /* A clear keyboard focus ring wherever a component sets none of its own */
+  a:focus-visible,
+  summary:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
 }
 
 @layer utilities {

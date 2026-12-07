@@ -35,7 +35,7 @@ const OrdersPage = async (props: {
 
   return (
     <div className="space-y-4">
-      <h2 className="h2-bold">{t("orders")}</h2>
+      <h1 className="h2-bold">{t("orders")}</h1>
 
       {orders.data.length === 0 ? (
         <div className="rounded-md border p-6 text-sm text-muted-foreground">

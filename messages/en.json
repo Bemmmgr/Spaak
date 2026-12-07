@@ -21,7 +21,8 @@
     "deals": "Offers",
     "cartCount": "Cart, {count, plural, =0 {empty} one {# item} other {# items}}",
     "mainNav": "Product categories",
-    "allProducts": "All products"
+    "allProducts": "All products",
+    "skipToContent": "Skip to content"
   },
   "Footer": {
     "demo": "{app} is a demo shop. No real orders are placed, and it is not affiliated with any of the brands shown.",
@@ -101,7 +102,8 @@
     "dealsTitle": "Offers",
     "dealsIntro": "Reduced right now. Each crossed-out price is the lowest price in the 30 days before the reduction.",
     "ratingAtLeast": "{stars} stars and up",
-    "filters": "Filters"
+    "filters": "Filters",
+    "selected": "selected"
   },
   "Product": {
     "from": "From",

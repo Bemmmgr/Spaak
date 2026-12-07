@@ -39,7 +39,7 @@ const ProductCard = ({ product, priority = false }: { product: Product; priority
 
       <span className="text-xs tracking-wider text-muted-foreground uppercase">{product.brand}</span>
       <h3 className="text-[15px] leading-snug font-medium">
-        <Link href={`/product/${product.slug}`} className="after:absolute after:inset-0 hover:underline">
+        <Link href={`/product/${product.slug}`} className="outline-none after:absolute after:inset-0 after:rounded-2xl hover:underline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-foreground">
           {product.name}
         </Link>
       </h3>

@@ -16,7 +16,7 @@ const Profile = async () => {
   return (
     <SessionProvider session={session}>
       <div className="max-w-md max-auto space-y-4">
-        <h2 className="h2-bold">{t("profile")}</h2>
+        <h1 className="h2-bold">{t("profile")}</h1>
         <ProfileForm />
       </div>
     </SessionProvider>

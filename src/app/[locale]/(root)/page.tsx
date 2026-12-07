@@ -103,7 +103,7 @@ const HomePage = async () => {
                 />
               </div>
               <div className="flex items-baseline justify-between gap-2 text-sm">
-                <Link href={`/category/${category.slug}`} className="font-medium after:absolute after:inset-0 hover:underline">
+                <Link href={`/category/${category.slug}`} className="font-medium outline-none after:absolute after:inset-0 after:rounded-2xl hover:underline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-foreground">
                   {categoryName(category.slug, category.name, locale)}
                 </Link>
                 <span className="tabular text-muted-foreground">

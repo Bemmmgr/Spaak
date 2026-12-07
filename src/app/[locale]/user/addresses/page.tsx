@@ -14,7 +14,7 @@ const AddressesPage = async () => {
 
   return (
     <div className="space-y-4">
-      <h2 className="h2-bold">{t("addresses")}</h2>
+      <h1 className="h2-bold">{t("addresses")}</h1>
       <AddressBook addresses={addresses} />
     </div>
   );

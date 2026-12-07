@@ -18,14 +18,15 @@ jobs:
       AUTH_SECRET: ci-only-secret
       NEXT_PUBLIC_SERVER_URL: http://localhost:3000
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Type check
-        run: npx tsc --noEmit
+        # next-env.d.ts is generated, not committed; typegen writes it and the route types first
+        run: npx next typegen && npx tsc --noEmit
       - name: Lint
         run: npm run lint
       - name: Tests

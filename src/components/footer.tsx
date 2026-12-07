@@ -43,6 +43,11 @@ const Footer = () => {
               </Link>
             </li>
             <li>
+              <Link href="/returns" className={link}>
+                {t("returns")}
+              </Link>
+            </li>
+            <li>
               {/* The statutory withdrawal function: on every page, in its prescribed wording */}
               <Link
                 href="/withdraw"
@@ -58,7 +63,15 @@ const Footer = () => {
       <div className="border-t border-inverse-foreground/15">
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-5 text-xs text-inverse-muted md:flex-row md:justify-between md:px-10">
           <p>{t("payments")}</p>
-          <p>{t("photos")}</p>
+          <nav aria-label={t("legal")} className="flex flex-wrap gap-x-4 gap-y-1">
+            <Link href="/terms" className={link}>
+              {t("terms")}
+            </Link>
+            <Link href="/privacy" className={link}>
+              {t("privacy")}
+            </Link>
+            <span>{t("photos")}</span>
+          </nav>
         </div>
       </div>
     </footer>

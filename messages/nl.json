@@ -35,7 +35,11 @@
     "allProducts": "Alle producten",
     "deals": "Aanbiedingen",
     "myOrders": "Mijn bestellingen",
-    "payments": "Betalen met iDEAL | Wero, Klarna, kaart of PayPal"
+    "payments": "Betalen met iDEAL | Wero, Klarna, kaart of PayPal",
+    "returns": "Retourneren",
+    "terms": "Algemene voorwaarden",
+    "privacy": "Privacy",
+    "legal": "Juridisch"
   },
   "Home": {
     "title": "Home",
@@ -494,5 +498,8 @@
     "endsIn": "Eindigt over",
     "endsAt": "Aanbiedingen eindigen {date}",
     "dayUnit": "d"
+  },
+  "Legal": {
+    "updated": "Laatst bijgewerkt op {date}"
   }
 }

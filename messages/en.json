@@ -35,7 +35,11 @@
     "allProducts": "All products",
     "deals": "Offers",
     "myOrders": "My orders",
-    "payments": "Pay with iDEAL | Wero, Klarna, card or PayPal"
+    "payments": "Pay with iDEAL | Wero, Klarna, card or PayPal",
+    "returns": "Returns",
+    "terms": "Terms and conditions",
+    "privacy": "Privacy",
+    "legal": "Legal"
   },
   "Home": {
     "title": "Home",
@@ -494,5 +498,8 @@
     "endsIn": "Ends in",
     "endsAt": "Offers end {date}",
     "dayUnit": "d"
+  },
+  "Legal": {
+    "updated": "Last updated {date}"
   }
 }

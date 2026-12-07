@@ -24,7 +24,7 @@ Test payment: card `4242 4242 4242 4242`, any future date, any CVC. For iDEAL | 
 
 **Checkout and orders**
 - Address book, idempotent checkout, stock reserved for a 30-minute payment window.
-- Stripe Payment Element (iDEAL | Wero, Klarna, cards) with the intent created at the moment of paying, plus PayPal. Webhooks are deduplicated, and a late payment on a cancelled order is refunded.
+- Stripe Payment Element (iDEAL | Wero, Klarna, cards) with the intent created at the moment of paying, plus PayPal. Webhooks are deduplicated; a payment that arrives after an order was cancelled is recorded and can be refunded from the order page.
 - Order lifecycle `PENDING_PAYMENT → PAID → SHIPPED → DELIVERED` (or `CANCELLED`) with an event log.
 
 **Withdrawal (EU Directive 2023/2673)**

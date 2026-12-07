@@ -289,7 +289,9 @@
     },
     "markReceived": "Retour ontvangen – {amount} terugbetalen",
     "retryRefund": "Terugbetaling opnieuw proberen",
-    "refundLatePayment": "Betaling terugstorten"
+    "refundLatePayment": "Betaling terugstorten",
+    "testModeStripe": "Demowinkel in testmodus: er gaat geen geld over. Betaal met kaart 4242 4242 4242 4242, een datum in de toekomst en een willekeurige CVC. Kies bij iDEAL | Wero of Klarna voor goedkeuren op de testpagina van Stripe.",
+    "testModePayPal": "Demowinkel in testmodus: er gaat geen geld over. Log in met een PayPal-sandboxkoperaccount om te betalen."
   },
   "OrderStatus": {
     "PENDING_PAYMENT": "Wacht op betaling",

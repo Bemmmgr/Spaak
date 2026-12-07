@@ -289,7 +289,9 @@
     },
     "markReceived": "Return received – refund {amount}",
     "retryRefund": "Retry refund",
-    "refundLatePayment": "Refund payment"
+    "refundLatePayment": "Refund payment",
+    "testModeStripe": "Demo shop in test mode: no money moves. Pay by card with 4242 4242 4242 4242, any future date and any CVC. For iDEAL | Wero or Klarna, choose to authorise on Stripe's test page.",
+    "testModePayPal": "Demo shop in test mode: no money moves. Sign in with a PayPal sandbox buyer account to pay."
   },
   "OrderStatus": {
     "PENDING_PAYMENT": "Awaiting payment",

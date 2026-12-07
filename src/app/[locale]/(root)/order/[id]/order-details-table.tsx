@@ -291,6 +291,13 @@ const OrderDetailsTable = ({
               {canPay && paymentMethod === "Stripe" && !paymentProcessing && (
                 <StripePayment amountInCents={Math.round(Number(totalPrice) * 100)} orderId={order.id} />
               )}
+
+              {/* Payments run in test mode; say how to pay without a real card */}
+              {canPay && !paymentProcessing && (
+                <p className="rounded-xl bg-tag/40 p-3 text-[13px] leading-relaxed">
+                  {paymentMethod === "PayPal" ? t("testModePayPal") : t("testModeStripe")}
+                </p>
+              )}
               {canPay && paymentProcessing && (
                 <p className="text-sm text-muted-foreground">{t("paymentProcessing")}</p>
               )}

@@ -30,8 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files; the example lists the names only
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -42,5 +43,5 @@ next-env.d.ts
 
 /src/generated/prisma
 
-# local course resources (kept on this machine only)
+# local reference material (kept on this machine only)
 /rescources/

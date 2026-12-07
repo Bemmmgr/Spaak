@@ -2,7 +2,8 @@
 
 A Dutch webshop for bike parts and accessories, built end to end as a portfolio project: catalogue, checkout with real payment providers in test mode, the EU withdrawal flow, discount codes, verified reviews and an admin for fulfilment. Dutch and English.
 
-**Live demo:** link follows after deployment
+**Live demo:** [spaak.vercel.app](https://spaak.vercel.app)
+
 **Spaak is a demo.** Nothing is sold or shipped and payments run in Stripe and PayPal test mode. The data resets every three days.
 
 | Account | Email | Password |

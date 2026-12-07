@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import DealsCountdown from "@/components/shared/deals-countdown";
+import { dealsRoundEnd } from "@/lib/deals";
 import { getLocale, getTranslations } from "next-intl/server";
 import Breadcrumbs from "@/components/shared/catalog/breadcrumbs";
 import CatalogView from "@/components/shared/catalog/catalog-view";
@@ -36,6 +38,7 @@ const DealsPage = async ({ searchParams }: Props) => {
         <div className="flex flex-col justify-center gap-3 p-6 md:p-10">
           <h1 className="h1-bold">{t("dealsTitle")}</h1>
           <p className="max-w-md text-sm text-inverse-muted">{t("dealsIntro")}</p>
+          <DealsCountdown roundEnd={dealsRoundEnd().toISOString()} tone="dark" className="self-start" />
         </div>
         <div className="relative aspect-[16/9] md:aspect-auto md:min-h-64">
           <Image

@@ -1,5 +1,7 @@
 import Image from "next/image";
 import HeroSlides from "@/components/shared/hero-slides";
+import DealsCountdown from "@/components/shared/deals-countdown";
+import { dealsRoundEnd } from "@/lib/deals";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -122,6 +124,7 @@ const HomePage = async () => {
         <ProductList
           data={deals.items.slice(0, 4)}
           title={t("deals")}
+          badge={<DealsCountdown roundEnd={dealsRoundEnd().toISOString()} />}
           action={{ href: "/deals", label: t("seeAllDeals", { count: deals.total }) }}
         />
       )}

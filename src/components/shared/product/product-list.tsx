@@ -7,14 +7,20 @@ const ProductList = ({
   data,
   title,
   action,
+  badge,
 }: {
   data: Product[];
   title: string;
   action?: { href: string; label: string };
+  /** Shown beside the title, e.g. the offers countdown */
+  badge?: React.ReactNode;
 }) => (
   <section className="my-14">
     <div className="mb-5 flex items-end justify-between gap-4">
-      <h2 className="h2-bold">{title}</h2>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h2 className="h2-bold">{title}</h2>
+        {badge}
+      </div>
       {action && (
         <Link href={action.href} className="text-sm font-medium underline-offset-4 hover:underline">
           {action.label}

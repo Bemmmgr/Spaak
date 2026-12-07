@@ -489,5 +489,10 @@
     "refundAfterReturn": "We storten het bedrag binnen {days} dagen na ontvangst van de artikelen terug via je oorspronkelijke betaalmethode.",
     "refundNow": "Je bestelling was nog niet verzonden, dus het bedrag gaat nu terug via je oorspronkelijke betaalmethode.",
     "keep": "Bewaar deze e-mail als bewijs van je herroeping."
+  },
+  "Deals": {
+    "endsIn": "Eindigt over",
+    "endsAt": "Aanbiedingen eindigen {date}",
+    "dayUnit": "d"
   }
 }

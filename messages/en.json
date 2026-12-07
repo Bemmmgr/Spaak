@@ -489,5 +489,10 @@
     "refundAfterReturn": "We refund the amount to your original payment method within {days} days of receiving the items.",
     "refundNow": "Your order had not shipped yet, so the amount goes back to your original payment method now.",
     "keep": "Keep this email as proof of your withdrawal."
+  },
+  "Deals": {
+    "endsIn": "Ends in",
+    "endsAt": "Offers end {date}",
+    "dayUnit": "d"
   }
 }

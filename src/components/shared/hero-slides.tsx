@@ -22,7 +22,7 @@ const subscribeReducedMotion = (onChange: () => void) => {
 
 // Mood photos that cross-fade on their own. A pause button stops them (WCAG 2.2.2),
 // hovering or focusing the controls holds them, and visitors who ask for reduced motion start paused.
-const HeroSlides = ({ images, interval = 6000 }: Props) => {
+const HeroSlides = ({ images, interval = 4000 }: Props) => {
   const t = useTranslations("Home");
   const [current, setCurrent] = useState(0);
   // The visitor's own choice wins; until they make one, reduced motion means paused
@@ -56,7 +56,7 @@ const HeroSlides = ({ images, interval = 6000 }: Props) => {
           priority={index === 0}
           sizes="(min-width: 768px) 55vw, 100vw"
           className={cn(
-            "object-cover transition-opacity duration-1000 motion-reduce:transition-none",
+            "object-cover transition-opacity duration-700 motion-reduce:transition-none",
             index === current ? "opacity-100" : "opacity-0",
           )}
           style={{ objectPosition: image.position ?? "center" }}

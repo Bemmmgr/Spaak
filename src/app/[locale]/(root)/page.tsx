@@ -67,12 +67,16 @@ const HomePage = async () => {
         <h2 id="rules-title" className="sr-only">
           {t("rulesTitle")}
         </h2>
-        <ol className="grid gap-6 md:grid-cols-4 md:gap-4">
+        <ol className="grid gap-6 md:grid-cols-4 md:gap-0">
           {rules.map((rule, index) => (
-            <li key={rule.title} className="space-y-2">
-              <div className="flex items-center gap-3">
+            <li key={rule.title} className="space-y-2 md:pr-6">
+              {/* One continuous route across the card: each stretch runs to the next stop, the last to a finish */}
+              <div className="flex items-center md:-mr-6">
                 <RouteNode n={index + 1} />
-                {index < rules.length - 1 && <RouteLine travelled className="hidden md:block" />}
+                <RouteLine travelled className="hidden md:block" />
+                {index === rules.length - 1 && (
+                  <span aria-hidden className="hidden size-3.5 shrink-0 rounded-full border-[3px] border-brand bg-card md:block" />
+                )}
               </div>
               <p className="pt-1 text-sm font-semibold">{rule.title}</p>
               <p className="text-sm text-muted-foreground">{rule.text}</p>

@@ -32,7 +32,7 @@
     "allProducts": "Alle producten",
     "deals": "Aanbiedingen",
     "myOrders": "Mijn bestellingen",
-    "payments": "Betalen met iDEAL | Wero, kaart of PayPal"
+    "payments": "Betalen met iDEAL | Wero, Klarna, kaart of PayPal"
   },
   "Home": {
     "title": "Home",
@@ -47,7 +47,7 @@
     "withdrawTitle": "{days} dagen bedenktijd",
     "withdrawText": "Herroepen kan online, ook zonder account.",
     "payTitle": "Betalen zoals je wilt",
-    "payText": "iDEAL | Wero, kaart of PayPal.",
+    "payText": "iDEAL | Wero, Klarna, kaart of PayPal.",
     "pricesTitle": "Eerlijke aanbiedingen",
     "pricesText": "De doorgestreepte prijs is de laagste prijs van de 30 dagen ervoor.",
     "categories": "Categorieën",
@@ -194,7 +194,7 @@
     "paymentDescription": "Hoe wil je betalen?",
     "methods": {
       "PayPal": "PayPal",
-      "Stripe": "iDEAL | Wero of creditcard"
+      "Stripe": "iDEAL | Wero, Klarna of creditcard"
     },
     "reviewTitle": "Controleer je bestelling",
     "edit": "Wijzigen",

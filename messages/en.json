@@ -32,7 +32,7 @@
     "allProducts": "All products",
     "deals": "Offers",
     "myOrders": "My orders",
-    "payments": "Pay with iDEAL | Wero, card or PayPal"
+    "payments": "Pay with iDEAL | Wero, Klarna, card or PayPal"
   },
   "Home": {
     "title": "Home",
@@ -47,7 +47,7 @@
     "withdrawTitle": "{days}-day cooling-off period",
     "withdrawText": "Withdraw online, no account needed.",
     "payTitle": "Pay the way you like",
-    "payText": "iDEAL | Wero, card or PayPal.",
+    "payText": "iDEAL | Wero, Klarna, card or PayPal.",
     "pricesTitle": "Honest offers",
     "pricesText": "The struck-through price is the lowest of the 30 days before.",
     "categories": "Categories",
@@ -194,7 +194,7 @@
     "paymentDescription": "How would you like to pay?",
     "methods": {
       "PayPal": "PayPal",
-      "Stripe": "iDEAL | Wero or card"
+      "Stripe": "iDEAL | Wero, Klarna or card"
     },
     "reviewTitle": "Review your order",
     "edit": "Edit",

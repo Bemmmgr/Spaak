@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import DealsCountdown from "@/components/shared/deals-countdown";
 import { dealsRoundEnd } from "@/lib/deals";
+import { localizedAlternates } from "@/lib/seo";
 import { getLocale, getTranslations } from "next-intl/server";
 import Breadcrumbs from "@/components/shared/catalog/breadcrumbs";
 import CatalogView from "@/components/shared/catalog/catalog-view";
@@ -12,8 +13,8 @@ import { categoryName } from "@/lib/i18n/catalog-terms";
 type Props = { searchParams: Promise<SearchParams> };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Catalog");
-  return { title: t("dealsTitle") };
+  const [t, locale] = await Promise.all([getTranslations("Catalog"), getLocale()]);
+  return { title: t("dealsTitle"), description: t("dealsIntro"), alternates: localizedAlternates("/deals", locale) };
 }
 
 // Every product with a variant reduced right now. The same catalogue view as

@@ -40,6 +40,11 @@ function toProducts(rows: Parameters<typeof toProduct>[0][]): Product[] {
 // Shop pages show products that are not archived
 const IN_SHOP = { archivedAt: null } satisfies Prisma.ProductWhereInput;
 
+/** Slugs of every product in the shop, for the sitemap. */
+export async function listSitemapProducts() {
+  return prisma.product.findMany({ where: IN_SHOP, select: { slug: true, createdAt: true }, orderBy: { createdAt: "desc" } });
+}
+
 /** A product page, archived ones included: links from past orders keep working. */
 export async function getProductBySlug(slug: string) {
   const row = await prisma.product.findFirst({ where: { slug }, include: PRODUCT_INCLUDE });

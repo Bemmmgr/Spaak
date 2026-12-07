@@ -1,3 +1,4 @@
+import { localizedAlternates } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/shared/catalog/breadcrumbs";
@@ -14,7 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = await getLocale();
   if (!path) return { title: (await getTranslations("Catalog"))("notFound") };
   const current = path.sub ?? path.top;
-  return { title: categoryName(current.slug, current.name, locale) };
+  const href = path.sub ? `/category/${path.top.slug}/${path.sub.slug}` : `/category/${path.top.slug}`;
+  return { title: categoryName(current.slug, current.name, locale), alternates: localizedAlternates(href, locale) };
 }
 
 // /category/lights lists a top-level category, /category/lights/front-lights one subcategory

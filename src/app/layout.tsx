@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { indexingEnabled } from "@/lib/seo";
 import "@/assets/styles/globals.css";
 import { APP_DESCRIPTION, APP_NAME, SERVER_URL } from "@/lib/constants";
 import { ThemeProvider } from "next-themes";
@@ -15,6 +16,8 @@ export const metadata: Metadata = {
   },
   description: APP_DESCRIPTION,
   metadataBase: new URL(SERVER_URL),
+  // A public demo stays out of search results unless SEO_INDEXING=true
+  robots: indexingEnabled() ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 export default async function RootLayout({

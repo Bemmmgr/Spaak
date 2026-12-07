@@ -2,6 +2,7 @@ import Image from "next/image";
 import HeroSlides from "@/components/shared/hero-slides";
 import DealsCountdown from "@/components/shared/deals-countdown";
 import { dealsRoundEnd } from "@/lib/deals";
+import { localizedAlternates } from "@/lib/seo";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -14,8 +15,8 @@ import { FREE_SHIPPING_MIN_PRICE, SHIPPING_PRICE, WITHDRAWAL_DAYS } from "@/lib/
 import { formatCurrency, type SiteLocale } from "@/lib/utils";
 
 export async function generateMetadata() {
-  const t = await getTranslations("Home");
-  return { title: t("title") };
+  const [t, locale] = await Promise.all([getTranslations("Home"), getLocale()]);
+  return { title: t("title"), alternates: localizedAlternates("", locale) };
 }
 
 const HomePage = async () => {

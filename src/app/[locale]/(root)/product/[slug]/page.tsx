@@ -1,3 +1,6 @@
+import { cache } from "react";
+import type { Metadata } from "next";
+import { absoluteUrl, jsonLdScript, localizedAlternates, openGraphBase, productJsonLd, summary } from "@/lib/seo";
 import ReviewList from "./review-list";
 import { getProductReviews } from "@/lib/data/reviews";
 import { notFound } from "next/navigation";
@@ -14,13 +17,30 @@ import Rating from "@/components/shared/product/rating";
 import Breadcrumbs, { type Crumb } from "@/components/shared/catalog/breadcrumbs";
 import { Link } from "@/i18n/navigation";
 
+// Metadata and the page ask for the same product once per request
+const loadProduct = cache(getProductBySlug);
+
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await props.params;
+  const [product, locale] = await Promise.all([loadProduct(slug), getLocale()]);
+  if (!product) return {};
+  const description = summary(productDescription(product, locale));
+  const title = product.name.startsWith(product.brand) ? product.name : `${product.brand} ${product.name}`;
+  return {
+    title,
+    description,
+    alternates: localizedAlternates(`/product/${product.slug}`, locale),
+    openGraph: { ...openGraphBase(locale), title, description },
+  };
+}
+
 // Product details page
 const ProductDetailPage = async (props: {
   params: Promise<{ slug: string }>;
 }) => {
   const { slug } = await props.params;
 
-  const product = await getProductBySlug(slug);
+  const product = await loadProduct(slug);
   if (!product) notFound();
 
   const reviews = await getProductReviews(product.id);
@@ -46,8 +66,11 @@ const ProductDetailPage = async (props: {
   );
   const ratingText = Number(product.rating).toFixed(1).replace(".", locale === "nl" ? "," : ".");
 
+  const jsonLd = productJsonLd(product, absoluteUrl(`/${locale}/product/${product.slug}`), summary(productDescription(product, locale), 300));
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
       <Breadcrumbs items={crumbs} />
       <section className="grid gap-10 md:grid-cols-[3fr_2fr] lg:gap-12">
         <div className="relative">

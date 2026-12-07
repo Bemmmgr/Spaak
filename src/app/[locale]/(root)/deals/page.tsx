@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 import Breadcrumbs from "@/components/shared/catalog/breadcrumbs";
 import CatalogView from "@/components/shared/catalog/catalog-view";
@@ -31,8 +32,22 @@ const DealsPage = async ({ searchParams }: Props) => {
   return (
     <>
       <Breadcrumbs items={[{ name: t("dealsTitle") }]} />
-      <h1 className="h1-bold mb-3">{t("dealsTitle")}</h1>
-      <p className="mb-6 text-sm text-muted-foreground">{t("dealsIntro")}</p>
+      <section className="mb-8 grid overflow-hidden rounded-3xl bg-inverse text-inverse-foreground md:grid-cols-[1fr_1.2fr]">
+        <div className="flex flex-col justify-center gap-3 p-6 md:p-10">
+          <h1 className="h1-bold">{t("dealsTitle")}</h1>
+          <p className="max-w-md text-sm text-inverse-muted">{t("dealsIntro")}</p>
+        </div>
+        <div className="relative aspect-[16/9] md:aspect-auto md:min-h-64">
+          <Image
+            src="/images/banners/canal-street.jpg"
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 768px) 55vw, 100vw"
+            className="object-cover object-[40%_60%]"
+          />
+        </div>
+      </section>
       <CatalogView
         basePath="/deals"
         filters={filters}

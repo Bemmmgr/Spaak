@@ -21,7 +21,6 @@ import {
 import slugify from "slugify";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
-import { Card, CardContent } from "../ui/card";
 import { Textarea } from "../ui/textarea";
 import { Checkbox } from "../ui/checkbox";
 import { toast } from "sonner";
@@ -251,8 +250,7 @@ const ProductForm = ({
         </div>
 
         {/* variants */}
-        <Card className="py-0">
-          <CardContent className="space-y-3 p-4">
+        <div className="space-y-3 rounded-xl border p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-medium">Variants</p>
@@ -367,12 +365,10 @@ const ProductForm = ({
             {form.formState.errors.variants?.message && (
               <p className="text-sm text-destructive">{form.formState.errors.variants.message}</p>
             )}
-          </CardContent>
-        </Card>
+          </div>
 
         {/* specs */}
-        <Card className="py-0">
-          <CardContent className="space-y-3 p-4">
+        <div className="space-y-3 rounded-xl border p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-medium">Specifications</p>
@@ -415,8 +411,7 @@ const ProductForm = ({
                 </Button>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
 
         <div className="upload-field flex flex-col md:flex-row gap-5">
           {/* images */}
@@ -426,8 +421,7 @@ const ProductForm = ({
             render={() => (
               <FormItem className="w-full">
                 <FormLabel>Images</FormLabel>
-                <Card className="py-0">
-                  <CardContent className="space-y-4 p-4">
+                <div className="space-y-4 rounded-xl border p-4">
                     {images.length > 0 && (
                       <div className="flex flex-wrap gap-3">
                         {images.map((image: string) => (
@@ -458,8 +452,7 @@ const ProductForm = ({
                         }}
                       />
                     </FormControl>
-                  </CardContent>
-                </Card>
+                  </div>
                 <FormMessage />
               </FormItem>
             )}
@@ -467,8 +460,7 @@ const ProductForm = ({
         </div>
         <div className="upload-field">
           {/* isFeatured */}
-          <Card className="py-0">
-            <CardContent className="space-y-4 p-4">
+          <div className="space-y-4 rounded-xl border p-4">
               <FormField
                 control={form.control}
                 name="isFeatured"
@@ -511,8 +503,7 @@ const ProductForm = ({
                   }}
                 />
               )}
-            </CardContent>
-          </Card>
+            </div>
         </div>
 
         <div>

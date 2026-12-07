@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { listCouponsForAdmin } from "@/lib/data/coupons";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { AdminPageHeader, AdminPanel } from "@/components/admin/admin-page";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import CouponAdminForm, { CouponActiveToggle } from "./coupon-admin-form";
 
@@ -21,9 +22,9 @@ const AdminCouponsPage = async () => {
 
   return (
     <div className="space-y-6">
-      <h1 className="h2-bold">Coupons</h1>
-      <p className="text-sm text-muted-foreground">Coupons never apply to items on sale.</p>
+      <AdminPageHeader title="Coupons" description="Coupons never apply to items on sale." />
 
+      <AdminPanel>
       <Table>
         <TableHeader>
           <TableRow>
@@ -63,6 +64,7 @@ const AdminCouponsPage = async () => {
           ))}
         </TableBody>
       </Table>
+      </AdminPanel>
 
       <CouponAdminForm />
     </div>

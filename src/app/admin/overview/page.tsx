@@ -109,7 +109,7 @@ const AdminOverviewPage = async () => {
 
       <div className="grid gap-4 lg:grid-cols-7">
         <Card className="lg:col-span-4">
-          <CardHeader className="border-b pb-4">
+          <CardHeader>
             <CardTitle className="text-2xl font-bold">Sales per month</CardTitle>
           </CardHeader>
           <CardContent className="min-h-80 pt-2">
@@ -118,7 +118,7 @@ const AdminOverviewPage = async () => {
         </Card>
 
         <Card className="lg:col-span-3">
-          <CardHeader className="border-b pb-4">
+          <CardHeader>
             <CardTitle className="text-2xl font-bold">Recent sales</CardTitle>
           </CardHeader>
           <CardContent className="pt-0">

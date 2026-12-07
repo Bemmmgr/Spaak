@@ -4,6 +4,7 @@ import { listLowStockForAdmin } from "@/lib/data/orders";
 import { LOW_STOCK_THRESHOLD } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AdminEmpty, AdminPageHeader, AdminPanel } from "@/components/admin/admin-page";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const metadata: Metadata = {
@@ -17,12 +18,14 @@ const AdminStockPage = async () => {
 
   return (
     <div className="space-y-4">
-      <h1 className="h2-bold">Low stock</h1>
-      <p className="text-sm text-muted-foreground">Variants with {LOW_STOCK_THRESHOLD} or fewer left to sell.</p>
+      <AdminPageHeader title="Low stock" description={`Variants with ${LOW_STOCK_THRESHOLD} or fewer left to sell.`} />
 
       {variants.length === 0 ? (
-        <div className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">Everything is well stocked.</div>
+        <AdminPanel>
+          <AdminEmpty>Everything is well stocked.</AdminEmpty>
+        </AdminPanel>
       ) : (
+        <AdminPanel>
         <Table>
           <TableHeader>
             <TableRow>
@@ -44,7 +47,7 @@ const AdminStockPage = async () => {
                   {[variant.option1, variant.option2].filter(Boolean).join(" / ") || "–"}
                 </TableCell>
                 <TableCell className="text-right">
-                  {variant.stock === 0 ? <Badge variant="destructive">Sold out</Badge> : variant.stock}
+                  {variant.stock === 0 ? <Badge variant="outline" className="border-transparent bg-destructive/10 text-destructive">Sold out</Badge> : variant.stock}
                 </TableCell>
                 <TableCell className="text-right">
                   <Button asChild size="sm" variant="outline">
@@ -55,6 +58,7 @@ const AdminStockPage = async () => {
             ))}
           </TableBody>
         </Table>
+        </AdminPanel>
       )}
     </div>
   );

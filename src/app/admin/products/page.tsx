@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import ProductVisual from "@/components/shared/product/product-visual";
 import { formatId, formatCurrency } from "@/lib/utils";
@@ -8,7 +9,7 @@ import { totalStock } from "@/lib/catalog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Pagination from "@/components/shared/pagination";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AdminEmpty, AdminPageHeader, AdminPanel, SearchFilter } from "@/components/admin/admin-page";
 import {
   Table,
   TableBody,
@@ -21,6 +22,8 @@ import DeleteDialog from "@/components/shared/delete-dialog";
 import ArchiveButton from "./archive-button";
 
 // get products for admin page
+export const metadata: Metadata = { title: "Admin Products" };
+
 const AdminProductsPage = async (props: {
   searchParams: Promise<{
     page: string;
@@ -42,63 +45,42 @@ const AdminProductsPage = async (props: {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="h2-bold">Products</h1>
-            {searchText && (
-              <div>
-                Filtered by <i>&quot;{searchText}&quot;</i>{" "}
-                <Link href="/admin/products">
-                  <Button variant="outline" size="sm">
-                    Remove Filter
-                  </Button>
-                </Link>
-              </div>
-            )}
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Manage product catalog, pricing, stock, and product details.
-          </p>
-        </div>
+      <AdminPageHeader
+        title="Products"
+        description={searchText ? <SearchFilter text={searchText} clearHref="/admin/products" /> : "Catalogue, prices, stock and product details."}
+        actions={
+          <Button asChild>
+            <Link href="/admin/products/create">Create product</Link>
+          </Button>
+        }
+      />
 
-        <Button asChild>
-          <Link href="/admin/products/create">Create Product</Link>
-        </Button>
-      </div>
-
-      <Card className="border py-0 shadow-xs">
-        <CardHeader className="border-b p-5">
-          <CardTitle className="text-lg font-bold">Product List</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
+      <AdminPanel>
           {products.data.length === 0 ? (
-            <div className="p-6 text-sm text-muted-foreground">
-              No products found.
-            </div>
+            <AdminEmpty>No products found.</AdminEmpty>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="pl-5 text-xs font-semibold text-muted-foreground">
+                  <TableHead>
                     ID
                   </TableHead>
-                  <TableHead className="text-xs font-semibold text-muted-foreground">
+                  <TableHead>
                     NAME
                   </TableHead>
-                  <TableHead className="text-right text-xs font-semibold text-muted-foreground">
+                  <TableHead className="text-right">
                     PRICE
                   </TableHead>
-                  <TableHead className="text-xs font-semibold text-muted-foreground">
+                  <TableHead>
                     CATEGORY
                   </TableHead>
-                  <TableHead className="text-center text-xs font-semibold text-muted-foreground">
+                  <TableHead className="text-center">
                     STOCK
                   </TableHead>
-                  <TableHead className="text-center text-xs font-semibold text-muted-foreground">
+                  <TableHead className="text-center">
                     RATING
                   </TableHead>
-                  <TableHead className="pr-5 text-right text-xs font-semibold text-muted-foreground">
+                  <TableHead className="text-right">
                     ACTIONS
                   </TableHead>
                 </TableRow>
@@ -106,7 +88,7 @@ const AdminProductsPage = async (props: {
               <TableBody>
                 {products.data.map((product) => (
                   <TableRow key={product.id}>
-                    <TableCell className="pl-5 font-mono text-xs text-muted-foreground">
+                    <TableCell className="font-mono text-xs text-muted-foreground">
                       {formatId(product.id)}
                     </TableCell>
                     <TableCell className="py-4">
@@ -152,7 +134,7 @@ const AdminProductsPage = async (props: {
                     <TableCell className="text-center font-medium">
                       {product.rating.toString()}
                     </TableCell>
-                    <TableCell className="pr-5 text-right">
+                    <TableCell className="text-right">
                       <Button asChild variant="outline" size="sm">
                         <Link href={`/admin/products/${product.id}`}>Edit</Link>
                       </Button>
@@ -167,8 +149,7 @@ const AdminProductsPage = async (props: {
               </TableBody>
             </Table>
           )}
-        </CardContent>
-      </Card>
+      </AdminPanel>
 
       {products.totalPage > 1 && (
         <Pagination page={page} totalPages={products.totalPage} />

@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { AdminPanel } from "@/components/admin/admin-page";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createCoupon, setCouponActive } from "@/lib/actions/coupon.actions";
@@ -68,8 +68,7 @@ const CouponAdminForm = () => {
     });
 
   return (
-    <Card>
-      <CardContent className="p-6">
+    <AdminPanel className="p-6">
         <form
           className="grid gap-4 sm:grid-cols-2"
           onSubmit={(event) => {
@@ -128,8 +127,7 @@ const CouponAdminForm = () => {
             </Button>
           </div>
         </form>
-      </CardContent>
-    </Card>
+    </AdminPanel>
   );
 };
 

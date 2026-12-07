@@ -5,6 +5,7 @@ import { formatCurrency, formatDateTime } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Pagination from "@/components/shared/pagination";
+import { AdminEmpty, AdminPageHeader, AdminPanel } from "@/components/admin/admin-page";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const metadata: Metadata = {
@@ -25,12 +26,14 @@ const AdminWithdrawalsPage = async (props: { searchParams: Promise<{ page?: stri
 
   return (
     <div className="space-y-4">
-      <h1 className="h2-bold">Withdrawals</h1>
-      <p className="text-sm text-muted-foreground">{withdrawals.open} open</p>
+      <AdminPageHeader title="Withdrawals" description={`${withdrawals.open} open: to receive or refund.`} />
 
       {withdrawals.data.length === 0 ? (
-        <div className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">No withdrawals yet.</div>
+        <AdminPanel>
+          <AdminEmpty>No withdrawals yet.</AdminEmpty>
+        </AdminPanel>
       ) : (
+        <AdminPanel>
         <Table>
           <TableHeader>
             <TableRow>
@@ -67,6 +70,7 @@ const AdminWithdrawalsPage = async (props: { searchParams: Promise<{ page?: stri
             ))}
           </TableBody>
         </Table>
+        </AdminPanel>
       )}
 
       {withdrawals.totalPages > 1 && <Pagination page={Number(page) || 1} totalPages={withdrawals.totalPages} />}

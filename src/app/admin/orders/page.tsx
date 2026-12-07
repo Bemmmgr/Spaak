@@ -19,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { AdminEmpty, AdminPageHeader, AdminPanel, SearchFilter } from "@/components/admin/admin-page";
 
 const TABS: OrderStatus[] = ["PAID", "SHIPPED", "DELIVERED", "PENDING_PAYMENT", "CANCELLED"];
 const TAB_LABEL: Record<OrderStatus, string> = {
@@ -61,19 +62,10 @@ const AdminOrdersPage = async (props: {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <h1 className="h2-bold">Orders</h1>
-        {searchText && (
-          <div>
-            Filtered by <i>&quot;{searchText}&quot;</i>{" "}
-            <Link href="/admin/orders">
-              <Button variant="outline" size="sm">
-                Remove Filter
-              </Button>
-            </Link>
-          </div>
-        )}
-      </div>
+      <AdminPageHeader
+        title="Orders"
+        description={searchText ? <SearchFilter text={searchText} clearHref="/admin/orders" /> : "Paid orders waiting to ship are listed oldest first."}
+      />
 
       {/* The shipping queue first: paid orders, oldest at the top */}
       <nav className="flex flex-wrap gap-2" aria-label="Order status">
@@ -87,10 +79,11 @@ const AdminOrdersPage = async (props: {
       </nav>
 
       {orders.data.length === 0 ? (
-        <div className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">
-          You have no orders.
-        </div>
+        <AdminPanel>
+          <AdminEmpty>No orders here.</AdminEmpty>
+        </AdminPanel>
       ) : (
+        <AdminPanel>
         <Table>
           <TableHeader>
             <TableRow>
@@ -131,6 +124,7 @@ const AdminOrdersPage = async (props: {
             ))}
           </TableBody>
         </Table>
+        </AdminPanel>
       )}
 
       {orders.totalPages > 1 && (

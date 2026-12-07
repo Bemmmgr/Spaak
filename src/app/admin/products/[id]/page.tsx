@@ -1,3 +1,4 @@
+import { AdminPageHeader, AdminPanel } from "@/components/admin/admin-page";
 import NotFound from "@/app/not-found";
 import ProductForm from "@/components/admin/product-form";
 import { getProductById, listProductCategories } from "@/lib/data/catalog";
@@ -19,10 +20,12 @@ const AdminProductUpdatePage = async (props: {
   if (!product) return NotFound();
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
-      <h1 className="h2-bold">Update Product</h1>
+    <div className="max-w-5xl space-y-6">
+      <AdminPageHeader title="Edit product" />
 
-      <ProductForm type="Update" product={product} productId={product.id} categories={categories} />
+      <AdminPanel className="p-6">
+        <ProductForm type="Update" product={product} productId={product.id} categories={categories} />
+      </AdminPanel>
     </div>
   );
 };

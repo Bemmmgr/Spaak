@@ -1,4 +1,5 @@
 import Image from "next/image";
+import HeroSlides from "@/components/shared/hero-slides";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -53,16 +54,13 @@ const HomePage = async () => {
             </Button>
           </div>
         </div>
-        <div className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-photo">
-          <Image
-            src="/images/banners/city-riders.jpg"
-            alt=""
-            fill
-            priority
-            sizes="(min-width: 768px) 55vw, 100vw"
-            className="object-cover object-[60%_center]"
-          />
-        </div>
+        <HeroSlides
+          images={[
+            { src: "/images/banners/city-riders.jpg", position: "60% center" },
+            { src: "/images/banners/canal-street.jpg", position: "40% 60%" },
+            { src: "/images/banners/bridge-rider.jpg", position: "55% center" },
+          ]}
+        />
       </section>
 
       <section aria-labelledby="rules-title" className="mt-10 rounded-2xl bg-card p-6 md:p-8">

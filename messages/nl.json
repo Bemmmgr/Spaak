@@ -60,7 +60,11 @@
     "seeAllDeals": "Bekijk alle {count}",
     "topRated": "Best beoordeeld",
     "more": "Meer",
-    "empty": "Geen producten gevonden"
+    "empty": "Geen producten gevonden",
+    "slidesLabel": "Foto's",
+    "slide": "Foto {n} van {total}",
+    "pause": "Foto's pauzeren",
+    "play": "Foto's afspelen"
   },
   "Catalog": {
     "home": "Home",

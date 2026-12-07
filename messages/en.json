@@ -60,7 +60,11 @@
     "seeAllDeals": "See all {count}",
     "topRated": "Top rated",
     "more": "More",
-    "empty": "No products found"
+    "empty": "No products found",
+    "slidesLabel": "Photos",
+    "slide": "Photo {n} of {total}",
+    "pause": "Pause photos",
+    "play": "Play photos"
   },
   "Catalog": {
     "home": "Home",

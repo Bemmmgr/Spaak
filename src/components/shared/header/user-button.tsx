@@ -21,29 +21,26 @@ const UserButton = async () => {
 
   if (!session)
     return (
-      <Link href="/sign-in" className="flex items-center gap-1.5 p-1 hover:underline">
+      <Link href="/sign-in" className="flex flex-col items-center gap-1 px-1 text-[11px] leading-none font-medium hover:underline">
         <UserIcon aria-hidden className="size-5" />
         <span className="sr-only sm:not-sr-only">{t("signIn")}</span>
       </Link>
     );
 
-  const firstInitial =
-    session.user?.name?.trim().charAt(0).toUpperCase() ||
-    session.user?.email?.trim().charAt(0).toUpperCase() ||
-    "U";
+  const firstName = session.user?.name?.trim().split(/\s+/)[0] || t("account");
 
   return (
     <div className="flex gap-2 items-center">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("userMenu")}
-            className="size-8 shrink-0 rounded-full bg-secondary text-sm font-medium"
+          <button
+            type="button"
+            aria-label={`${t("userMenu")}: ${firstName}`}
+            className="flex flex-col items-center gap-1 rounded-md px-1 text-[11px] leading-none font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-foreground"
           >
-            {firstInitial}
-          </Button>
+            <UserIcon aria-hidden className="size-5" />
+            <span className="hidden max-w-20 truncate sm:inline">{firstName}</span>
+          </button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent className="w-56" align="end" forceMount>

@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { MenuIcon } from "lucide-react";
+import LanguageSwitcher from "./language-switcher";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -26,7 +28,7 @@ const CategoryDrawer = async () => {
           <MenuIcon />
         </Button>
       </DrawerTrigger>
-      <DrawerContent className="h-full max-w-sm">
+      <DrawerContent className="h-full max-w-sm overflow-y-auto">
         <DrawerHeader>
           <DrawerTitle>{t("chooseCategory")}</DrawerTitle>
           <div className="space-y-1">
@@ -49,6 +51,11 @@ const CategoryDrawer = async () => {
                   </DrawerClose>
                 </Button>
               ))}
+          </div>
+          <div className="mt-4 border-t pt-4">
+            <Suspense>
+              <LanguageSwitcher />
+            </Suspense>
           </div>
         </DrawerHeader>
       </DrawerContent>

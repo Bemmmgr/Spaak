@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { APP_NAME } from "@/lib/constants";
@@ -6,7 +5,6 @@ import Logo from "@/components/shared/brand/logo";
 import CategoryDrawer from "./category-drawer";
 import CategoryNav from "./category-nav";
 import Search from "./search";
-import LanguageSwitcher from "./language-switcher";
 import UserButton from "./user-button";
 import CartLink from "./cart-link";
 
@@ -28,13 +26,7 @@ const Header = async () => {
           <Search />
         </div>
 
-        <div className="ml-auto flex items-center gap-2 text-sm sm:gap-4">
-          <Link href="/deals" className="hidden font-semibold text-brand hover:underline sm:block">
-            {t("deals")}
-          </Link>
-          <Suspense>
-            <LanguageSwitcher />
-          </Suspense>
+        <div className="ml-auto flex items-center gap-4 sm:gap-5">
           <UserButton />
           <CartLink />
         </div>

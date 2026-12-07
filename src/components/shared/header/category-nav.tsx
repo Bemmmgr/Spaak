@@ -1,26 +1,27 @@
+import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import { listCategories } from "@/lib/data/catalog";
 import { categoryName } from "@/lib/i18n/catalog-terms";
+import CategoryBar from "./category-bar";
+import LanguageSwitcher from "./language-switcher";
 
-// Row of top-level categories under the header (wide screens; small screens use the drawer)
+// Categories with the most everyday demand, linked directly beside the menu
+const SHORTCUTS = ["lights", "locks", "tyres-tubes"];
+
 const CategoryNav = async () => {
-  const categories = await listCategories();
-  const locale = await getLocale();
-  const t = await getTranslations("Header");
+  const [tree, locale, t] = await Promise.all([listCategories(), getLocale(), getTranslations("Header")]);
+  const categories = tree.map((c) => ({
+    slug: c.slug,
+    name: categoryName(c.slug, c.name, locale),
+    children: c.children.map((child) => ({ slug: child.slug, name: categoryName(child.slug, child.name, locale) })),
+  }));
 
   return (
-    <nav aria-label={t("mainNav")} className="hidden md:block">
-      <ul className="mx-auto flex max-w-7xl gap-6 overflow-x-auto px-5 pb-3 text-sm md:px-10">
-        {categories.map((category) => (
-          <li key={category.slug} className="shrink-0">
-            <Link href={`/category/${category.slug}`} className="hover:underline">
-              {categoryName(category.slug, category.name, locale)}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <CategoryBar categories={categories} shortcuts={SHORTCUTS} labels={{ all: t("allCategoriesMenu"), deals: t("deals"), nav: t("mainNav") }}>
+      <Suspense>
+        <LanguageSwitcher />
+      </Suspense>
+    </CategoryBar>
   );
 };
 

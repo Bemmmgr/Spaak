@@ -10,19 +10,25 @@ const CartLink = async () => {
   const count = cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
 
   return (
-    <Link href="/cart" aria-label={t("cartCount", { count })} className="relative flex items-center gap-1.5 p-1 font-medium hover:underline">
-      <ShoppingBag aria-hidden className="size-5" />
+    <Link
+      href="/cart"
+      aria-label={t("cartCount", { count })}
+      className="flex flex-col items-center gap-1 px-1 text-[11px] leading-none font-medium hover:underline"
+    >
+      <span className="relative">
+        <ShoppingBag aria-hidden className="size-5" />
+        {count > 0 && (
+          <span
+            aria-hidden
+            className="tabular absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-semibold text-brand-foreground"
+          >
+            {count}
+          </span>
+        )}
+      </span>
       <span aria-hidden className="hidden sm:inline">
         {t("cart")}
       </span>
-      {count > 0 && (
-        <span
-          aria-hidden
-          className="tabular absolute -top-1.5 left-3.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-semibold text-brand-foreground"
-        >
-          {count}
-        </span>
-      )}
     </Link>
   );
 };

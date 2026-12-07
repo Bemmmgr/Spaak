@@ -22,7 +22,9 @@
     "cartCount": "Cart, {count, plural, =0 {empty} one {# item} other {# items}}",
     "mainNav": "Product categories",
     "allProducts": "All products",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "allCategoriesMenu": "All categories",
+    "account": "Account"
   },
   "Footer": {
     "demo": "{app} is a demo shop. No real orders are placed, and it is not affiliated with any of the brands shown.",

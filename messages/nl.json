@@ -408,7 +408,8 @@
     "addressLimit": "Je kunt maximaal {max} adressen opslaan",
     "addressNotFound": "Adres niet gevonden",
     "defaultAddressSet": "Standaardadres gewijzigd",
-    "reviewNotReceived": "Alleen klanten die dit product hebben ontvangen, kunnen een review schrijven"
+    "reviewNotReceived": "Alleen klanten die dit product hebben ontvangen, kunnen een review schrijven",
+    "demoLocked": "Dit is een gedeeld demo-account, daarom staat deze wijziging uit. Maak een eigen account aan om het te proberen."
   },
   "Validation": {
     "emailInvalid": "Vul een geldig e-mailadres in",

@@ -1,6 +1,7 @@
 "use server";
 
 import { shopperMessages } from "@/lib/i18n/action-messages";
+import { assertNotLockedDemoAccount } from "@/lib/demo";
 
 import z from "zod";
 import { signIn, signOut } from "@/auth";
@@ -129,6 +130,7 @@ export async function updateProfile(user: { name: string; email: string }) {
     // Without this check an anonymous call used to rename the first user in
     // the table: findFirst({ where: { id: undefined } }) matches any row.
     const currentUser = await requireUser();
+    assertNotLockedDemoAccount(currentUser);
     const { name } = updateProfileSchema.parse(user);
 
     await prisma.user.update({
@@ -152,6 +154,7 @@ export async function updateProfile(user: { name: string; email: string }) {
 export async function deleteUser(id: string) {
   try {
     const admin = await requireAdminUser();
+    assertNotLockedDemoAccount(admin);
     if (id === admin.id) throw new Error("You cannot delete your own account");
 
     await prisma.user.delete({
@@ -176,6 +179,7 @@ export async function deleteUser(id: string) {
 export async function updateUser(user: z.infer<typeof updateUserSchema>) {
   try {
     const admin = await requireAdminUser();
+    assertNotLockedDemoAccount(admin);
     const { id, name, role } = updateUserSchema.parse(user);
     if (id === admin.id && role !== "admin") {
       throw new Error("You cannot remove your own admin role");

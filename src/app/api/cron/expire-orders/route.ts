@@ -1,5 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { cronAuthorized } from "@/lib/cron/authorized";
 import { expireUnpaidOrders } from "@/lib/orders/lifecycle";
 
 // Cancels unpaid orders whose payment window has passed and puts their stock
@@ -8,16 +8,8 @@ import { expireUnpaidOrders } from "@/lib/orders/lifecycle";
 // backstop: checkout and order pages expire due orders themselves.
 export const dynamic = "force-dynamic";
 
-function authorized(header: string | null) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || !header) return false;
-  const expected = Buffer.from(`Bearer ${secret}`);
-  const given = Buffer.from(header);
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
-
 export async function GET(req: NextRequest) {
-  if (!authorized(req.headers.get("authorization"))) {
+  if (!cronAuthorized(req.headers.get("authorization"))) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 

@@ -47,6 +47,11 @@ export function demoCreatedAt(index: number, newArrival: boolean, now: number) {
   return new Date(now - (newArrival ? between(r, 10, 90) : between(r, 20, 365)) * DAY);
 }
 
+/** About one product in six is on offer, and the six change every offers round. */
+export function onOfferInRound(productIndex: number, round: number) {
+  return (productIndex + round) % 6 === 0;
+}
+
 /** A few variants run low and a couple are sold out, so stock warnings show. */
 export function demoStock(productIndex: number, variantIndex: number, stock: number) {
   if (variantIndex !== 0) return stock;

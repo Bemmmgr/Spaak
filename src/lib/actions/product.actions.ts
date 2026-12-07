@@ -1,5 +1,6 @@
 "use server";
 
+import { assertNotLockedDemoAccount } from "@/lib/demo";
 import { recordPriceChanges } from "../data/price-history";
 
 import z from "zod";
@@ -33,7 +34,7 @@ function productFields(product: ProductInput) {
 // delete a product
 export async function deleteProduct(id: string) {
   try {
-    await requireAdminUser();
+    assertNotLockedDemoAccount(await requireAdminUser());
 
     const productExist = await prisma.product.findFirst({
       where: { id },
@@ -62,7 +63,7 @@ export async function deleteProduct(id: string) {
 // and reviews stay; carts can no longer check it out.
 export async function setProductArchived(id: string, archived: boolean) {
   try {
-    await requireAdminUser();
+    assertNotLockedDemoAccount(await requireAdminUser());
     const product = await prisma.product.update({
       where: { id },
       data: { archivedAt: archived ? new Date() : null },
@@ -79,7 +80,7 @@ export async function setProductArchived(id: string, archived: boolean) {
 // create a product with its variants and specs
 export async function createProduct(data: z.input<typeof insetProductsSchema>) {
   try {
-    await requireAdminUser();
+    assertNotLockedDemoAccount(await requireAdminUser());
     const product = insetProductsSchema.parse(data);
     await assertVariantsFitCategory(product);
 
@@ -115,7 +116,7 @@ export async function createProduct(data: z.input<typeof insetProductsSchema>) {
 // unless they have been ordered
 export async function updateProduct(data: z.input<typeof updateProductSchema>) {
   try {
-    await requireAdminUser();
+    assertNotLockedDemoAccount(await requireAdminUser());
     const product = updateProductSchema.parse(data);
     const productExist = await prisma.product.findFirst({
       where: { id: product.id },

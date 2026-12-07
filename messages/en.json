@@ -408,7 +408,8 @@
     "addressLimit": "You can save up to {max} addresses",
     "addressNotFound": "Address not found",
     "defaultAddressSet": "Default address changed",
-    "reviewNotReceived": "Only customers who received this product can review it"
+    "reviewNotReceived": "Only customers who received this product can review it",
+    "demoLocked": "This is a shared demo account, so this change is switched off. Create your own account to try it."
   },
   "Validation": {
     "emailInvalid": "Enter a valid email address",

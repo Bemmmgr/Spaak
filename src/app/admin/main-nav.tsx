@@ -43,17 +43,17 @@ const MainNav = ({
   const pathname = usePathname();
 
   return (
-    <nav
-      className={cn("flex items-center space-x-4 lg:space-x-6", className)}
-      {...props}
-    >
+    <nav aria-label="Admin" className={cn("flex items-center gap-5 overflow-x-auto lg:gap-6", className)} {...props}>
       {links.map((item) => (
         <Link
           key={item.href}
           href={item.href}
+          aria-current={pathname.startsWith(item.href) ? "page" : undefined}
           className={cn(
-            "text-sm font-medium transition-colors hover:text-primary",
-            pathname.includes(item.href) ? "" : "text-muted-foreground",
+            "shrink-0 py-1 text-sm font-medium transition-colors hover:text-foreground",
+            pathname.startsWith(item.href)
+              ? "underline decoration-brand decoration-2 underline-offset-[10px]"
+              : "text-muted-foreground",
           )}
         >
           {item.title}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, Cell, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
+import { formatCurrency } from "@/lib/utils";
 
 // monthly sales chart
 const Charts = ({
@@ -23,27 +24,27 @@ const Charts = ({
 
   return (
     <ResponsiveContainer width="100%" height={350}>
-      <BarChart data={salesData}>
-        <XAxis
-          dataKey="month"
-          stroke="#888888"
-          fontSize={12}
-          tickLine={false}
-          axisLine={false}
-        />
+      <BarChart data={salesData} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
+        <XAxis dataKey="month" stroke="var(--muted-foreground)" fontSize={12} tickLine={false} axisLine={false} />
         <YAxis
-          stroke="#888888"
+          stroke="var(--muted-foreground)"
           fontSize={12}
           tickLine={false}
           axisLine={false}
-          tickFormatter={(value) => `$${value}`}
+          width={72}
+          tickFormatter={(value: number) => formatCurrency(value).replace(/[.,]00$/, "")}
         />
-        <Bar
-          dataKey="totalSales"
-          fill="currentColor"
-          radius={[4, 4, 0, 0]}
-          className="fill-primary"
+        <Tooltip
+          cursor={{ fill: "var(--secondary)" }}
+          formatter={(value) => [formatCurrency(Number(value)), "Sales"]}
+          contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", background: "var(--card)", fontSize: 13 }}
         />
+        <Bar dataKey="totalSales" radius={[6, 6, 0, 0]}>
+          {/* The running month in brand red, earlier months in graphite */}
+          {salesData.map((entry, index) => (
+            <Cell key={entry.month} fill={index === salesData.length - 1 ? "var(--brand)" : "var(--primary)"} />
+          ))}
+        </Bar>
       </BarChart>
     </ResponsiveContainer>
   );

@@ -38,7 +38,7 @@ const OrdersPage = async (props: {
       <h1 className="h2-bold">{t("orders")}</h1>
 
       {orders.data.length === 0 ? (
-        <div className="rounded-md border p-6 text-sm text-muted-foreground">
+        <div className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">
           {t("noOrders")}
         </div>
       ) : (

@@ -84,7 +84,7 @@ const CouponAdminForm = () => {
           </div>
           <div className="space-y-1">
             <Label htmlFor="type">Type</Label>
-            <select id="type" className="h-9 w-full rounded-md border bg-transparent px-2" value={form.type} onChange={set("type")}>
+            <select id="type" className="h-9 w-full rounded-lg border border-input bg-card px-3" value={form.type} onChange={set("type")}>
               {COUPON_TYPES.map((type) => (
                 <option key={type} value={type}>
                   {TYPE_LABEL[type]}

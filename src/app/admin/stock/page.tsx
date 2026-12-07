@@ -21,7 +21,7 @@ const AdminStockPage = async () => {
       <p className="text-sm text-muted-foreground">Variants with {LOW_STOCK_THRESHOLD} or fewer left to sell.</p>
 
       {variants.length === 0 ? (
-        <div className="rounded-md border p-6 text-sm text-muted-foreground">Everything is well stocked.</div>
+        <div className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">Everything is well stocked.</div>
       ) : (
         <Table>
           <TableHeader>

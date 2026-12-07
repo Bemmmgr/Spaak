@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import Logo from "@/components/shared/brand/logo";
 import MainNav from "./main-nav";
@@ -19,25 +20,26 @@ export default async function AdminLayout({
   await requireAdmin();
 
   return (
-    <>
-      <div className="flex flex-col">
-        <header className="border-b container mx-auto">
-          <div className="flex items-center h-16 px-4">
-            <Link href="/" aria-label={APP_NAME}>
-              <Logo />
-            </Link>
-            <MainNav className="mx-6" />
-            <div className="ml-auto flex items-center gap-4 text-sm">
+    <div className="admin-area flex min-h-screen flex-col">
+      <header className="border-b bg-background">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4 md:px-10">
+          <Link href="/" aria-label={`${APP_NAME} shop`} className="flex items-center gap-2">
+            <Logo />
+            <span className="rounded-full bg-inverse px-2 py-0.5 text-[11px] font-semibold tracking-wider text-inverse-foreground uppercase">
+              Admin
+            </span>
+          </Link>
+          <MainNav className="order-last w-full md:order-none md:w-auto" />
+          <div className="ml-auto flex items-center gap-5 text-sm">
+            <Suspense>
               <AdminSearch />
-              <UserButton />
-            </div>
+            </Suspense>
+            <UserButton />
           </div>
-        </header>
+        </div>
+      </header>
 
-        <main className="flex-1 space-y-4 p-8 pt-6 container mx-auto">
-          {children}
-        </main>
-      </div>
-    </>
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-5 py-8 md:px-10">{children}</main>
+    </div>
   );
 }

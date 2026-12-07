@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import ProductVisual from "@/components/shared/product/product-visual";
 import { formatId, formatCurrency } from "@/lib/utils";
 import { deleteProduct } from "@/lib/actions/product.actions";
 import { searchProducts } from "@/lib/data/catalog";
@@ -111,12 +111,13 @@ const AdminProductsPage = async (props: {
                     </TableCell>
                     <TableCell className="py-4">
                       <div className="flex min-w-72 items-center gap-3">
-                        <Image
+                        <ProductVisual
                           src={product.images[0]}
-                          alt={product.name}
-                          width={48}
-                          height={48}
-                          className="rounded-md border object-cover"
+                          alt=""
+                          categorySlug={product.category.parent?.slug ?? product.category.slug}
+                          sizes="48px"
+                          className="size-12 shrink-0 rounded-lg"
+                          iconClassName="size-5"
                         />
                         <div className="min-w-0">
                           <p className="font-medium leading-5">

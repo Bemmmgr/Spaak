@@ -181,6 +181,23 @@
   }
 }
 
+/*
+ * Admin lists: a standalone table sits on a white card with quiet column
+ * labels and row hover. Tables already inside a card keep the card's surface.
+ */
+.admin-area [data-slot="table-container"]:not([data-slot="card"] *) {
+  @apply rounded-2xl border bg-card px-2;
+}
+.admin-area [data-slot="table"] {
+  font-variant-numeric: tabular-nums;
+}
+.admin-area [data-slot="table-head"] {
+  @apply text-xs font-semibold tracking-wide text-muted-foreground uppercase;
+}
+.admin-area [data-slot="table-body"] [data-slot="table-row"]:hover {
+  @apply bg-background/60;
+}
+
 /* uploadthing button text override */
 .upload-field .text-white {
   color: #000 !important;

@@ -163,7 +163,9 @@ const ProductForm = ({
                     <Input placeholder="Enter slug" {...field} />
                     <Button
                       type="button"
-                      className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-1 mt-2"
+                      variant="secondary"
+                      size="sm"
+                      className="mt-2"
                       onClick={() => {
                         form.setValue(
                           "slug",

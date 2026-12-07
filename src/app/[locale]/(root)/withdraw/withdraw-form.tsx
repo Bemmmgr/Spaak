@@ -249,7 +249,7 @@ const WithdrawForm = ({
                   </Label>
                   <select
                     id={`qty-${line.variantId}`}
-                    className="h-9 rounded-md border bg-transparent px-2"
+                    className="h-9 rounded-lg border border-input bg-card px-3"
                     value={qty[line.variantId] ?? 0}
                     onChange={(event) => setQty({ ...qty, [line.variantId]: Number(event.target.value) })}
                   >
@@ -283,7 +283,7 @@ const WithdrawForm = ({
                 <Label htmlFor="reason">{t("reason")}</Label>
                 <select
                   id="reason"
-                  className="h-9 w-full rounded-md border bg-transparent px-2"
+                  className="h-9 w-full rounded-lg border border-input bg-card px-3"
                   value={reason}
                   onChange={(event) => setReason(event.target.value)}
                 >

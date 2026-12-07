@@ -5,7 +5,7 @@ import { Input } from "../ui/input";
 
 // admin search form
 const AdminSearch = () => {
-  // 获取当前页面路径，pathname 不包含 query string。
+  // The search goes to the list being viewed (pathname has no query string)
   const pathname = usePathname();
   const formActionUrl = pathname.includes("/admin/orders")
     ? "/admin/orders"
@@ -24,10 +24,11 @@ const AdminSearch = () => {
     >
       <Input
         type="search"
-        placeholder="Search..."
+        placeholder="Search…"
+        aria-label="Search"
         name="query"
         defaultValue={queryValue}
-        className="md:w-[100px] lg:w-[300px]"
+        className="h-10 rounded-full px-4 md:w-40 lg:w-72"
       />
       <button className="sr-only" type="submit">
         Search

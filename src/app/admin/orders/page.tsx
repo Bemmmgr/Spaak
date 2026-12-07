@@ -87,7 +87,7 @@ const AdminOrdersPage = async (props: {
       </nav>
 
       {orders.data.length === 0 ? (
-        <div className="rounded-md border p-6 text-sm text-muted-foreground">
+        <div className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">
           You have no orders.
         </div>
       ) : (

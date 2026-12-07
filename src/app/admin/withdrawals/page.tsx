@@ -29,7 +29,7 @@ const AdminWithdrawalsPage = async (props: { searchParams: Promise<{ page?: stri
       <p className="text-sm text-muted-foreground">{withdrawals.open} open</p>
 
       {withdrawals.data.length === 0 ? (
-        <div className="rounded-md border p-6 text-sm text-muted-foreground">No withdrawals yet.</div>
+        <div className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">No withdrawals yet.</div>
       ) : (
         <Table>
           <TableHeader>

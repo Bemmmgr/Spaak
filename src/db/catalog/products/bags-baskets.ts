@@ -15,7 +15,7 @@ const panniers: CatalogProduct[] = [
       nl: "Dubbele fietstas van 35 liter in waterafstotend polyester, met klikgespen en reflectiestrepen aan alle kanten.",
     },
     images,
-    isFeatured: true,
+    newArrival: true,
     specs: { volume: "35 L", type: "Double", waterproof: "Water-repellent" },
     variants: [
       { sku: "BAS-MARAXL-BLK", option1: "Black", stock: 30 },

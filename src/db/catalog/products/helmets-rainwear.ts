@@ -71,7 +71,7 @@ const rainJackets: CatalogProduct[] = [
       nl: "Wind- en waterdichte regenjas voor dagelijks gebruik, gebaseerd op het klassieke AGU-ontwerp uit 1977, met Poray-membraan.",
     },
     images,
-    isFeatured: true,
+    newArrival: true,
     specs: { waterproof: "Poray" },
     variants: [
       { sku: "AGU-ORIG-S-BLK", option1: "S", option2: "Black", stock: 6 },

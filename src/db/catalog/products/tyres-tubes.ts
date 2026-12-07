@@ -17,8 +17,7 @@ const tyres: CatalogProduct[] = [
       nl: "Lekbestendige toer- en stadsband met een dikke SmartGuard-laag en een reflecterende streep op de wang.",
     },
     images,
-    isFeatured: true,
-    banner: "/images/banners/city-riders.jpg",
+    newArrival: true,
     specs: { wheelSize: "28 inch", puncture: "SmartGuard" },
     variants: [
       { sku: "SCH-MPLUS-37622-BR", option1: "37-622", option2: "Black-Reflex", stock: 25 },

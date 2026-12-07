@@ -1,5 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import { Metadata } from "next";
 import { getMyCheckoutDetails } from "@/lib/data/users";
 import PaymentMethodForm from "./payment-method-form";
 import CheckoutSteps from "@/components/shared/checkout-steps";

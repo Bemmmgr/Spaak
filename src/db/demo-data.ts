@@ -42,9 +42,9 @@ const pick = <T>(r: Random, list: readonly T[]) => list[Math.floor(r() * list.le
 // --- catalogue touches, used while the catalogue is created ---------------
 
 /** When a product came into the shop: spread over the past year, featured ones more recent. */
-export function demoCreatedAt(index: number, featured: boolean, now: number) {
+export function demoCreatedAt(index: number, newArrival: boolean, now: number) {
   const r = random(1000 + index);
-  return new Date(now - (featured ? between(r, 10, 90) : between(r, 20, 365)) * DAY);
+  return new Date(now - (newArrival ? between(r, 10, 90) : between(r, 20, 365)) * DAY);
 }
 
 /** A few variants run low and a couple are sold out, so stock warnings show. */

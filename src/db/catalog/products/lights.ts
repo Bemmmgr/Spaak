@@ -29,7 +29,7 @@ const frontLights: CatalogProduct[] = [
       nl: "Stoere koplamp van 50 lux met een rubberen band die op bijna elk stuur past. Oplaadbaar via USB.",
     },
     images,
-    isFeatured: true,
+    newArrival: true,
     specs: { power: "Battery (USB)", lux: "50", mount: "Handlebar" },
     variants: [{ sku: "AXA-GL50", stock: 21 }],
   },

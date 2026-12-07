@@ -71,7 +71,7 @@ const saddles: CatalogProduct[] = [
       nl: "Klassiek leren toerzadel dat zich in de eerste paar honderd kilometer naar de berijder vormt.",
     },
     images,
-    isFeatured: true,
+    newArrival: true,
     specs: { position: "Moderate", material: "Leather" },
     variants: [{ sku: "BRK-B17-BLK", stock: 5 }],
   },

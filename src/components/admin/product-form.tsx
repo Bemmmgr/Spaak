@@ -22,7 +22,6 @@ import slugify from "slugify";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
-import { Checkbox } from "../ui/checkbox";
 import { toast } from "sonner";
 import {
   Select,
@@ -50,8 +49,6 @@ function toFormValues(product: Product) {
     brand: product.brand,
     description: product.description,
     images: product.images,
-    isFeatured: product.isFeatured,
-    banner: product.banner,
     price: product.price,
     variants: product.variants.map(({ id, sku, option1, option2, price, stock }) => ({ id, sku, option1, option2, price, stock })),
     specs: product.specs,
@@ -88,8 +85,6 @@ const ProductForm = ({
   const category = categories.find((c) => c.id === categoryId);
 
   const images = useWatch({ control: form.control, name: "images" }) || [];
-  const isFeatured = useWatch({ control: form.control, name: "isFeatured" });
-  const banner = useWatch({ control: form.control, name: "banner" });
 
   // create product form submission
   const onSubmit = async (values: ProductFormOutput) => {
@@ -458,54 +453,6 @@ const ProductForm = ({
             )}
           />
         </div>
-        <div className="upload-field">
-          {/* isFeatured */}
-          <div className="space-y-4 rounded-xl border p-4">
-              <FormField
-                control={form.control}
-                name="isFeatured"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-center gap-3">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <FormLabel className="m-0">Is Featured?</FormLabel>
-                  </FormItem>
-                )}
-              />
-
-              {isFeatured && banner && (
-                <Image
-                  src={banner}
-                  alt="banner image"
-                  className="h-40 w-full rounded-md border object-cover"
-                  width={1920}
-                  height={680}
-                />
-              )}
-
-              {isFeatured && !banner && (
-                <UploadButton
-                  endpoint="imageUploader"
-                  onClientUploadComplete={(res) => {
-                    if (!res?.[0]) return;
-
-                    form.setValue("banner", res[0].ufsUrl, {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    });
-                  }}
-                  onUploadError={(error: Error) => {
-                    toast.error(`ERROR! ${error.message}`);
-                  }}
-                />
-              )}
-            </div>
-        </div>
-
         <div>
           {/* description */}
           <FormField

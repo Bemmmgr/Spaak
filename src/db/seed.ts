@@ -95,9 +95,7 @@ async function main() {
         description: product.description.en,
         translations: product.description.nl ? { create: [{ locale: "nl", description: product.description.nl }] } : undefined,
         images: product.images,
-        isFeatured: product.isFeatured ?? false,
-        banner: product.banner ?? null,
-        createdAt: demoCreatedAt(index, product.isFeatured ?? false, now),
+        createdAt: demoCreatedAt(index, product.newArrival ?? false, now),
         variants: {
           create: product.variants.map((variant, position) => ({
             sku: variant.sku,

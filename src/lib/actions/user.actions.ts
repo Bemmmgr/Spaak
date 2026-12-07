@@ -1,7 +1,6 @@
 "use server";
 
 import { shopperMessages } from "@/lib/i18n/action-messages";
-import { ShopperError } from "@/lib/i18n/messages";
 
 import z from "zod";
 import { signIn, signOut } from "@/auth";

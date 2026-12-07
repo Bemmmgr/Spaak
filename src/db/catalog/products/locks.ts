@@ -18,7 +18,7 @@ const frameLocks: CatalogProduct[] = [
       nl: "Ringslot met ART 2-keurmerk en kinderbeveiliging; geschikt voor AXA-insteekkettingen en -kabels.",
     },
     images,
-    isFeatured: true,
+    newArrival: true,
     specs: { art: "ART 2", plugIn: "Yes" },
     variants: [{ sku: "AXA-DEFENDER-BLK", stock: 32 }],
   },

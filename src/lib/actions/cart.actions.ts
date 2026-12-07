@@ -9,7 +9,7 @@ import type { CartItem } from "@/types";
 import { auth } from "@/auth";
 import { prisma } from "@/db/prisma";
 import { cartItemSchema, insertCartSchema } from "../validators";
-import { converToPlainObject, formatError } from "../utils";
+import { converToPlainObject } from "../utils";
 
 import { CART_COOKIE, CART_MAX_AGE } from "../constants";
 import { calcPrice, cartLine } from "../pricing";

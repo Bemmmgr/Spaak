@@ -78,8 +78,6 @@ export const productDefaultValues = {
   brand: "",
   description: "",
   price: "0",
-  isFeatured: false,
-  banner: null,
   variants: [{ sku: "", option1: "", option2: "", price: null, stock: 0 }],
   specs: [],
 };

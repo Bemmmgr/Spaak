@@ -31,8 +31,6 @@ const product = {
   brand: "AXA",
   description: "A light",
   images: ["/a.jpg"],
-  isFeatured: false,
-  banner: null,
   price: "19.95",
   variants: [{ sku: "AXA-RL", option1: "", option2: "", price: "", stock: 5 }],
   specs: [],

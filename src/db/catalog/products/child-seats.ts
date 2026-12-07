@@ -15,7 +15,7 @@ const rearSeats: CatalogProduct[] = [
       nl: "Met 2,5 kg een van de lichtste achterzitjes, met vijfpuntsgordel en zacht zitkussen.",
     },
     images,
-    isFeatured: true,
+    newArrival: true,
     specs: { mount: "Carrier", harness: "Five-point", maxWeight: "22 kg" },
     variants: [
       { sku: "QIB-AIR-R-BLK", option1: "Midnight Black", stock: 9 },

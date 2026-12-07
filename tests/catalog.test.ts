@@ -20,8 +20,8 @@ describe("catalogue data", () => {
     expect(missing).toEqual([]);
   });
 
-  test("every image and banner a product points to exists in public/", () => {
-    const files = new Set(products.flatMap((p) => [...p.images, ...(p.banner ? [p.banner] : [])]));
+  test("every image a product points to exists in public/", () => {
+    const files = new Set(products.flatMap((p) => p.images));
     const missing = [...files].filter((file) => !existsSync(path.join(process.cwd(), "public", file)));
     expect(missing).toEqual([]);
   });
@@ -46,8 +46,6 @@ describe("catalogue data", () => {
       ...product,
       description: product.description.en,
       categoryId: product.category,
-      isFeatured: product.isFeatured ?? false,
-      banner: null,
       specs: Object.entries(product.specs ?? {}).flatMap(([key, value]) => (Array.isArray(value) ? value : [value]).map((v) => ({ key, value: v }))),
     });
     expect(result.error?.issues ?? []).toEqual([]);

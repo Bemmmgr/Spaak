@@ -1,7 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { variantLabelFor } from "@/lib/i18n/catalog-terms";
 import type { SiteLocale } from "@/lib/utils";
-import { Metadata } from "next";
 import { redirectLocalized } from "@/i18n/server";
 import { getMyCart } from "@/lib/actions/cart.actions";
 import { getMyCheckoutDetails } from "@/lib/data/users";

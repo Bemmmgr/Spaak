@@ -13,7 +13,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
 import { Order } from "@/types";
 import ProductVisual, { categoryOfPhoto } from "@/components/shared/product/product-visual";
 import { Link } from "@/i18n/navigation";
@@ -67,7 +66,6 @@ const OrderDetailsTable = ({
   const money = (amount: string | number) => formatCurrency(amount, locale);
 
   const {
-    id,
     shippingAddress,
     orderItems,
     itemsPrice,

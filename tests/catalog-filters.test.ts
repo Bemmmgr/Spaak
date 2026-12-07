@@ -36,8 +36,6 @@ function product(id: string, opts: {
     price: opts.price,
     rating: "0",
     numReviews: 0,
-    isFeatured: false,
-    banner: null,
     createdAt: new Date(opts.createdAt),
     category: {
       id: opts.sub,

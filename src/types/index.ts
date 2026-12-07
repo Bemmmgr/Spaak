@@ -53,8 +53,6 @@ export type Product = {
   price: string;
   rating: string;
   numReviews: number;
-  isFeatured: boolean;
-  banner: string | null;
   createdAt: Date;
   category: CategoryRef;
   /** Set when the product was taken out of the shop */
